@@ -1,0 +1,6 @@
+claude --resume 9f9d95a5-2070-4fba-a0f1-921089a04443
+
+dostum çatı ivmesi önemli deil. yer değiştirme e inter story drift ratiolar modelar vs daha önemli. yapı stiff olmalıdır zaten balsa modeli olduğundan.
+
+
+gemini --resume '909580f5-4572-4d34-aa4e-a7d830cde81c'

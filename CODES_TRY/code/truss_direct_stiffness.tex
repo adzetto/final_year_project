@@ -1,0 +1,1537 @@
+\documentclass[11pt]{article}
+
+    \usepackage[breakable]{tcolorbox}
+    \usepackage{parskip} % Stop auto-indenting (to mimic markdown behaviour)
+    
+
+    % Basic figure setup, for now with no caption control since it's done
+    % automatically by Pandoc (which extracts ![](path) syntax from Markdown).
+    \usepackage{graphicx}
+    % Keep aspect ratio if custom image width or height is specified
+    \setkeys{Gin}{keepaspectratio}
+    % Maintain compatibility with old templates. Remove in nbconvert 6.0
+    \let\Oldincludegraphics\includegraphics
+    % Ensure that by default, figures have no caption (until we provide a
+    % proper Figure object with a Caption API and a way to capture that
+    % in the conversion process - todo).
+    \usepackage{caption}
+    \DeclareCaptionFormat{nocaption}{}
+    \captionsetup{format=nocaption,aboveskip=0pt,belowskip=0pt}
+
+    \usepackage{float}
+    \floatplacement{figure}{H} % forces figures to be placed at the correct location
+    \usepackage{xcolor} % Allow colors to be defined
+    \usepackage{enumerate} % Needed for markdown enumerations to work
+    \usepackage{geometry} % Used to adjust the document margins
+    \usepackage{amsmath} % Equations
+    \usepackage{amssymb} % Equations
+    \usepackage{textcomp} % defines textquotesingle
+    % Hack from http://tex.stackexchange.com/a/47451/13684:
+    \AtBeginDocument{%
+        \def\PYZsq{\textquotesingle}% Upright quotes in Pygmentized code
+    }
+    \usepackage{upquote} % Upright quotes for verbatim code
+    \usepackage{eurosym} % defines \euro
+
+    \usepackage{iftex}
+    \ifPDFTeX
+        \usepackage[T1]{fontenc}
+        \IfFileExists{alphabeta.sty}{
+              \usepackage{alphabeta}
+          }{
+              \usepackage[mathletters]{ucs}
+              \usepackage[utf8x]{inputenc}
+          }
+    \else
+        \usepackage{fontspec}
+        \usepackage{unicode-math}
+    \fi
+
+    \usepackage{fancyvrb} % verbatim replacement that allows latex
+    \usepackage{grffile} % extends the file name processing of package graphics
+                         % to support a larger range
+    \makeatletter % fix for old versions of grffile with XeLaTeX
+    \@ifpackagelater{grffile}{2019/11/01}
+    {
+      % Do nothing on new versions
+    }
+    {
+      \def\Gread@@xetex#1{%
+        \IfFileExists{"\Gin@base".bb}%
+        {\Gread@eps{\Gin@base.bb}}%
+        {\Gread@@xetex@aux#1}%
+      }
+    }
+    \makeatother
+    \usepackage[Export]{adjustbox} % Used to constrain images to a maximum size
+    \adjustboxset{max size={0.9\linewidth}{0.9\paperheight}}
+
+    % The hyperref package gives us a pdf with properly built
+    % internal navigation ('pdf bookmarks' for the table of contents,
+    % internal cross-reference links, web links for URLs, etc.)
+    \usepackage{hyperref}
+    % The default LaTeX title has an obnoxious amount of whitespace. By default,
+    % titling removes some of it. It also provides customization options.
+    \usepackage{titling}
+    \usepackage{longtable} % longtable support required by pandoc >1.10
+    \usepackage{booktabs}  % table support for pandoc > 1.12.2
+    \usepackage{array}     % table support for pandoc >= 2.11.3
+    \usepackage{calc}      % table minipage width calculation for pandoc >= 2.11.1
+    \usepackage[inline]{enumitem} % IRkernel/repr support (it uses the enumerate* environment)
+    \usepackage[normalem]{ulem} % ulem is needed to support strikethroughs (\sout)
+                                % normalem makes italics be italics, not underlines
+    \usepackage{soul}      % strikethrough (\st) support for pandoc >= 3.0.0
+    \usepackage{mathrsfs}
+    
+
+    
+    % Colors for the hyperref package
+    \definecolor{urlcolor}{rgb}{0,.145,.698}
+    \definecolor{linkcolor}{rgb}{.71,0.21,0.01}
+    \definecolor{citecolor}{rgb}{.12,.54,.11}
+
+    % ANSI colors
+    \definecolor{ansi-black}{HTML}{3E424D}
+    \definecolor{ansi-black-intense}{HTML}{282C36}
+    \definecolor{ansi-red}{HTML}{E75C58}
+    \definecolor{ansi-red-intense}{HTML}{B22B31}
+    \definecolor{ansi-green}{HTML}{00A250}
+    \definecolor{ansi-green-intense}{HTML}{007427}
+    \definecolor{ansi-yellow}{HTML}{DDB62B}
+    \definecolor{ansi-yellow-intense}{HTML}{B27D12}
+    \definecolor{ansi-blue}{HTML}{208FFB}
+    \definecolor{ansi-blue-intense}{HTML}{0065CA}
+    \definecolor{ansi-magenta}{HTML}{D160C4}
+    \definecolor{ansi-magenta-intense}{HTML}{A03196}
+    \definecolor{ansi-cyan}{HTML}{60C6C8}
+    \definecolor{ansi-cyan-intense}{HTML}{258F8F}
+    \definecolor{ansi-white}{HTML}{C5C1B4}
+    \definecolor{ansi-white-intense}{HTML}{A1A6B2}
+    \definecolor{ansi-default-inverse-fg}{HTML}{FFFFFF}
+    \definecolor{ansi-default-inverse-bg}{HTML}{000000}
+
+    % common color for the border for error outputs.
+    \definecolor{outerrorbackground}{HTML}{FFDFDF}
+
+    % commands and environments needed by pandoc snippets
+    % extracted from the output of `pandoc -s`
+    \providecommand{\tightlist}{%
+      \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+    \DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+    % Add ',fontsize=\small' for more characters per line
+    \newenvironment{Shaded}{}{}
+    \newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{{#1}}}}
+    \newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{{#1}}}
+    \newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{{#1}}}
+    \newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{{#1}}}
+    \newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{{#1}}}
+    \newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{{#1}}}
+    \newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{{#1}}}
+    \newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{{#1}}}}
+    \newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{{#1}}}
+    \newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{{#1}}}}
+    \newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{{#1}}}
+    \newcommand{\RegionMarkerTok}[1]{{#1}}
+    \newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{{#1}}}}
+    \newcommand{\NormalTok}[1]{{#1}}
+
+    % Additional commands for more recent versions of Pandoc
+    \newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{{#1}}}
+    \newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{{#1}}}
+    \newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{{#1}}}
+    \newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{{#1}}}
+    \newcommand{\ImportTok}[1]{{#1}}
+    \newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{{#1}}}}
+    \newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{{#1}}}}}
+    \newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{{#1}}}}}
+    \newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{{#1}}}
+    \newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{{#1}}}}
+    \newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{{#1}}}
+    \newcommand{\BuiltInTok}[1]{{#1}}
+    \newcommand{\ExtensionTok}[1]{{#1}}
+    \newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{{#1}}}
+    \newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{{#1}}}
+    \newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{{#1}}}}}
+    \newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{{#1}}}}}
+    \makeatletter
+    \newsavebox\pandoc@box
+    \newcommand*\pandocbounded[1]{%
+      \sbox\pandoc@box{#1}%
+      % scaling factors for width and height
+      \Gscale@div\@tempa\textheight{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+      \Gscale@div\@tempb\linewidth{\wd\pandoc@box}%
+      % select the smaller of both
+      \ifdim\@tempb\p@<\@tempa\p@
+        \let\@tempa\@tempb
+      \fi
+      % scaling accordingly (\@tempa < 1)
+      \ifdim\@tempa\p@<\p@
+        \scalebox{\@tempa}{\usebox\pandoc@box}%
+      % scaling not needed, use as it is
+      \else
+        \usebox{\pandoc@box}%
+      \fi
+    }
+    \makeatother
+
+    % Define a nice break command that doesn't care if a line doesn't already
+    % exist.
+    \def\br{\hspace*{\fill} \\* }
+    % Math Jax compatibility definitions
+    \def\gt{>}
+    \def\lt{<}
+    \let\Oldtex\TeX
+    \let\Oldlatex\LaTeX
+    \renewcommand{\TeX}{\textrm{\Oldtex}}
+    \renewcommand{\LaTeX}{\textrm{\Oldlatex}}
+    % Document parameters
+    % Document title
+    \title{truss\_direct\_stiffness}
+    
+    
+    
+    
+    
+    
+    
+% Pygments definitions
+\makeatletter
+\def\PY@reset{\let\PY@it=\relax \let\PY@bf=\relax%
+    \let\PY@ul=\relax \let\PY@tc=\relax%
+    \let\PY@bc=\relax \let\PY@ff=\relax}
+\def\PY@tok#1{\csname PY@tok@#1\endcsname}
+\def\PY@toks#1+{\ifx\relax#1\empty\else%
+    \PY@tok{#1}\expandafter\PY@toks\fi}
+\def\PY@do#1{\PY@bc{\PY@tc{\PY@ul{%
+    \PY@it{\PY@bf{\PY@ff{#1}}}}}}}
+\def\PY#1#2{\PY@reset\PY@toks#1+\relax+\PY@do{#2}}
+
+\@namedef{PY@tok@w}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.73,0.73}{##1}}}
+\@namedef{PY@tok@c}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.24,0.48,0.48}{##1}}}
+\@namedef{PY@tok@cp}{\def\PY@tc##1{\textcolor[rgb]{0.61,0.40,0.00}{##1}}}
+\@namedef{PY@tok@k}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@kp}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@kt}{\def\PY@tc##1{\textcolor[rgb]{0.69,0.00,0.25}{##1}}}
+\@namedef{PY@tok@o}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@ow}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.67,0.13,1.00}{##1}}}
+\@namedef{PY@tok@nb}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@nf}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.00,1.00}{##1}}}
+\@namedef{PY@tok@nc}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.00,1.00}{##1}}}
+\@namedef{PY@tok@nn}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.00,1.00}{##1}}}
+\@namedef{PY@tok@ne}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.80,0.25,0.22}{##1}}}
+\@namedef{PY@tok@nv}{\def\PY@tc##1{\textcolor[rgb]{0.10,0.09,0.49}{##1}}}
+\@namedef{PY@tok@no}{\def\PY@tc##1{\textcolor[rgb]{0.53,0.00,0.00}{##1}}}
+\@namedef{PY@tok@nl}{\def\PY@tc##1{\textcolor[rgb]{0.46,0.46,0.00}{##1}}}
+\@namedef{PY@tok@ni}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.44,0.44,0.44}{##1}}}
+\@namedef{PY@tok@na}{\def\PY@tc##1{\textcolor[rgb]{0.41,0.47,0.13}{##1}}}
+\@namedef{PY@tok@nt}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@nd}{\def\PY@tc##1{\textcolor[rgb]{0.67,0.13,1.00}{##1}}}
+\@namedef{PY@tok@s}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@sd}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@si}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.64,0.35,0.47}{##1}}}
+\@namedef{PY@tok@se}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.67,0.36,0.12}{##1}}}
+\@namedef{PY@tok@sr}{\def\PY@tc##1{\textcolor[rgb]{0.64,0.35,0.47}{##1}}}
+\@namedef{PY@tok@ss}{\def\PY@tc##1{\textcolor[rgb]{0.10,0.09,0.49}{##1}}}
+\@namedef{PY@tok@sx}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@m}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@gh}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.00,0.50}{##1}}}
+\@namedef{PY@tok@gu}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.50,0.00,0.50}{##1}}}
+\@namedef{PY@tok@gd}{\def\PY@tc##1{\textcolor[rgb]{0.63,0.00,0.00}{##1}}}
+\@namedef{PY@tok@gi}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.52,0.00}{##1}}}
+\@namedef{PY@tok@gr}{\def\PY@tc##1{\textcolor[rgb]{0.89,0.00,0.00}{##1}}}
+\@namedef{PY@tok@ge}{\let\PY@it=\textit}
+\@namedef{PY@tok@gs}{\let\PY@bf=\textbf}
+\@namedef{PY@tok@ges}{\let\PY@bf=\textbf\let\PY@it=\textit}
+\@namedef{PY@tok@gp}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.00,0.50}{##1}}}
+\@namedef{PY@tok@go}{\def\PY@tc##1{\textcolor[rgb]{0.44,0.44,0.44}{##1}}}
+\@namedef{PY@tok@gt}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.27,0.87}{##1}}}
+\@namedef{PY@tok@err}{\def\PY@bc##1{{\setlength{\fboxsep}{\string -\fboxrule}\fcolorbox[rgb]{1.00,0.00,0.00}{1,1,1}{\strut ##1}}}}
+\@namedef{PY@tok@kc}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@kd}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@kn}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@kr}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@bp}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@fm}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.00,1.00}{##1}}}
+\@namedef{PY@tok@vc}{\def\PY@tc##1{\textcolor[rgb]{0.10,0.09,0.49}{##1}}}
+\@namedef{PY@tok@vg}{\def\PY@tc##1{\textcolor[rgb]{0.10,0.09,0.49}{##1}}}
+\@namedef{PY@tok@vi}{\def\PY@tc##1{\textcolor[rgb]{0.10,0.09,0.49}{##1}}}
+\@namedef{PY@tok@vm}{\def\PY@tc##1{\textcolor[rgb]{0.10,0.09,0.49}{##1}}}
+\@namedef{PY@tok@sa}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@sb}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@sc}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@dl}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@s2}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@sh}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@s1}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@mb}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@mf}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@mh}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@mi}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@il}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@mo}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@ch}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.24,0.48,0.48}{##1}}}
+\@namedef{PY@tok@cm}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.24,0.48,0.48}{##1}}}
+\@namedef{PY@tok@cpf}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.24,0.48,0.48}{##1}}}
+\@namedef{PY@tok@c1}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.24,0.48,0.48}{##1}}}
+\@namedef{PY@tok@cs}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.24,0.48,0.48}{##1}}}
+
+\def\PYZbs{\char`\\}
+\def\PYZus{\char`\_}
+\def\PYZob{\char`\{}
+\def\PYZcb{\char`\}}
+\def\PYZca{\char`\^}
+\def\PYZam{\char`\&}
+\def\PYZlt{\char`\<}
+\def\PYZgt{\char`\>}
+\def\PYZsh{\char`\#}
+\def\PYZpc{\char`\%}
+\def\PYZdl{\char`\$}
+\def\PYZhy{\char`\-}
+\def\PYZsq{\char`\'}
+\def\PYZdq{\char`\"}
+\def\PYZti{\char`\~}
+% for compatibility with earlier versions
+\def\PYZat{@}
+\def\PYZlb{[}
+\def\PYZrb{]}
+\makeatother
+
+
+    % For linebreaks inside Verbatim environment from package fancyvrb.
+    \makeatletter
+        \newbox\Wrappedcontinuationbox
+        \newbox\Wrappedvisiblespacebox
+        \newcommand*\Wrappedvisiblespace {\textcolor{red}{\textvisiblespace}}
+        \newcommand*\Wrappedcontinuationsymbol {\textcolor{red}{\llap{\tiny$\m@th\hookrightarrow$}}}
+        \newcommand*\Wrappedcontinuationindent {3ex }
+        \newcommand*\Wrappedafterbreak {\kern\Wrappedcontinuationindent\copy\Wrappedcontinuationbox}
+        % Take advantage of the already applied Pygments mark-up to insert
+        % potential linebreaks for TeX processing.
+        %        {, <, #, %, $, ' and ": go to next line.
+        %        _, }, ^, &, >, - and ~: stay at end of broken line.
+        % Use of \textquotesingle for straight quote.
+        \newcommand*\Wrappedbreaksatspecials {%
+            \def\PYGZus{\discretionary{\char`\_}{\Wrappedafterbreak}{\char`\_}}%
+            \def\PYGZob{\discretionary{}{\Wrappedafterbreak\char`\{}{\char`\{}}%
+            \def\PYGZcb{\discretionary{\char`\}}{\Wrappedafterbreak}{\char`\}}}%
+            \def\PYGZca{\discretionary{\char`\^}{\Wrappedafterbreak}{\char`\^}}%
+            \def\PYGZam{\discretionary{\char`\&}{\Wrappedafterbreak}{\char`\&}}%
+            \def\PYGZlt{\discretionary{}{\Wrappedafterbreak\char`\<}{\char`\<}}%
+            \def\PYGZgt{\discretionary{\char`\>}{\Wrappedafterbreak}{\char`\>}}%
+            \def\PYGZsh{\discretionary{}{\Wrappedafterbreak\char`\#}{\char`\#}}%
+            \def\PYGZpc{\discretionary{}{\Wrappedafterbreak\char`\%}{\char`\%}}%
+            \def\PYGZdl{\discretionary{}{\Wrappedafterbreak\char`\$}{\char`\$}}%
+            \def\PYGZhy{\discretionary{\char`\-}{\Wrappedafterbreak}{\char`\-}}%
+            \def\PYGZsq{\discretionary{}{\Wrappedafterbreak\textquotesingle}{\textquotesingle}}%
+            \def\PYGZdq{\discretionary{}{\Wrappedafterbreak\char`\"}{\char`\"}}%
+            \def\PYGZti{\discretionary{\char`\~}{\Wrappedafterbreak}{\char`\~}}%
+        }
+        % Some characters . , ; ? ! / are not pygmentized.
+        % This macro makes them "active" and they will insert potential linebreaks
+        \newcommand*\Wrappedbreaksatpunct {%
+            \lccode`\~`\.\lowercase{\def~}{\discretionary{\hbox{\char`\.}}{\Wrappedafterbreak}{\hbox{\char`\.}}}%
+            \lccode`\~`\,\lowercase{\def~}{\discretionary{\hbox{\char`\,}}{\Wrappedafterbreak}{\hbox{\char`\,}}}%
+            \lccode`\~`\;\lowercase{\def~}{\discretionary{\hbox{\char`\;}}{\Wrappedafterbreak}{\hbox{\char`\;}}}%
+            \lccode`\~`\:\lowercase{\def~}{\discretionary{\hbox{\char`\:}}{\Wrappedafterbreak}{\hbox{\char`\:}}}%
+            \lccode`\~`\?\lowercase{\def~}{\discretionary{\hbox{\char`\?}}{\Wrappedafterbreak}{\hbox{\char`\?}}}%
+            \lccode`\~`\!\lowercase{\def~}{\discretionary{\hbox{\char`\!}}{\Wrappedafterbreak}{\hbox{\char`\!}}}%
+            \lccode`\~`\/\lowercase{\def~}{\discretionary{\hbox{\char`\/}}{\Wrappedafterbreak}{\hbox{\char`\/}}}%
+            \catcode`\.\active
+            \catcode`\,\active
+            \catcode`\;\active
+            \catcode`\:\active
+            \catcode`\?\active
+            \catcode`\!\active
+            \catcode`\/\active
+            \lccode`\~`\~
+        }
+    \makeatother
+
+    \let\OriginalVerbatim=\Verbatim
+    \makeatletter
+    \renewcommand{\Verbatim}[1][1]{%
+        %\parskip\z@skip
+        \sbox\Wrappedcontinuationbox {\Wrappedcontinuationsymbol}%
+        \sbox\Wrappedvisiblespacebox {\FV@SetupFont\Wrappedvisiblespace}%
+        \def\FancyVerbFormatLine ##1{\hsize\linewidth
+            \vtop{\raggedright\hyphenpenalty\z@\exhyphenpenalty\z@
+                \doublehyphendemerits\z@\finalhyphendemerits\z@
+                \strut ##1\strut}%
+        }%
+        % If the linebreak is at a space, the latter will be displayed as visible
+        % space at end of first line, and a continuation symbol starts next line.
+        % Stretch/shrink are however usually zero for typewriter font.
+        \def\FV@Space {%
+            \nobreak\hskip\z@ plus\fontdimen3\font minus\fontdimen4\font
+            \discretionary{\copy\Wrappedvisiblespacebox}{\Wrappedafterbreak}
+            {\kern\fontdimen2\font}%
+        }%
+
+        % Allow breaks at special characters using \PYG... macros.
+        \Wrappedbreaksatspecials
+        % Breaks at punctuation characters . , ; ? ! and / need catcode=\active
+        \OriginalVerbatim[#1,codes*=\Wrappedbreaksatpunct]%
+    }
+    \makeatother
+
+    % Exact colors from NB
+    \definecolor{incolor}{HTML}{303F9F}
+    \definecolor{outcolor}{HTML}{D84315}
+    \definecolor{cellborder}{HTML}{CFCFCF}
+    \definecolor{cellbackground}{HTML}{F7F7F7}
+
+    % prompt
+    \makeatletter
+    \newcommand{\boxspacing}{\kern\kvtcb@left@rule\kern\kvtcb@boxsep}
+    \makeatother
+    \newcommand{\prompt}[4]{
+        {\ttfamily\llap{{\color{#2}[#3]:\hspace{3pt}#4}}\vspace{-\baselineskip}}
+    }
+    
+
+    
+    % Prevent overflowing lines due to hard-to-break entities
+    \sloppy
+    % Setup hyperref package
+    \hypersetup{
+      breaklinks=true,  % so long urls are correctly broken across lines
+      colorlinks=true,
+      urlcolor=urlcolor,
+      linkcolor=linkcolor,
+      citecolor=citecolor,
+      }
+    % Slightly bigger margins than the latex defaults
+    
+    \geometry{verbose,tmargin=1in,bmargin=1in,lmargin=1in,rmargin=1in}
+    
+    
+
+\begin{document}
+    
+    \maketitle
+    
+    
+
+    
+    \hypertarget{direct-stiffness-method-for-2-d-truss}{%
+\section{Direct Stiffness Method for 2-D
+Truss}\label{direct-stiffness-method-for-2-d-truss}}
+
+    \hypertarget{notation-list}{%
+\subsection{Notation List}\label{notation-list}}
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule
+Symbol & Description\tabularnewline
+\midrule
+\endhead
+\(XY\) & Array of nodal coordinates (\(x, y\))\tabularnewline
+\(NC\) & Node connectivity array (start node, end node for each
+element)\tabularnewline
+\(MG\) & Material and geometric properties array
+(\(E, A\))\tabularnewline
+\(BC\) & Boundary condition flags (\(1\)=fixed,
+\(0\)=free)\tabularnewline
+\(FEXT\) & External force array (node, \(F_x, F_y\))\tabularnewline
+\(E\) & Modulus of elasticity\tabularnewline
+\(A\) & Cross-sectional area\tabularnewline
+\(nel\) & Number of elements\tabularnewline
+\(nnode\) & Number of nodes\tabularnewline
+\(DOF\) & Array storing degree-of-freedom numbers for each
+node\tabularnewline
+\(r_a\) & Number of active (free) degrees of freedom\tabularnewline
+\(q\) & Total number of degrees of freedom\tabularnewline
+\(L\) & Length of an element\tabularnewline
+\(c, s\) & Direction cosines (\(\cos\theta, \sin\theta\))\tabularnewline
+\(\tilde{k}^{(e)}\) & Element stiffness matrix in local
+coordinates\tabularnewline
+\(T^{(e)}\) & Transformation matrix from global to local
+coordinates\tabularnewline
+\(k^{(e)}\) & Element stiffness matrix in global
+coordinates\tabularnewline
+\(K\) & Global structural stiffness matrix\tabularnewline
+\(R\) & Global load vector\tabularnewline
+\(U\) & Global displacement vector\tabularnewline
+\(U_a\) & Vector of unknown displacements\tabularnewline
+\(U_b\) & Vector of prescribed displacements\tabularnewline
+\(R_a\) & Vector of applied loads corresponding to
+\(U_a\)\tabularnewline
+\(R_b\) & Vector of reactions corresponding to \(U_b\)\tabularnewline
+\(\tilde{f}^{(e)}\) & Element force vector in local
+coordinates\tabularnewline
+\(\sigma^{(e)}\) & Element axial stress\tabularnewline
+\bottomrule
+\end{longtable}
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{1}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{k+kn}{import}\PY{+w}{ }\PY{n+nn}{numpy}\PY{+w}{ }\PY{k}{as}\PY{+w}{ }\PY{n+nn}{np}
+\PY{k+kn}{import}\PY{+w}{ }\PY{n+nn}{matplotlib}\PY{n+nn}{.}\PY{n+nn}{pyplot}\PY{+w}{ }\PY{k}{as}\PY{+w}{ }\PY{n+nn}{plt}
+\PY{k+kn}{import}\PY{+w}{ }\PY{n+nn}{scienceplots}
+\PY{n}{plt}\PY{o}{.}\PY{n}{style}\PY{o}{.}\PY{n}{use}\PY{p}{(}\PY{p}{[}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{science}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{ieee}\PY{l+s+s1}{\PYZsq{}}\PY{p}{]}\PY{p}{)}
+\PY{n}{np}\PY{o}{.}\PY{n}{set\PYZus{}printoptions}\PY{p}{(}\PY{n}{precision}\PY{o}{=}\PY{l+m+mi}{4}\PY{p}{,} \PY{n}{suppress}\PY{o}{=}\PY{k+kc}{True}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+    Problem data from the tutorial figure. Node numbers, element numbers,
+material (\(E\)) and area (\(A\)), boundary condition flags, and the
+external load (\(12\,\text{kN}\) at \(30^{\circ}\)) are exactly as
+given.
+
+\begin{itemize}
+\tightlist
+\item
+  \(XY\) stores nodal coordinates.
+\item
+  \(NC\) stores element start/end node numbers.
+\item
+  \(MG\) stores \(E\) and \(A\) for each element.
+\item
+  \(BC\) uses \(1\) for constrained dof, \(0\) for free.
+\item
+  \(FEXT\) lists joint id, \(F_x\), \(F_y\).
+\end{itemize}
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{2}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{n}{XY} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}
+    \PY{p}{[}\PY{l+m+mf}{0.0}\PY{p}{,} \PY{l+m+mf}{0.0}\PY{p}{]}\PY{p}{,}
+    \PY{p}{[}\PY{l+m+mf}{3.0}\PY{p}{,} \PY{l+m+mf}{0.0}\PY{p}{]}\PY{p}{,}
+    \PY{p}{[}\PY{l+m+mf}{3.0}\PY{p}{,} \PY{l+m+mf}{4.0}\PY{p}{]}\PY{p}{,}
+    \PY{p}{[}\PY{l+m+mf}{6.0}\PY{p}{,} \PY{l+m+mf}{4.0}\PY{p}{]}
+\PY{p}{]}\PY{p}{,} \PY{n}{dtype}\PY{o}{=}\PY{n+nb}{float}\PY{p}{)}
+
+\PY{n}{NC} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}
+    \PY{p}{[}\PY{l+m+mi}{1}\PY{p}{,} \PY{l+m+mi}{3}\PY{p}{]}\PY{p}{,}
+    \PY{p}{[}\PY{l+m+mi}{3}\PY{p}{,} \PY{l+m+mi}{4}\PY{p}{]}\PY{p}{,}
+    \PY{p}{[}\PY{l+m+mi}{2}\PY{p}{,} \PY{l+m+mi}{3}\PY{p}{]}\PY{p}{,}
+    \PY{p}{[}\PY{l+m+mi}{1}\PY{p}{,} \PY{l+m+mi}{4}\PY{p}{]}\PY{p}{,}
+    \PY{p}{[}\PY{l+m+mi}{1}\PY{p}{,} \PY{l+m+mi}{2}\PY{p}{]}\PY{p}{,}
+    \PY{p}{[}\PY{l+m+mi}{2}\PY{p}{,} \PY{l+m+mi}{4}\PY{p}{]}
+\PY{p}{]}\PY{p}{,} \PY{n}{dtype}\PY{o}{=}\PY{n+nb}{int}\PY{p}{)}
+
+\PY{n}{MG} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}\PY{p}{[}\PY{l+m+mf}{2.1e11}\PY{p}{,} \PY{l+m+mf}{1.439e\PYZhy{}3}\PY{p}{]}\PY{p}{]} \PY{o}{*} \PY{n}{NC}\PY{o}{.}\PY{n}{shape}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{,} \PY{n}{dtype}\PY{o}{=}\PY{n+nb}{float}\PY{p}{)}
+
+\PY{n}{BC} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}
+    \PY{p}{[}\PY{l+m+mi}{1}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]}\PY{p}{,}  \PY{c+c1}{\PYZsh{} node, x fixed, y fixed}
+    \PY{p}{[}\PY{l+m+mi}{2}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]}   \PY{c+c1}{\PYZsh{} node, x free, y fixed}
+\PY{p}{]}\PY{p}{,} \PY{n}{dtype}\PY{o}{=}\PY{n+nb}{int}\PY{p}{)}
+
+\PY{n}{FEXT} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}
+    \PY{p}{[}\PY{l+m+mi}{3}\PY{p}{,} \PY{l+m+mf}{10392.3}\PY{p}{,} \PY{o}{\PYZhy{}}\PY{l+m+mf}{6000.0}\PY{p}{]}
+\PY{p}{]}\PY{p}{,} \PY{n}{dtype}\PY{o}{=}\PY{n+nb}{float}\PY{p}{)}
+
+\PY{n}{nel} \PY{o}{=} \PY{n}{NC}\PY{o}{.}\PY{n}{shape}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}
+\PY{n}{nnode} \PY{o}{=} \PY{n}{XY}\PY{o}{.}\PY{n}{shape}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{XY =}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{XY}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{NC =}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{NC}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{MG (E, A) =}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{MG}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{BC =}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{BC}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{FEXT =}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{FEXT}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{nodes = }\PY{l+s+si}{\PYZob{}}\PY{n}{nnode}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{, elements = }\PY{l+s+si}{\PYZob{}}\PY{n}{nel}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+XY =
+[[0. 0.]
+ [3. 0.]
+ [3. 4.]
+ [6. 4.]]
+NC =
+[[1 3]
+ [3 4]
+ [2 3]
+ [1 4]
+ [1 2]
+ [2 4]]
+MG (E, A) =
+[[2.100e+11 1.439e-03]
+ [2.100e+11 1.439e-03]
+ [2.100e+11 1.439e-03]
+ [2.100e+11 1.439e-03]
+ [2.100e+11 1.439e-03]
+ [2.100e+11 1.439e-03]]
+BC =
+[[1 1 1]
+ [2 0 1]]
+FEXT =
+[[    3.  10392.3 -6000. ]]
+nodes = 4, elements = 6
+    \end{Verbatim}
+
+    DOF numbering follows:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Loop nodes with counter \(k=1\) and assign numbers only to free
+  directions so that unknowns (\(U_a\)) come first.
+\item
+  Loop again and fill remaining zeros (prescribed directions) so their
+  numbers are last.
+\end{enumerate}
+
+This keeps \(K\) ordered as
+\(\begin{bmatrix}K_{aa} & K_{ab}\\ K_{ba} & K_{bb}\end{bmatrix}\) where
+the first \(r_a\) rows/cols correspond to free dof.
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{3}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{n}{DOF} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{zeros}\PY{p}{(}\PY{p}{(}\PY{n}{nnode}\PY{p}{,} \PY{l+m+mi}{2}\PY{p}{)}\PY{p}{,} \PY{n}{dtype}\PY{o}{=}\PY{n+nb}{int}\PY{p}{)}
+\PY{n}{k} \PY{o}{=} \PY{l+m+mi}{1}
+
+\PY{c+c1}{\PYZsh{} Stage 1: only free dof get numbers}
+\PY{k}{for} \PY{n}{i} \PY{o+ow}{in} \PY{n+nb}{range}\PY{p}{(}\PY{n}{nnode}\PY{p}{)}\PY{p}{:}
+    \PY{n}{node\PYZus{}id} \PY{o}{=} \PY{n}{i} \PY{o}{+} \PY{l+m+mi}{1}
+    \PY{n}{bc\PYZus{}rows} \PY{o}{=} \PY{n}{BC}\PY{p}{[}\PY{n}{BC}\PY{p}{[}\PY{p}{:}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]} \PY{o}{==} \PY{n}{node\PYZus{}id}\PY{p}{]}
+    \PY{k}{if} \PY{n}{bc\PYZus{}rows}\PY{o}{.}\PY{n}{size} \PY{o}{==} \PY{l+m+mi}{0}\PY{p}{:}  \PY{c+c1}{\PYZsh{} no BC on the node}
+        \PY{n}{DOF}\PY{p}{[}\PY{n}{i}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]} \PY{o}{=} \PY{n}{k}
+        \PY{n}{DOF}\PY{p}{[}\PY{n}{i}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]} \PY{o}{=} \PY{n}{k} \PY{o}{+} \PY{l+m+mi}{1}
+        \PY{n}{k} \PY{o}{+}\PY{o}{=} \PY{l+m+mi}{2}
+    \PY{k}{else}\PY{p}{:}  \PY{c+c1}{\PYZsh{} BC exists}
+        \PY{n}{bc\PYZus{}x}\PY{p}{,} \PY{n}{bc\PYZus{}y} \PY{o}{=} \PY{n+nb}{int}\PY{p}{(}\PY{n}{bc\PYZus{}rows}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]}\PY{p}{)}\PY{p}{,} \PY{n+nb}{int}\PY{p}{(}\PY{n}{bc\PYZus{}rows}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{,} \PY{l+m+mi}{2}\PY{p}{]}\PY{p}{)}
+        \PY{k}{if} \PY{n}{bc\PYZus{}x} \PY{o}{==} \PY{l+m+mi}{0}\PY{p}{:}  \PY{c+c1}{\PYZsh{} X free}
+            \PY{n}{DOF}\PY{p}{[}\PY{n}{i}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]} \PY{o}{=} \PY{n}{k}
+            \PY{n}{k} \PY{o}{+}\PY{o}{=} \PY{l+m+mi}{1}
+        \PY{k}{if} \PY{n}{bc\PYZus{}y} \PY{o}{==} \PY{l+m+mi}{0}\PY{p}{:}  \PY{c+c1}{\PYZsh{} Y free}
+            \PY{n}{DOF}\PY{p}{[}\PY{n}{i}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]} \PY{o}{=} \PY{n}{k}
+            \PY{n}{k} \PY{o}{+}\PY{o}{=} \PY{l+m+mi}{1}
+
+\PY{n}{ra} \PY{o}{=} \PY{n}{k} \PY{o}{\PYZhy{}} \PY{l+m+mi}{1}  \PY{c+c1}{\PYZsh{} number of free dof after stage 1}
+
+\PY{c+c1}{\PYZsh{} Stage 2: fill zeros with remaining numbers (prescribed dof)}
+\PY{k}{for} \PY{n}{i} \PY{o+ow}{in} \PY{n+nb}{range}\PY{p}{(}\PY{n}{nnode}\PY{p}{)}\PY{p}{:}
+    \PY{k}{for} \PY{n}{j} \PY{o+ow}{in} \PY{n+nb}{range}\PY{p}{(}\PY{l+m+mi}{2}\PY{p}{)}\PY{p}{:}
+        \PY{k}{if} \PY{n}{DOF}\PY{p}{[}\PY{n}{i}\PY{p}{,} \PY{n}{j}\PY{p}{]} \PY{o}{==} \PY{l+m+mi}{0}\PY{p}{:}
+            \PY{n}{DOF}\PY{p}{[}\PY{n}{i}\PY{p}{,} \PY{n}{j}\PY{p}{]} \PY{o}{=} \PY{n}{k}
+            \PY{n}{k} \PY{o}{+}\PY{o}{=} \PY{l+m+mi}{1}
+
+\PY{n}{q} \PY{o}{=} \PY{n}{DOF}\PY{o}{.}\PY{n}{max}\PY{p}{(}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{DOF matrix (ux, uy) =}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{DOF}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{free dof (r\PYZus{}a) = }\PY{l+s+si}{\PYZob{}}\PY{n}{ra}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{, total dof (q) = }\PY{l+s+si}{\PYZob{}}\PY{n}{q}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+DOF matrix (ux, uy) =
+[[6 7]
+ [1 8]
+ [2 3]
+ [4 5]]
+free dof (r\_a) = 5, total dof (q) = 8
+    \end{Verbatim}
+
+    Element stiffness and assembly:
+
+\begin{itemize}
+\tightlist
+\item
+  Element length \(L = \sqrt{(x_j - x_i)^2 + (y_j - y_i)^2}\), direction
+  cosines \(c = \Delta x/L\), \(s = \Delta y/L\).
+\item
+  Local axial stiffness
+  \(\tilde{k}^{(e)} = \frac{E A}{L}\begin{bmatrix}1 & -1\\ -1 & 1\end{bmatrix}\).
+\item
+  Transformation
+  \(T^{(e)} = \begin{bmatrix}c & s & 0 & 0\\ 0 & 0 & c & s\end{bmatrix}\).
+\item
+  Global \(k^{(e)} = T^{(e)\top}\, \tilde{k}^{(e)}\, T^{(e)}\).
+\item
+  Assemble with \(K_{C_i^{(e)}, C_j^{(e)}} \mathrel{+}= k^{(e)}_{ij}\)
+  using the \(C^{(e)}\) row from \texttt{DOF}.
+\end{itemize}
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{4}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{n}{K} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{zeros}\PY{p}{(}\PY{p}{(}\PY{n}{q}\PY{p}{,} \PY{n}{q}\PY{p}{)}\PY{p}{)}
+
+\PY{k}{for} \PY{n}{e} \PY{o+ow}{in} \PY{n+nb}{range}\PY{p}{(}\PY{n}{nel}\PY{p}{)}\PY{p}{:}
+    \PY{n}{Ee}\PY{p}{,} \PY{n}{Ae} \PY{o}{=} \PY{n}{MG}\PY{p}{[}\PY{n}{e}\PY{p}{]}
+    \PY{n}{bn\PYZus{}id} \PY{o}{=} \PY{n}{NC}\PY{p}{[}\PY{n}{e}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{l+m+mi}{1}  \PY{c+c1}{\PYZsh{} zero\PYZhy{}based index}
+    \PY{n}{en\PYZus{}id} \PY{o}{=} \PY{n}{NC}\PY{p}{[}\PY{n}{e}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{l+m+mi}{1}
+
+    \PY{n}{x1}\PY{p}{,} \PY{n}{y1} \PY{o}{=} \PY{n}{XY}\PY{p}{[}\PY{n}{bn\PYZus{}id}\PY{p}{]}
+    \PY{n}{x2}\PY{p}{,} \PY{n}{y2} \PY{o}{=} \PY{n}{XY}\PY{p}{[}\PY{n}{en\PYZus{}id}\PY{p}{]}
+    \PY{n}{dx} \PY{o}{=} \PY{n}{x2} \PY{o}{\PYZhy{}} \PY{n}{x1}
+    \PY{n}{dy} \PY{o}{=} \PY{n}{y2} \PY{o}{\PYZhy{}} \PY{n}{y1}
+    \PY{n}{L} \PY{o}{=} \PY{p}{(}\PY{n}{dx} \PY{o}{*}\PY{o}{*} \PY{l+m+mi}{2} \PY{o}{+} \PY{n}{dy} \PY{o}{*}\PY{o}{*} \PY{l+m+mi}{2}\PY{p}{)} \PY{o}{*}\PY{o}{*} \PY{l+m+mf}{0.5}
+    \PY{n}{c} \PY{o}{=} \PY{n}{dx} \PY{o}{/} \PY{n}{L}
+    \PY{n}{s} \PY{o}{=} \PY{n}{dy} \PY{o}{/} \PY{n}{L}
+
+    \PY{n}{k\PYZus{}local} \PY{o}{=} \PY{p}{(}\PY{n}{Ae} \PY{o}{*} \PY{n}{Ee} \PY{o}{/} \PY{n}{L}\PY{p}{)} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}\PY{p}{[}\PY{l+m+mf}{1.0}\PY{p}{,} \PY{o}{\PYZhy{}}\PY{l+m+mf}{1.0}\PY{p}{]}\PY{p}{,} \PY{p}{[}\PY{o}{\PYZhy{}}\PY{l+m+mf}{1.0}\PY{p}{,} \PY{l+m+mf}{1.0}\PY{p}{]}\PY{p}{]}\PY{p}{)}
+    \PY{n}{T} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}\PY{p}{[}\PY{n}{c}\PY{p}{,} \PY{n}{s}\PY{p}{,} \PY{l+m+mf}{0.0}\PY{p}{,} \PY{l+m+mf}{0.0}\PY{p}{]}\PY{p}{,} \PY{p}{[}\PY{l+m+mf}{0.0}\PY{p}{,} \PY{l+m+mf}{0.0}\PY{p}{,} \PY{n}{c}\PY{p}{,} \PY{n}{s}\PY{p}{]}\PY{p}{]}\PY{p}{)}
+    \PY{n}{kel} \PY{o}{=} \PY{n}{T}\PY{o}{.}\PY{n}{T} \PY{o}{@} \PY{n}{k\PYZus{}local} \PY{o}{@} \PY{n}{T}
+
+    \PY{n}{Ce} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}
+        \PY{n}{DOF}\PY{p}{[}\PY{n}{bn\PYZus{}id}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]}\PY{p}{,}
+        \PY{n}{DOF}\PY{p}{[}\PY{n}{bn\PYZus{}id}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]}\PY{p}{,}
+        \PY{n}{DOF}\PY{p}{[}\PY{n}{en\PYZus{}id}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]}\PY{p}{,}
+        \PY{n}{DOF}\PY{p}{[}\PY{n}{en\PYZus{}id}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]}\PY{p}{]}\PY{p}{,} \PY{n}{dtype}\PY{o}{=}\PY{n+nb}{int}\PY{p}{)}
+
+    \PY{k}{for} \PY{n}{j} \PY{o+ow}{in} \PY{n+nb}{range}\PY{p}{(}\PY{l+m+mi}{4}\PY{p}{)}\PY{p}{:}
+        \PY{k}{for} \PY{n}{kcol} \PY{o+ow}{in} \PY{n+nb}{range}\PY{p}{(}\PY{l+m+mi}{4}\PY{p}{)}\PY{p}{:}
+            \PY{n}{K}\PY{p}{[}\PY{n}{Ce}\PY{p}{[}\PY{n}{j}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{l+m+mi}{1}\PY{p}{,} \PY{n}{Ce}\PY{p}{[}\PY{n}{kcol}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{l+m+mi}{1}\PY{p}{]} \PY{o}{+}\PY{o}{=} \PY{n}{kel}\PY{p}{[}\PY{n}{j}\PY{p}{,} \PY{n}{kcol}\PY{p}{]}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{K=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{K}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+K=
+[[ 1.2249e+08  0.0000e+00  0.0000e+00 -2.1758e+07 -2.9010e+07 -1.0073e+08
+   0.0000e+00  2.9010e+07]
+ [ 0.0000e+00  1.2249e+08  2.9010e+07 -1.0073e+08  0.0000e+00 -2.1758e+07
+  -2.9010e+07  0.0000e+00]
+ [ 0.0000e+00  2.9010e+07  1.1423e+08  0.0000e+00  0.0000e+00 -2.9010e+07
+  -3.8680e+07 -7.5548e+07]
+ [-2.1758e+07 -1.0073e+08  0.0000e+00  1.5150e+08  4.8352e+07 -2.9012e+07
+  -1.9341e+07 -2.9010e+07]
+ [-2.9010e+07  0.0000e+00  0.0000e+00  4.8352e+07  5.1575e+07 -1.9341e+07
+  -1.2894e+07 -3.8680e+07]
+ [-1.0073e+08 -2.1758e+07 -2.9010e+07 -2.9012e+07 -1.9341e+07  1.5150e+08
+   4.8352e+07  0.0000e+00]
+ [ 0.0000e+00 -2.9010e+07 -3.8680e+07 -1.9341e+07 -1.2894e+07  4.8352e+07
+   5.1575e+07  0.0000e+00]
+ [ 2.9010e+07  0.0000e+00 -7.5548e+07 -2.9010e+07 -3.8680e+07  0.0000e+00
+   0.0000e+00  1.1423e+08]]
+    \end{Verbatim}
+
+    Right-hand side vector \(R\) is assembled by mapping each load in
+\(FEXT\) to the correct rows using \texttt{DOF}. The size is
+\(q \times 1\) with zeros everywhere except loaded dof.
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{5}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{n}{R} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{zeros}\PY{p}{(}\PY{n}{q}\PY{p}{)}
+
+\PY{k}{for} \PY{n}{i} \PY{o+ow}{in} \PY{n+nb}{range}\PY{p}{(}\PY{n}{FEXT}\PY{o}{.}\PY{n}{shape}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{)}\PY{p}{:}
+    \PY{n}{joint\PYZus{}id} \PY{o}{=} \PY{n+nb}{int}\PY{p}{(}\PY{n}{FEXT}\PY{p}{[}\PY{n}{i}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]}\PY{p}{)} \PY{o}{\PYZhy{}} \PY{l+m+mi}{1}  \PY{c+c1}{\PYZsh{} zero\PYZhy{}based node id}
+    \PY{n}{Cn} \PY{o}{=} \PY{p}{[}\PY{n}{DOF}\PY{p}{[}\PY{n}{joint\PYZus{}id}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{l+m+mi}{1}\PY{p}{,} \PY{n}{DOF}\PY{p}{[}\PY{n}{joint\PYZus{}id}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{l+m+mi}{1}\PY{p}{]}
+    \PY{n}{R}\PY{p}{[}\PY{n}{Cn}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{]} \PY{o}{+}\PY{o}{=} \PY{n}{FEXT}\PY{p}{[}\PY{n}{i}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]}
+    \PY{n}{R}\PY{p}{[}\PY{n}{Cn}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{]} \PY{o}{+}\PY{o}{=} \PY{n}{FEXT}\PY{p}{[}\PY{n}{i}\PY{p}{,} \PY{l+m+mi}{2}\PY{p}{]}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{R =}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{R}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+R =
+[    0.  10392.3 -6000.      0.      0.      0.      0.      0. ]
+    \end{Verbatim}
+
+    Partition and solve (\(K U = R\)):
+
+\[
+K = \begin{bmatrix}K_{aa} & K_{ab}\\ K_{ba} & K_{bb}\end{bmatrix},\quad
+U = \begin{bmatrix}U_a\\ U_b\end{bmatrix},\quad
+R = \begin{bmatrix}R_a\\ R_b\end{bmatrix}
+\]
+
+Since all prescribed displacements are zero, \(U_b = 0\) and
+\(U_a = K_{aa}^{-1}(R_a - K_{ab} U_b)\), then
+\(R_b = K_{ba} U_a + K_{bb} U_b\).
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{6}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{n}{Kaa} \PY{o}{=} \PY{n}{K}\PY{p}{[}\PY{p}{:}\PY{n}{ra}\PY{p}{,} \PY{p}{:}\PY{n}{ra}\PY{p}{]}
+\PY{n}{Kab} \PY{o}{=} \PY{n}{K}\PY{p}{[}\PY{p}{:}\PY{n}{ra}\PY{p}{,} \PY{n}{ra}\PY{p}{:}\PY{p}{]}
+\PY{n}{Kba} \PY{o}{=} \PY{n}{K}\PY{p}{[}\PY{n}{ra}\PY{p}{:}\PY{p}{,} \PY{p}{:}\PY{n}{ra}\PY{p}{]}
+\PY{n}{Kbb} \PY{o}{=} \PY{n}{K}\PY{p}{[}\PY{n}{ra}\PY{p}{:}\PY{p}{,} \PY{n}{ra}\PY{p}{:}\PY{p}{]}
+
+\PY{n}{Ub} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{zeros}\PY{p}{(}\PY{n}{q} \PY{o}{\PYZhy{}} \PY{n}{ra}\PY{p}{)}
+\PY{n}{Ra\PYZus{}vec} \PY{o}{=} \PY{n}{R}\PY{p}{[}\PY{p}{:}\PY{n}{ra}\PY{p}{]}
+\PY{n}{Ua} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{linalg}\PY{o}{.}\PY{n}{solve}\PY{p}{(}\PY{n}{Kaa}\PY{p}{,} \PY{n}{Ra\PYZus{}vec} \PY{o}{\PYZhy{}} \PY{n}{Kab} \PY{o}{@} \PY{n}{Ub}\PY{p}{)}
+\PY{n}{U} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{concatenate}\PY{p}{(}\PY{p}{[}\PY{n}{Ua}\PY{p}{,} \PY{n}{Ub}\PY{p}{]}\PY{p}{)}
+\PY{n}{Rb} \PY{o}{=} \PY{n}{Kba} \PY{o}{@} \PY{n}{Ua} \PY{o}{+} \PY{n}{Kbb} \PY{o}{@} \PY{n}{Ub}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Ua (free dof displacements) =}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{Ua}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{U (all dof ordered by numbering) =}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{U}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Rb (reactions at constrained dof) =}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{Rb}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} Map back to nodal components}
+\PY{n}{nodal\PYZus{}disp} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{zeros\PYZus{}like}\PY{p}{(}\PY{n}{XY}\PY{p}{)}
+\PY{k}{for} \PY{n}{i} \PY{o+ow}{in} \PY{n+nb}{range}\PY{p}{(}\PY{n}{nnode}\PY{p}{)}\PY{p}{:}
+    \PY{n}{nodal\PYZus{}disp}\PY{p}{[}\PY{n}{i}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]} \PY{o}{=} \PY{n}{U}\PY{p}{[}\PY{n}{DOF}\PY{p}{[}\PY{n}{i}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{l+m+mi}{1}\PY{p}{]}
+    \PY{n}{nodal\PYZus{}disp}\PY{p}{[}\PY{n}{i}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]} \PY{o}{=} \PY{n}{U}\PY{p}{[}\PY{n}{DOF}\PY{p}{[}\PY{n}{i}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{l+m+mi}{1}\PY{p}{]}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{nodal displacements [ux, uy] =}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{nodal\PYZus{}disp}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+Ua (free dof displacements) =
+[-0.      0.0006 -0.0002  0.0006 -0.0006]
+U (all dof ordered by numbering) =
+[-0.      0.0006 -0.0002  0.0006 -0.0006  0.      0.      0.    ]
+Rb (reactions at constrained dof) =
+[-10392.3 -13856.4  19856.4]
+nodal displacements [ux, uy] =
+[[ 0.      0.    ]
+ [-0.      0.    ]
+ [ 0.0006 -0.0002]
+ [ 0.0006 -0.0006]]
+    \end{Verbatim}
+
+    Post-processing for element forces and stresses:
+
+\begin{itemize}
+\tightlist
+\item
+  Element displacement column \(u^{(e)}\) is pulled from \(U\) using
+  \(C^{(e)}\).
+\item
+  Global element force \(f^{(e)} = k^{(e)} u^{(e)}\).
+\item
+  Transform to local axes with \[
+  T_{\text{loc}}^{(e)} = \begin{bmatrix}c & s & 0 & 0\\ -s & c & 0 & 0\\ 0 & 0 & c & s\\ 0 & 0 & -s & c\end{bmatrix},\qquad
+  \tilde{f}^{(e)} = T_{\text{loc}}^{(e)} f^{(e)}
+  \]
+\item
+  Axial force is the first local component; stress
+  \(\sigma^{(e)} = \tilde{f}_1^{(e)} / A^{(e)}\).
+\end{itemize}
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{7}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{n}{ftil} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{zeros}\PY{p}{(}\PY{p}{(}\PY{n}{nel}\PY{p}{,} \PY{l+m+mi}{4}\PY{p}{)}\PY{p}{)}
+\PY{n}{axial\PYZus{}force} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{zeros}\PY{p}{(}\PY{n}{nel}\PY{p}{)}
+\PY{n}{stress} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{zeros}\PY{p}{(}\PY{n}{nel}\PY{p}{)}
+
+\PY{k}{for} \PY{n}{e} \PY{o+ow}{in} \PY{n+nb}{range}\PY{p}{(}\PY{n}{nel}\PY{p}{)}\PY{p}{:}
+    \PY{n}{Ee}\PY{p}{,} \PY{n}{Ae} \PY{o}{=} \PY{n}{MG}\PY{p}{[}\PY{n}{e}\PY{p}{]}
+    \PY{n}{bn\PYZus{}id} \PY{o}{=} \PY{n}{NC}\PY{p}{[}\PY{n}{e}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{l+m+mi}{1}
+    \PY{n}{en\PYZus{}id} \PY{o}{=} \PY{n}{NC}\PY{p}{[}\PY{n}{e}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{l+m+mi}{1}
+
+    \PY{n}{x1}\PY{p}{,} \PY{n}{y1} \PY{o}{=} \PY{n}{XY}\PY{p}{[}\PY{n}{bn\PYZus{}id}\PY{p}{]}
+    \PY{n}{x2}\PY{p}{,} \PY{n}{y2} \PY{o}{=} \PY{n}{XY}\PY{p}{[}\PY{n}{en\PYZus{}id}\PY{p}{]}
+    \PY{n}{dx} \PY{o}{=} \PY{n}{x2} \PY{o}{\PYZhy{}} \PY{n}{x1}
+    \PY{n}{dy} \PY{o}{=} \PY{n}{y2} \PY{o}{\PYZhy{}} \PY{n}{y1}
+    \PY{n}{L} \PY{o}{=} \PY{p}{(}\PY{n}{dx} \PY{o}{*}\PY{o}{*} \PY{l+m+mi}{2} \PY{o}{+} \PY{n}{dy} \PY{o}{*}\PY{o}{*} \PY{l+m+mi}{2}\PY{p}{)} \PY{o}{*}\PY{o}{*} \PY{l+m+mf}{0.5}
+    \PY{n}{c} \PY{o}{=} \PY{n}{dx} \PY{o}{/} \PY{n}{L}
+    \PY{n}{s} \PY{o}{=} \PY{n}{dy} \PY{o}{/} \PY{n}{L}
+
+    \PY{n}{k\PYZus{}local} \PY{o}{=} \PY{p}{(}\PY{n}{Ae} \PY{o}{*} \PY{n}{Ee} \PY{o}{/} \PY{n}{L}\PY{p}{)} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}\PY{p}{[}\PY{l+m+mf}{1.0}\PY{p}{,} \PY{o}{\PYZhy{}}\PY{l+m+mf}{1.0}\PY{p}{]}\PY{p}{,} \PY{p}{[}\PY{o}{\PYZhy{}}\PY{l+m+mf}{1.0}\PY{p}{,} \PY{l+m+mf}{1.0}\PY{p}{]}\PY{p}{]}\PY{p}{)}
+    \PY{n}{T} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}\PY{p}{[}\PY{n}{c}\PY{p}{,} \PY{n}{s}\PY{p}{,} \PY{l+m+mf}{0.0}\PY{p}{,} \PY{l+m+mf}{0.0}\PY{p}{]}\PY{p}{,} \PY{p}{[}\PY{l+m+mf}{0.0}\PY{p}{,} \PY{l+m+mf}{0.0}\PY{p}{,} \PY{n}{c}\PY{p}{,} \PY{n}{s}\PY{p}{]}\PY{p}{]}\PY{p}{)}
+    \PY{n}{kel} \PY{o}{=} \PY{n}{T}\PY{o}{.}\PY{n}{T} \PY{o}{@} \PY{n}{k\PYZus{}local} \PY{o}{@} \PY{n}{T}
+
+    \PY{n}{Ce} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}
+        \PY{p}{[}\PY{n}{DOF}\PY{p}{[}\PY{n}{bn\PYZus{}id}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]}\PY{p}{,}
+         \PY{n}{DOF}\PY{p}{[}\PY{n}{bn\PYZus{}id}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]}\PY{p}{,}
+         \PY{n}{DOF}\PY{p}{[}\PY{n}{en\PYZus{}id}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]}\PY{p}{,}
+         \PY{n}{DOF}\PY{p}{[}\PY{n}{en\PYZus{}id}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]}\PY{p}{]}\PY{p}{,} \PY{n}{dtype}\PY{o}{=}\PY{n+nb}{int}\PY{p}{)}
+    
+    \PY{n}{uel} \PY{o}{=} \PY{n}{U}\PY{p}{[}\PY{n}{Ce} \PY{o}{\PYZhy{}} \PY{l+m+mi}{1}\PY{p}{]}
+    \PY{n}{fel} \PY{o}{=} \PY{n}{kel} \PY{o}{@} \PY{n}{uel}
+
+    \PY{n}{Tmat} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}
+        \PY{p}{[}\PY{n}{c}\PY{p}{,} \PY{n}{s}\PY{p}{,} \PY{l+m+mf}{0.0}\PY{p}{,} \PY{l+m+mf}{0.0}\PY{p}{]}\PY{p}{,}
+        \PY{p}{[}\PY{o}{\PYZhy{}}\PY{n}{s}\PY{p}{,} \PY{n}{c}\PY{p}{,} \PY{l+m+mf}{0.0}\PY{p}{,} \PY{l+m+mf}{0.0}\PY{p}{]}\PY{p}{,}
+        \PY{p}{[}\PY{l+m+mf}{0.0}\PY{p}{,} \PY{l+m+mf}{0.0}\PY{p}{,} \PY{n}{c}\PY{p}{,} \PY{n}{s}\PY{p}{]}\PY{p}{,}
+        \PY{p}{[}\PY{l+m+mf}{0.0}\PY{p}{,} \PY{l+m+mf}{0.0}\PY{p}{,} \PY{o}{\PYZhy{}}\PY{n}{s}\PY{p}{,} \PY{n}{c}\PY{p}{]}
+        \PY{p}{]}\PY{p}{)}
+    
+    \PY{n}{flocal} \PY{o}{=} \PY{n}{Tmat} \PY{o}{@} \PY{n}{fel}
+
+    \PY{n}{ftil}\PY{p}{[}\PY{n}{e}\PY{p}{,} \PY{p}{:}\PY{p}{]} \PY{o}{=} \PY{n}{flocal}
+    \PY{n}{axial\PYZus{}force}\PY{p}{[}\PY{n}{e}\PY{p}{]} \PY{o}{=} \PY{n}{flocal}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}
+    \PY{n}{stress}\PY{p}{[}\PY{n}{e}\PY{p}{]} \PY{o}{=} \PY{n}{axial\PYZus{}force}\PY{p}{[}\PY{n}{e}\PY{p}{]} \PY{o}{/} \PY{n}{Ae}
+
+\PY{k}{for} \PY{n}{e} \PY{o+ow}{in} \PY{n+nb}{range}\PY{p}{(}\PY{n}{nel}\PY{p}{)}\PY{p}{:}
+    \PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Element }\PY{l+s+si}{\PYZob{}}\PY{n}{e}\PY{o}{+}\PY{l+m+mi}{1}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{: axial = }\PY{l+s+si}{\PYZob{}}\PY{n}{axial\PYZus{}force}\PY{p}{[}\PY{n}{e}\PY{p}{]}\PY{l+s+si}{:}\PY{l+s+s2}{12.4f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ N, stress = }\PY{l+s+si}{\PYZob{}}\PY{n}{stress}\PY{p}{[}\PY{n}{e}\PY{p}{]}\PY{o}{/}\PY{l+m+mf}{1e6}\PY{l+s+si}{:}\PY{l+s+s2}{10.4f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ MPa, local forces = }\PY{l+s+si}{\PYZob{}}\PY{n}{ftil}\PY{p}{[}\PY{n}{e}\PY{p}{]}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+Element 1: axial =  -12268.4286 N, stress =    -8.5257 MPa, local forces =
+[-12268.4286      0.      12268.4286      0.    ]
+Element 2: axial =    3031.2428 N, stress =     2.1065 MPa, local forces = [
+3031.2428     0.     -3031.2428     0.    ]
+Element 3: axial =   15814.7429 N, stress =    10.9901 MPa, local forces = [
+15814.7429      0.     -15814.7429      0.    ]
+Element 4: axial =   -7286.2009 N, stress =    -5.0634 MPa, local forces =
+[-7286.2009    -0.      7286.2009     0.    ]
+Element 5: axial =    3031.2428 N, stress =     2.1065 MPa, local forces = [
+3031.2428     0.     -3031.2428     0.    ]
+Element 6: axial =    5052.0714 N, stress =     3.5108 MPa, local forces = [
+5052.0714    -0.     -5052.0714     0.    ]
+    \end{Verbatim}
+
+    Plot undeformed and scaled deformed shapes. Deformed coordinates are
+\(X^{def} = X + \alpha u_x\), \(Y^{def} = Y + \alpha u_y\) with a visual
+scale factor \(\alpha\) to make the movement visible.
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{8}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{n}{scale} \PY{o}{=} \PY{l+m+mi}{500}
+
+\PY{n}{XY\PYZus{}def} \PY{o}{=} \PY{n}{XY}\PY{o}{.}\PY{n}{copy}\PY{p}{(}\PY{p}{)}
+\PY{k}{for} \PY{n}{i} \PY{o+ow}{in} \PY{n+nb}{range}\PY{p}{(}\PY{n}{nnode}\PY{p}{)}\PY{p}{:}
+    \PY{n}{XY\PYZus{}def}\PY{p}{[}\PY{n}{i}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]} \PY{o}{+}\PY{o}{=} \PY{n}{scale} \PY{o}{*} \PY{n}{nodal\PYZus{}disp}\PY{p}{[}\PY{n}{i}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]}
+    \PY{n}{XY\PYZus{}def}\PY{p}{[}\PY{n}{i}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]} \PY{o}{+}\PY{o}{=} \PY{n}{scale} \PY{o}{*} \PY{n}{nodal\PYZus{}disp}\PY{p}{[}\PY{n}{i}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]}
+
+\PY{n}{fig}\PY{p}{,} \PY{n}{ax} \PY{o}{=} \PY{n}{plt}\PY{o}{.}\PY{n}{subplots}\PY{p}{(}\PY{n}{figsize}\PY{o}{=}\PY{p}{(}\PY{l+m+mi}{6}\PY{p}{,} \PY{l+m+mi}{4}\PY{p}{)}\PY{p}{)}
+\PY{k}{for} \PY{n}{e} \PY{o+ow}{in} \PY{n+nb}{range}\PY{p}{(}\PY{n}{nel}\PY{p}{)}\PY{p}{:}
+    \PY{n}{bn\PYZus{}id} \PY{o}{=} \PY{n}{NC}\PY{p}{[}\PY{n}{e}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{l+m+mi}{1}
+    \PY{n}{en\PYZus{}id} \PY{o}{=} \PY{n}{NC}\PY{p}{[}\PY{n}{e}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{l+m+mi}{1}
+
+    \PY{n}{x\PYZus{}und} \PY{o}{=} \PY{p}{[}\PY{n}{XY}\PY{p}{[}\PY{n}{bn\PYZus{}id}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]}\PY{p}{,} \PY{n}{XY}\PY{p}{[}\PY{n}{en\PYZus{}id}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]}\PY{p}{]}
+    \PY{n}{y\PYZus{}und} \PY{o}{=} \PY{p}{[}\PY{n}{XY}\PY{p}{[}\PY{n}{bn\PYZus{}id}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]}\PY{p}{,} \PY{n}{XY}\PY{p}{[}\PY{n}{en\PYZus{}id}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]}\PY{p}{]}
+    \PY{n}{x\PYZus{}def} \PY{o}{=} \PY{p}{[}\PY{n}{XY\PYZus{}def}\PY{p}{[}\PY{n}{bn\PYZus{}id}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]}\PY{p}{,} \PY{n}{XY\PYZus{}def}\PY{p}{[}\PY{n}{en\PYZus{}id}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]}\PY{p}{]}
+    \PY{n}{y\PYZus{}def} \PY{o}{=} \PY{p}{[}\PY{n}{XY\PYZus{}def}\PY{p}{[}\PY{n}{bn\PYZus{}id}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]}\PY{p}{,} \PY{n}{XY\PYZus{}def}\PY{p}{[}\PY{n}{en\PYZus{}id}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]}\PY{p}{]}
+
+    \PY{n}{ax}\PY{o}{.}\PY{n}{plot}\PY{p}{(}\PY{n}{x\PYZus{}und}\PY{p}{,} \PY{n}{y\PYZus{}und}\PY{p}{,} \PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{\PYZhy{}bo}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,} \PY{n}{markersize}\PY{o}{=}\PY{l+m+mi}{6}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+sa}{r}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Undeformed}\PY{l+s+s1}{\PYZsq{}} \PY{k}{if} \PY{n}{e} \PY{o}{==} \PY{l+m+mi}{0} \PY{k}{else} \PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+    \PY{n}{ax}\PY{o}{.}\PY{n}{plot}\PY{p}{(}\PY{n}{x\PYZus{}def}\PY{p}{,} \PY{n}{y\PYZus{}def}\PY{p}{,} \PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{\PYZhy{}ro}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,} \PY{n}{markersize}\PY{o}{=}\PY{l+m+mi}{6}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+sa}{r}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Deformed}\PY{l+s+s1}{\PYZsq{}} \PY{k}{if} \PY{n}{e} \PY{o}{==} \PY{l+m+mi}{0} \PY{k}{else} \PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}aspect}\PY{p}{(}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{equal}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,} \PY{n}{adjustable}\PY{o}{=}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{box}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}xlim}\PY{p}{(}\PY{o}{\PYZhy{}}\PY{l+m+mi}{1}\PY{p}{,} \PY{l+m+mi}{7}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}ylim}\PY{p}{(}\PY{o}{\PYZhy{}}\PY{l+m+mi}{1}\PY{p}{,} \PY{l+m+mi}{5}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}xlabel}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{\PYZdl{}x\PYZdl{} [m]}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}ylabel}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{\PYZdl{}y\PYZdl{} [m]}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{grid}\PY{p}{(}\PY{k+kc}{True}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{legend}\PY{p}{(}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}title}\PY{p}{(}\PY{l+s+sa}{fr}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Deformed Shape (Scale Factor \PYZdl{}}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{alpha = }\PY{l+s+si}{\PYZob{}}\PY{n}{scale}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s1}{\PYZdl{})}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{savefig}\PY{p}{(}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{truss\PYZus{}deformed\PYZus{}shape.pdf}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{show}\PY{p}{(}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{figures/truss_deformed_shape.pdf}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \hypertarget{code-variable-list}{%
+\subsection{Code Variable List}\label{code-variable-list}}
+
+The following variables are used in the Python code implementation:
+
+\hypertarget{global-arrays-and-parameters}{%
+\subsubsection{Global Arrays and
+Parameters}\label{global-arrays-and-parameters}}
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule
+\begin{minipage}[b]{0.30\columnwidth}\raggedright
+Variable\strut
+\end{minipage} & \begin{minipage}[b]{0.30\columnwidth}\raggedright
+Type\strut
+\end{minipage} & \begin{minipage}[b]{0.30\columnwidth}\raggedright
+Description\strut
+\end{minipage}\tabularnewline
+\midrule
+\endhead
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{XY}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Nodal coordinates (\(N_{node} \times 2\))\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{NC}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Element connectivity (\(N_{el} \times 2\))\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{MG}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Material and geometric properties (\(N_{el} \times 2\))\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{BC}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Boundary condition flags\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{FEXT}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+External force specifications\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{DOF}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Degree of freedom numbering map (\(N_{node} \times 2\))\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{K}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Global stiffness matrix (\(q \times q\))\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{R}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Global load vector (\(q\))\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{U}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Global displacement vector (\(q\))\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{Ua}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Unknown (free) displacements (\(r_a\))\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{Ub}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Prescribed (constrained) displacements\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{Rb}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Reaction forces at constrained \(DOF\)s\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{nodal\_disp}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Displacements organized by node (\(N_{node} \times 2\))\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{axial\_force}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Axial force in each element (\(N_{el}\))\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{stress}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Axial stress in each element (\(N_{el}\))\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{ftil}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Element end forces in local coordinates (\(N_{el} \times 4\))\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{XY\_def}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Deformed nodal coordinates for plotting\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{scale}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{int}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Scale factor for deformation plot\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{nel}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{int}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Number of elements\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{nnode}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{int}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Number of nodes\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{ra}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{int}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Number of active (free) degrees of freedom\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{q}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{int}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Total number of degrees of freedom\strut
+\end{minipage}\tabularnewline
+\bottomrule
+\end{longtable}
+
+\hypertarget{local-variables}{%
+\subsubsection{Local Variables}\label{local-variables}}
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule
+\begin{minipage}[b]{0.30\columnwidth}\raggedright
+Variable\strut
+\end{minipage} & \begin{minipage}[b]{0.30\columnwidth}\raggedright
+Type\strut
+\end{minipage} & \begin{minipage}[b]{0.30\columnwidth}\raggedright
+Description\strut
+\end{minipage}\tabularnewline
+\midrule
+\endhead
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{bn\_id}, \texttt{en\_id}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{int}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Start and end node indices (\(0\)-based) for current element\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{Ee}, \texttt{Ae}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{float}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Young's modulus and Area for current element\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{x1}, \texttt{y1}, \texttt{x2}, \texttt{y2}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{float}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Coordinates of element start/end nodes\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{dx}, \texttt{dy}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{float}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Coordinate differences along \(X\) and \(Y\) axes\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{L}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{float}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Element length\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{c}, \texttt{s}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{float}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Direction cosines (\(\cos \theta, \sin \theta\))\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{k\_local}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Element stiffness matrix in local system (\(2 \times 2\))\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{T}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Displacement transformation matrix (\(2 \times 4\))\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{kel}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Element stiffness matrix in global system (\(4 \times 4\))\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{Ce}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Global \(DOF\) indices associated with the element\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{uel}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Global displacements for the element nodes\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{fel}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Element forces in global coordinates\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{Tmat}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Force transformation matrix (\(4 \times 4\))\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{flocal}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Element forces in local coordinates\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{node\_id}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{int}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Node identifier (\(1\)-based) used in loops\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{bc\_rows}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{numpy.ndarray}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Boundary condition entries for a specific node\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{joint\_id}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{int}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Node identifier for external load application\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{Cn}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{list}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Global \(DOF\) indices for a loaded node\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{x\_und}, \texttt{y\_und}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{list}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Arrays of \(x, y\) coordinates for plotting undeformed element\strut
+\end{minipage}\tabularnewline
+\begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{x\_def}, \texttt{y\_def}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+\texttt{list}\strut
+\end{minipage} & \begin{minipage}[t]{0.30\columnwidth}\raggedright
+Arrays of \(x, y\) coordinates for plotting deformed element\strut
+\end{minipage}\tabularnewline
+\bottomrule
+\end{longtable}
+
+
+    % Add a bibliography block to the postdoc
+    
+    
+    
+
+\newpage
+\section{Applications and Comparisons}
+
+\subsection{Problem 7-11 Analysis}
+
+\subsubsection*{1. Input Data}
+
+\textbf{Nodes:}
+\[ 1(A), 2(B), 3(F), 4(C), 5(E), 6(D) \]
+
+\textbf{Coordinates ($XY$):}
+\[
+XY = \begin{bmatrix}
+0.0 & 0.0 \\
+1.5 & 0.0 \\
+0.0 & 2.0 \\
+1.5 & 2.0 \\
+0.0 & 4.0 \\
+1.5 & 4.0
+\end{bmatrix} \quad NC = \begin{bmatrix}
+1 & 2 \\
+3 & 4 \\
+5 & 6 \\
+1 & 3 \\
+3 & 5 \\
+2 & 4 \\
+4 & 6 \\
+1 & 4 \\
+3 & 2 \\
+3 & 6 \\
+5 & 4
+\end{bmatrix} \quad BC = \begin{bmatrix}
+1 & 1 & 1 \\
+2 & 0 & 1
+\end{bmatrix} \quad (\text{Node, } u_x, u_y: 1=\text{Fixed}, 0=\text{Free})
+\]
+
+\[
+FEXT = \begin{bmatrix}
+5 & 8000 & 0 \\
+3 & 10000 & 0
+\end{bmatrix}
+\]
+
+\subsubsection*{2. Approximate Solution}
+
+\textbf{Assumption:} $F_{tension} = F_{compression}$
+
+\[ \sum F_x = 0 \implies 8 - 2 F_1 (3/5) = 0 \implies F_1 = 6.667 \text{ kN} \]
+\[ F_{CE} = 6.67 \text{ kN (C)}, \quad F_{DF} = 6.67 \text{ kN (T)} \]
+\[ \sum M_E = 0 \implies F_{CD}(1.5) - 6.667(4/5)(1.5) = 0 \implies F_{CD} = 5.33 \text{ kN (C)} \]
+\[ \sum M_D = 0 \implies F_{EF}(1.5) - 6.667(4/5)(1.5) = 0 \implies F_{EF} = 5.33 \text{ kN (T)} \]
+
+\[ \sum F_x = 0 \implies (8+10) - 2 F_2 (3/5) = 0 \implies F_2 = 15.0 \text{ kN} \]
+\[ F_{BF} = 15.0 \text{ kN (C)}, \quad F_{AC} = 15.0 \text{ kN (T)} \]
+\[ \sum M_F = 0 \implies F_{BC}(1.5) - 15.0(4/5)(1.5) - 8(2) = 0 \implies F_{BC} = 22.67 \text{ kN (C)} \]
+\[ \sum M_C = 0 \implies F_{AF}(1.5) - 15.0(4/5)(1.5) - 8(2) = 0 \implies F_{AF} = 22.67 \text{ kN (T)} \]
+
+\[ \text{Joint D: } \sum F_x = 0 \implies F_{DE} - 6.667(3/5) = 0 \implies F_{DE} = 4.00 \text{ kN (C)} \]
+\[ \text{Joint C: } \sum F_x = 0 \implies F_{CF} + 6.667(3/5) - 15.0(3/5) = 0 \implies F_{CF} = 5.00 \text{ kN (C)} \]
+\[ \text{Joint B: } \sum F_x = 0 \implies 15.0(3/5) - F_{AB} = 0 \implies F_{AB} = 9.00 \text{ kN (T)} \]
+
+\subsubsection*{3. Exact Solution (Direct Stiffness Method)}
+
+\textbf{Reactions:}
+\[ R_A = (-18.00, -34.67) \text{ kN}, \quad R_B = (0, +34.67) \text{ kN} \]
+
+\subsubsection*{4. Comparison}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{llccc}
+\toprule
+\textbf{Member} & \textbf{Nodes} & \textbf{Approximate (kN)} & \textbf{Code (kN)} & \textbf{Diff (\%)} \\
+\midrule
+$F_{DF}$ & 3-6 & 6.67 (T) & 5.70 (T) & -14.5 \\
+$F_{CE}$ & 5-4 & 6.67 (C) & 7.63 (C) & +14.4 \\
+$F_{AC}$ & 1-4 & 15.00 (T) & 15.48 (T) & +3.2 \\
+$F_{BF}$ & 3-2 & 15.00 (C) & 14.52 (C) & -3.2 \\
+$F_{AF}$ & 1-3 & 22.67 (T) & 22.28 (T) & -1.8 \\
+$F_{BC}$ & 2-4 & 22.67 (C) & 23.05 (C) & +1.5 \\
+$F_{EF}$ & 3-5 & 5.33 (T) & 6.11 (T) & +14.6 \\
+$F_{CD}$ & 4-6 & 5.33 (C) & 4.56 (C) & -14.4 \\
+$F_{AB}$ & 1-2 & 9.00 (T) & 8.71 (T) & -3.2 \\
+$F_{CF}$ & 3-4 & 5.00 (C) & 4.71 (C) & -5.8 \\
+$F_{DE}$ & 5-6 & 4.00 (C) & 3.42 (C) & -14.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{code_application/CH7_P11/ch7p11_deformed.pdf}
+    \caption{Deformed Shape of Truss 7-11}
+\end{figure}
+
+\subsection{Problem 14-8 Analysis}
+
+\subsubsection*{1. Input Data}
+
+\textbf{Nodes:}
+\[ 1(0,0), 2(2,0), 3(4,0), 4(2,2), 5(0,2) \]
+
+\textbf{Coordinates ($XY$):}
+\[
+XY = \begin{bmatrix}
+0.0 & 0.0 \\
+2.0 & 0.0 \\
+4.0 & 0.0 \\
+2.0 & 2.0 \\
+0.0 & 2.0
+\end{bmatrix} \quad
+NC = \begin{bmatrix}
+1 & 2 \\
+2 & 3 \\
+4 & 3 \\
+2 & 4 \\
+1 & 4 \\
+5 & 4
+\end{bmatrix} \quad
+BC = \begin{bmatrix}
+1 & 1 & 1 \\
+5 & 1 & 1
+\end{bmatrix}
+\]
+
+\textbf{External Forces ($FEXT$):}
+\[
+FEXT = \begin{bmatrix}
+3 & 0 & -30000
+\end{bmatrix}
+\]
+
+\subsubsection*{2. Exact Solution (Direct Stiffness Method)}
+
+\textbf{Reactions:}
+\[ R_1 = (60.00, 30.00) \text{ kN}, \quad R_5 = (-60.00, 0.00) \text{ kN} \]
+
+\textbf{Requested Values:}
+\begin{table}[H]
+\centering
+\begin{tabular}{lc}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+Vertical Displacement at Joint 2 ($u_{2y}$) & -0.966 mm ($\downarrow$) \\
+Force in Member 5 (1-4) & 42.43 kN (C) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{3. Element Forces Table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{llcc}
+\toprule
+\textbf{Member} & \textbf{Nodes} & \textbf{Force (kN)} & \textbf{State} \\
+\midrule
+1 & 1-2 & 30.00 & C \\
+2 & 2-3 & 30.00 & C \\
+3 & 4-3 & 42.43 & T \\
+4 & 2-4 & 0.00 & - \\
+5 & 1-4 & 42.43 & C \\
+6 & 5-4 & 60.00 & T \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{code_application/CH14_P8/ch14p8_deformed.pdf}
+    \caption{Deformed Shape of Truss 14-8}
+    \label{fig:deformed148}
+\end{figure}
+
+\subsection{Problem 3-31 Analysis}
+
+\subsubsection*{1. Input Data}
+
+\textbf{Nodes:}
+\[ A(0,0), C(6,0), F(0,6), D(6,6), B(3, 1.732), E(3, 7.732) \]
+(Coordinates in meters, origin at A)
+
+\textbf{Connectivity:}
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Group} & \textbf{Members} \\
+\midrule
+Vertical/Outer & AF, DC \\
+Top/Bottom & FE, ED, AB, BC \\
+Central Vertical & BE \\
+Cross Diagonals & AD, FC \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Boundary Conditions:}
+\[ A: \text{Pin (Fixed } x, y), \quad C: \text{Roller (Fixed } y) \]
+
+\textbf{External Forces:}
+\[ E: 4 \text{ kN} \rightarrow (+x) \]
+
+\subsubsection*{2. Hand Solution (Method of Substitute Members)}
+
+For complex trusses, the Method of Joints cannot be applied directly. The Method of Substitute Members (Henneberg's Method) is used.
+The member forces are calculated as:
+\[ S_{final} = S'_i + x \cdot s_i \]
+Where:
+\begin{itemize}
+    \item $S'_i$: Force in member of reduced simple truss due to external loads.
+    \item $s_i$: Force in member due to unit load in replacing member.
+    \item $x$: Correction factor determined by compatibility ($x = 1.1547$).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Hand Calculation Results}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Member} & \textbf{$S'_i$ (kN)} & \textbf{$s_i$ (kN)} & \textbf{$x \cdot s_i$ (kN)} & \textbf{Final $S_i$ (kN)} \\
+\midrule
+EF & 2.3094 & -1 & -1.1547 & 1.15 (T) \\
+ED & -2.3094 & -1 & -1.1547 & 3.46 (C) \\
+BA & 0 & 1 & 1.1547 & 1.15 (T) \\
+BC & 0 & 1 & 1.1547 & 1.15 (T) \\
+AD & 5.6569 & -1.2247 & -1.4142 & 4.24 (T) \\
+AF & 1.1547 & 0.3660 & 0.4226 & 1.58 (T) \\
+CF & 0 & -1.2247 & -1.4142 & 1.41 (C) \\
+CD & -5.1547 & 0.3660 & 0.4226 & 4.73 (C) \\
+BE & 0 & 1 & 1.1547 & 1.15 (T) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{3. Exact Solution (Direct Stiffness Method)}
+
+The Direct Stiffness Method was implemented in Python to solve the system of linear equations derived from the truss stiffness matrix.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{code_application/ch3p31/ch3p31_deformed.pdf}
+    \caption{Deformed Shape of Truss 3-31 (Magnified)}
+    \label{fig:deformed331}
+\end{figure}
+
+\subsubsection*{4. Comparison}
+
+\begin{table}[H]
+\centering
+\caption{Comparison of Results}
+\begin{tabular}{llccc}
+\toprule
+\textbf{Member} & \textbf{Nodes} & \textbf{Hand Solution (kN)} & \textbf{Exact (Python) (kN)} & \textbf{Diff (\%)} \\
+\midrule
+EF & F-E & 1.15 (T) & 1.15 (T) & 0.0 \\
+ED & E-D & 3.46 (C) & 3.46 (C) & 0.0 \\
+AB & A-B & 1.15 (T) & 1.15 (T) & 0.0 \\
+BC & B-C & 1.15 (T) & 1.15 (T) & 0.0 \\
+AD & A-D & 4.24 (T) & 4.24 (T) & 0.0 \\
+AF & A-F & 1.58 (T) & 1.58 (T) & 0.0 \\
+CF & F-C & 1.41 (C) & 1.41 (C) & 0.0 \\
+CD & D-C & 4.73 (C) & 4.73 (C) & 0.0 \\
+BE & B-E & 1.15 (T) & 1.15 (T) & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
+

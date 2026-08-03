@@ -1,0 +1,203 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{pgfplots}
+\usepackage{tikz}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amsmath}
+\usepackage{float}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,patterns}
+
+\title{Nonlinear Truss Analysis with Arc-Length Method}
+\author{Muhammet Yağcıoğlu}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Theory}
+
+\subsection{Arc-Length Method}
+
+The arc-length method is a path-following technique for solving nonlinear equilibrium equations:
+\begin{equation}
+\mathbf{R}(\mathbf{u}, \lambda) = \lambda \mathbf{F}_{\text{ext}} - \mathbf{F}_{\text{int}}(\mathbf{u}) = \mathbf{0}
+\end{equation}
+
+where $\mathbf{u}$ is the displacement vector, $\lambda$ is the load factor, $\mathbf{F}_{\text{ext}}$ is the nominal external load, and $\mathbf{F}_{\text{int}}$ is the internal force vector.
+
+\subsubsection{Crisfield's Arc-Length Constraint}
+
+The arc-length constraint equation ensures that the solution path follows a sphere of radius $\Delta l$ in the combined displacement-load space:
+\begin{equation}
+\|\Delta \mathbf{u}\|^2 + \psi^2 \Delta \lambda^2 = \Delta l^2
+\end{equation}
+
+where $\psi$ is a scaling parameter and $\Delta l$ is the arc-length radius.
+
+\subsection{Elastoplastic Material Model}
+
+\subsubsection{Von Mises Yield Criterion}
+
+\begin{equation}
+\phi = \sqrt{\frac{3}{2} \mathbf{s}:\mathbf{s}} - (\sigma_Y + H \bar{\epsilon}^p) \leq 0
+\end{equation}
+
+where $\mathbf{s}$ is the deviatoric stress, $\sigma_Y$ is the yield stress, $H$ is the hardening modulus, and $\bar{\epsilon}^p$ is the equivalent plastic strain.
+
+\subsubsection{Return Mapping Algorithm}
+
+For elastoplastic analysis with linear hardening:
+\begin{equation}
+\sigma^{n+1} = \sigma_{\text{trial}} - 2G \Delta \gamma \frac{\mathbf{s}_{\text{trial}}}{\|\mathbf{s}_{\text{trial}}\|}
+\end{equation}
+
+where $G$ is the shear modulus and $\Delta \gamma$ is the plastic multiplier.
+
+\section{Algorithm}
+
+\begin{algorithm}[H]
+\caption{Arc-Length Newton-Raphson Solver}
+\begin{algorithmic}[1]
+\State \textbf{Input:} $\mathbf{X}_0$, elements, materials, $\mathbf{F}_{\text{nom}}$, $\Delta l_0$, $n_{\max}$
+\State \textbf{Initialize:} $\mathbf{u} = \mathbf{0}$, $\lambda = 0$, $\Delta l = \Delta l_0$
+\For{$n = 1$ to $n_{\max}$}
+    \State $k = 0$ \Comment{Iteration counter}
+    \Repeat
+        \State Assemble $\mathbf{K}_T(\mathbf{u})$ and $\mathbf{F}_{\text{int}}(\mathbf{u})$
+        \State Compute residual: $\mathbf{R} = \lambda \mathbf{F}_{\text{nom}} - \mathbf{F}_{\text{int}}$
+        \State Solve: $\mathbf{K}_T \delta \mathbf{u}_1 = \mathbf{R}$
+        \State Solve: $\mathbf{K}_T \delta \mathbf{u}_2 = \mathbf{F}_{\text{nom}}$
+        \State Solve arc-length constraint for $\delta \lambda$:
+        \State \quad $a \delta \lambda^2 + b \delta \lambda + c = 0$
+        \State \quad where $a = \|\delta \mathbf{u}_2\|^2 + \psi^2$
+        \State \quad \quad \quad $b = 2(\delta \mathbf{u}_1 \cdot \delta \mathbf{u}_2 + \psi^2 \Delta \lambda)$
+        \State \quad \quad \quad $c = \|\delta \mathbf{u}_1\|^2 + \psi^2 \Delta \lambda^2 - \Delta l^2$
+        \State Compute: $\delta \mathbf{u} = \delta \mathbf{u}_1 + \delta \lambda \delta \mathbf{u}_2$
+        \State Update: $\mathbf{u} \leftarrow \mathbf{u} + \delta \mathbf{u}$, $\lambda \leftarrow \lambda + \delta \lambda$
+        \State Check convergence: $\|\mathbf{R}\| < \text{tol}$
+        \State $k \leftarrow k + 1$
+    \Until{converged or $k > k_{\max}$}
+    \If{not converged}
+        \State $\Delta l \leftarrow \Delta l / 2$ \Comment{Reduce arc-length}
+        \State Retry increment
+    \Else
+        \State Adapt $\Delta l$ based on iteration count
+        \State Store output: $(\lambda, \mathbf{u}, \mathbf{F}_{\text{int}})$
+    \EndIf
+\EndFor
+\State \textbf{Return:} Solution history
+\end{algorithmic}
+\end{algorithm}
+
+\clearpage
+\section{Results}
+
+% (a) Reference Geometry
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm,
+    height=12cm,
+    xlabel={$X$ (mm)},
+    ylabel={$Y$ (mm)},
+    xmin=-25, xmax=145,
+    ymin=-20, ymax=135,
+    axis equal,
+    grid=major,
+    grid style={dotted, gray!30},
+]
+    
+    % Draw truss members (pre-generated connectivity)
+    \input{reference_connectivity.tex}
+    
+    % Draw nodes
+    \addplot[black, only marks, mark=*, mark size=0.3pt] table[x=x, y=y] {../data/reference_geometry.tsv};
+    
+    % Add load arrow at node 144 (approximately at x=24, y=120)
+    \draw[-{Stealth[length=3mm, width=2mm]}, line width=1.5pt] 
+        (axis cs:24,120) -- (axis cs:24,100);
+    \node at (axis cs:30,110) {$F$};
+        
+    \node at (axis cs:60,-15) {\small Dimensions in mm};
+    
+\end{axis}
+\end{tikzpicture}%
+}
+\caption{(a) Reference geometry with applied load}
+\label{fig:geometry}
+\end{figure}
+
+% (b) Force-Displacement curves
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm,
+    height=10cm,
+    xlabel={Vertical displacement (mm)},
+    ylabel={Force $F$ (N)},
+    xmin=0, xmax=100,
+    ymin=-700, ymax=700,
+    grid=major,
+    grid style={dotted, gray!30},
+    legend pos=north east,
+    legend style={draw=black, fill=white, font=\small},
+]
+    
+    % Elastic curve
+    \addplot[black, line width=1pt, mark=none] 
+        table[x=displacement, y=force] {../data/elastic_force_disp.tsv};
+    \addlegendentry{Elastic}
+    
+    % Plastic curve
+    \addplot[black, dashed, line width=1pt, mark=none] 
+        table[x=displacement, y=force] {../data/plastic_force_disp.tsv};
+    \addlegendentry{Plastic}
+    
+\end{axis}
+\end{tikzpicture}%
+}
+\caption{(b) Force-displacement curves comparing elastic and elastoplastic responses}
+\label{fig:force_disp}
+\end{figure}
+
+
+% (d) Plastic deformed shape
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm,
+    height=12cm,
+    xlabel={$X_1$ (mm)},
+    ylabel={$X_2$ (mm)},
+    grid=major,
+    grid style={dotted, gray!30},
+    restrict x to domain=-100:200,
+    restrict y to domain=-100:200,
+]
+    
+    % Draw reference shape (gray dotted lines - pre-generated)
+    \input{plastic_reference_connectivity.tex}
+    
+    % Draw deformed shape (solid black lines - pre-generated)
+    \input{plastic_deformed_connectivity.tex}
+    
+    % Draw deformed shape nodes
+    \addplot[black, only marks, mark=*, mark size=0.3pt] table[x=x, y=y] {../data/plastic_deformed.tsv};
+    
+\end{axis}
+\end{tikzpicture}%
+}
+\caption{(d) Elastoplastic deformed configuration}
+\label{fig:plastic_deformed}
+\end{figure}
+
+\end{document}

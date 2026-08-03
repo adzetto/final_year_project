@@ -1,0 +1,49 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{patchplots}
+\usetikzlibrary{arrows.meta,patterns}
+
+\begin{document}
+\begin{tikzpicture}
+
+\begin{axis}[
+  width=10.0cm,height=10.0cm,
+  axis equal image,
+  xlabel={$x$},ylabel={$y$},
+  xmin=-0.05,xmax=5.05,
+  ymin=-5.05,ymax=0.05,
+  tick label style={font=\small},
+  label style={font=\small},
+  title={$\sigma_{11}$ at full load (built-in C3D8, mid-plane $z = 0$)},
+  title style={font=\small},
+  axis line style={draw=black!70},
+  colormap/viridis,
+  colorbar,
+  colorbar style={
+    width=0.30cm,
+    title={$\sigma_{11}$},
+    title style={font=\small,yshift=2pt},
+    tick label style={font=\scriptsize},
+    scaled ticks=false,
+    /pgf/number format/.cd,
+       fixed,precision=0,1000 sep={\,},
+  },
+  point meta min=15000,
+  point meta max=160000,
+  enlargelimits=false,
+]
+  \addplot[patch,
+           patch type=triangle,
+           shader=interp,
+           draw=none,
+           point meta=\thisrow{s11}]
+    table[x=x,y=y,meta=s11] {abq_s11_tri.dat};
+  % overlay the wireframe of the original quad mesh
+  \addplot[mark=none,line width=0.16pt,draw=black!55] coordinates {(0,0)};
+  \draw[line width=0.18pt,draw=black!55] (axis cs:0,-5) rectangle (axis cs:5,0);
+\end{axis}
+
+\end{tikzpicture}
+\end{document}

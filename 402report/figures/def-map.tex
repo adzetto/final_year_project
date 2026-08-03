@@ -1,0 +1,43 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{figure-common.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round,>=Latex,
+  every node/.style={font=\small}]
+\path[use as bounding box] (-0.10,-0.35) rectangle (12.40,5.45);
+
+% Axes and configurations.
+\RefAxes{(0.42,0.78)}
+\RefBlob{(3.70,2.35)}{1.16}
+\node[lab] at (3.55,3.08) {$\Omega_0$};
+\node at (3.70,0.43) {Time $=0$};
+
+\CurAxes{(7.65,0.78)}
+\CurBlob[rotate=9]{(10.65,2.45)}{1.16}
+\node[lab] at (10.26,3.04) {$\Omega_t$};
+\node at (10.86,0.43) {Time $=t$};
+
+% Material particle and fibre.
+\coordinate (P) at (3.22,2.06);
+\coordinate (PX) at ($(P)+(0.92,0.43)$);
+\fill[dot] (P) circle (1.15pt);
+\node[lab] at (2.96,2.34) {$\bm X$};
+\node[lab] at (3.42,1.72) {$P$};
+\draw[thinarr] (P) -- (PX);
+\node[lab] at (3.82,2.13) {$d\bm X$};
+
+% Spatial image. Labels are deliberately separated from the dot and fibre.
+\coordinate (p) at (10.52,2.28);
+\coordinate (px) at ($(p)+(0.54,0.93)$);
+\fill[dot] (p) circle (1.15pt);
+\node[lab] at (10.12,2.53) {$\bm x$};
+\node[lab] at (10.78,1.95) {$p$};
+\draw[thinarr] (p) -- (px);
+\node[lab] at (11.14,3.23) {$d\bm x$};
+
+\draw[maparrow]
+  (4.55,4.05) .. controls (6.12,5.08) and (8.38,5.08) .. (9.98,4.04)
+  node[pos=0.50,above=4pt] {$\bm\phi$};
+
+\end{tikzpicture}
+\end{document}

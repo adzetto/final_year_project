@@ -1,0 +1,89 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{graphicx}
+\geometry{a4paper, margin=1in}
+
+\begin{document}
+
+\section*{Problem 3-29 Analysis}
+
+\subsection*{1. Input Data}
+
+\textbf{Nodes:}
+\begin{itemize}
+    \item A(0, 0), B(6, 0), C(18, 0), D(24, 0)
+    \item E(24, 6), G(0, 6)
+    \item L(0, 12), K(12, 12), J(24, 12)
+    \item I(2.4, 7.2), H(21.6, 7.2)
+    \item F(7.714, 3.429), M(16.286, 3.429)
+\end{itemize}
+(Coordinates in ft)
+
+\textbf{Connectivity:}
+\begin{itemize}
+    \item Frame: AB, BC, CD, DE, EJ, JK, KL, LG, GA
+    \item Cross 1 (Top Left): LI, IB, GI, IK
+    \item Cross 2 (Top Right): JH, HC, EH, HK
+    \item Cross 3 (Bot Left): GF, FC, BF, FK
+    \item Cross 4 (Bot Right): EM, MB, KM, MC
+\end{itemize}
+
+\textbf{Boundary Conditions:}
+\[ A: \text{Pin (Fixed } x, y), \quad D: \text{Roller (Fixed } y) \]
+
+\textbf{External Forces:}
+\[ B: 2 \text{ k} \downarrow (-y) \]
+
+\subsection*{2. Exact Solution (Direct Stiffness Method)}
+
+The Direct Stiffness Method was implemented in Python to solve the truss.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{ch3p29_deformed.png}
+    \caption{Deformed Shape of Truss 3-29}
+    \label{fig:deformed}
+\end{figure}
+
+\subsection*{3. Results}
+
+\begin{table}[H]
+\centering
+\caption{Member Forces (Exact Solution)}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Member} & \textbf{Nodes} & \textbf{Force (k)} \\
+\midrule
+AB & 0-1 & [Value] \\
+BC & 1-2 & [Value] \\
+CD & 2-3 & [Value] \\
+DE & 3-4 & [Value] \\
+EJ & 4-8 & [Value] \\
+JK & 8-7 & [Value] \\
+KL & 7-6 & [Value] \\
+LG & 6-5 & [Value] \\
+GA & 5-0 & [Value] \\
+LI & 6-9 & [Value] \\
+IB & 9-1 & [Value] \\
+GI & 5-9 & [Value] \\
+IK & 9-7 & [Value] \\
+JH & 8-10 & [Value] \\
+HC & 10-2 & [Value] \\
+EH & 4-10 & [Value] \\
+HK & 10-7 & [Value] \\
+GF & 5-11 & [Value] \\
+FC & 11-2 & [Value] \\
+BF & 1-11 & [Value] \\
+FK & 11-7 & [Value] \\
+EM & 4-12 & [Value] \\
+MB & 12-1 & [Value] \\
+KM & 7-12 & [Value] \\
+MC & 12-2 & [Value] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

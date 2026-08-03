@@ -1,0 +1,52 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{figure-common.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round,>=Latex,
+  every node/.style={font=\small}]
+\path[use as bounding box] (-0.10,-0.35) rectangle (12.40,5.45);
+
+\RefAxes{(0.42,0.78)}
+\RefBlob{(3.70,2.35)}{1.16}
+\node[lab] at (3.92,3.22) {$\Omega_0$};
+\node at (3.70,0.43) {Time $=0$};
+
+\CurAxes{(7.65,0.78)}
+\CurBlob[rotate=9]{(10.65,2.45)}{1.16}
+\node[lab] at (10.24,3.08) {$\Omega_t$};
+\node at (10.86,0.43) {Time $=t$};
+
+% Reference fibres.
+\coordinate (P) at (3.22,2.06);
+\coordinate (Xone) at ($(P)+(1.04,0.36)$);
+\coordinate (Xtwo) at ($(P)+(-0.20,0.93)$);
+\fill[dot] (P) circle (1.15pt);
+\node[lab] at (2.92,1.78) {$P$};
+\node[lab] at (2.94,2.34) {$\bm X$};
+\draw[thinarr] (P) -- (Xone);
+\draw[thinarr] (P) -- (Xtwo);
+\node[lab] at (4.22,2.18) {$d\bm X_1$};
+\node[lab] at (2.86,3.04) {$d\bm X_2$};
+\pic[draw=black,line width=0.50pt,"$\Theta$",angle radius=0.52cm,angle eccentricity=1.45]
+  {angle=Xone--P--Xtwo};
+
+% Current fibres.
+\coordinate (p) at (10.52,2.28);
+\coordinate (xone) at ($(p)+(1.18,0.18)$);
+\coordinate (xtwo) at ($(p)+(0.42,0.84)$);
+\fill[dot] (p) circle (1.15pt);
+\node[lab] at (10.18,1.98) {$p$};
+\node[lab] at (10.20,2.55) {$\bm x$};
+\draw[thinarr] (p) -- (xone);
+\draw[thinarr] (p) -- (xtwo);
+\node[lab] at (11.44,2.22) {$d\bm x_1$};
+\node[lab] at (11.08,3.24) {$d\bm x_2$};
+\pic[draw=black,line width=0.50pt,"$\theta$",angle radius=0.52cm,angle eccentricity=1.45]
+  {angle=xone--p--xtwo};
+
+\draw[maparrow]
+  (4.55,4.05) .. controls (6.12,5.08) and (8.38,5.08) .. (9.98,4.04)
+  node[pos=0.50,above=4pt] {$\bm F$};
+
+\end{tikzpicture}
+\end{document}

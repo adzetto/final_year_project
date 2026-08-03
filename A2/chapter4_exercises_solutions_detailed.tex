@@ -1,0 +1,210 @@
+\documentclass[12pt,a4paper]{article}
+
+% ========== PACKAGES ==========
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+
+% ========== PAGE SETUP ==========
+\geometry{margin=2.5cm}
+\setlength{\parindent}{1em} % Paragraf girintisi
+\setlength{\parskip}{0.5em} % Paragraf araligi
+\linespread{1.2}            % Satir araligi
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textit{Advanced Tensor Analysis}}
+\fancyhead[R]{\textit{Bonet \& Wood Ch 4 Exercises}}
+\fancyfoot[C]{\thepage}
+
+% ========== CUSTOM COMMANDS ==========
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\tens}[1]{\bm{#1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\parder}[2]{\frac{\partial #1}{\partial #2}}
+
+\begin{document}
+
+\begin{center}
+    \LARGE\textbf{Lineer Olmayan Surekli Ortamlar Mekanigi: \\ Detayli Tensorel Analiz ve Cozumler}\\[1em]
+    \large\textit{Bolum 4 Alistirmalari Uzerine Derinlemesine Bir Inceleme}\\[0.5em]
+    \today
+\end{center}
+
+\vspace{1cm}
+
+Bu calisma, Bonet ve Wood'un kitabinin 4. bolumundeki kinematik problemlerini, tensor cebrinin ve Einstein toplama uzlasiminin en temel prensiplerini kullanarak cozumler. Her bir cozum adimi, matematiksel titizlikle ve indis notasyonu kullanilarak aciklanmistir.
+
+% ==============================================================================
+\section{Egzersiz 1: Tek Eksenli Gerinimde Asimptotik Davranis Analizi}
+% ==============================================================================
+
+Sürekli ortamlar mekaniğinde deformasyonun tanımlanması için kullanılan farklı gerinim ölçülerinin, küçük deformasyon limitinde nasıl birbirine yakınsadığını göstermek temel bir gerekliliktir. Bu analizde, bir çubuğun tek eksenli çekme durumu ele alınacaktır. Çubuğun başlangıç uzunluğu $L$ ve deformasyon sonrası uzunluğu $l$ olarak tanımlansın. Kinematiğin temel bileşeni olan uzama oranı (stretch) $\lambda$, son boyun ilk boya oranı olarak tanımlanır, yani $\lambda = l/L$.
+
+İlk olarak Mühendislik gerinimini ele alalım. $\varepsilon_E$ ile gösterilen bu büyüklük, boydaki mutlak değişimin başlangıç boyuna oranı olarak tanımlanır. Matematiksel olarak bu ifade $\varepsilon_E = (l - L) / L$ şeklinde yazılır. Bu kesirli ifadeyi parçaladığımızda $l/L - L/L$ elde ederiz ki bu da doğrudan $\lambda - 1$ sonucunu verir. Dolayısıyla, Mühendislik gerinimi ile uzama oranı arasındaki tam ilişki $\varepsilon_E = \lambda - 1$ şeklindedir.
+
+İkinci olarak, Lagrangian veya Green gerinim tensörünün tek eksenli karşılığı olan $\varepsilon_G$ büyüklüğünü inceleyelim. Bu gerinim ölçüsü, deformasyon öncesi ve sonrası karesel uzunlukların farkının, başlangıç karesel uzunluğuna oranının yarısı olarak tanımlanır. Formülsel olarak $\varepsilon_G = (l^2 - L^2) / (2L^2)$ şeklindedir. Bu ifadeyi düzenlediğimizde, $(1/2) [ (l/L)^2 - 1 ]$ formunu elde ederiz. $\lambda = l/L$ tanımını yerine koyduğumuzda, Green gerinimi için tam ifade $\varepsilon_G = (1/2)(\lambda^2 - 1)$ olarak bulunur.
+
+Üçüncü olarak, Eulerian veya Almansi gerinim tensörünün tek eksenli karşılığı olan $\varepsilon_A$ büyüklüğüne bakalım. Bu ölçü, karesel uzunluk farklarını güncel (deforme olmuş) karesel uzunluğa oranlar. Tanımı $\varepsilon_A = (l^2 - L^2) / (2l^2)$ şeklindedir. Bu ifade $(1/2) [ 1 - (L/l)^2 ]$ şeklinde yeniden düzenlenebilir. $L/l$ oranının $\lambda^{-1}$ olduğu göz önüne alındığında, Almansi gerinimi $\varepsilon_A = (1/2)(1 - \lambda^{-2})$ olarak elde edilir.
+
+Şimdi bu üç farklı tanımın küçük deformasyonlar altındaki davranışını inceleyelim. Küçük deformasyon varsayımı, uzama oranının birim değerden çok az saptığı durumdur. Bu durumu matematikselleştirmek için $\lambda = 1 + \delta$ dönüşümü yapalım, burada $\delta$ sıfıra giden sonsuz küçük bir sayıyı temsil eder ($\delta \ll 1$). Amacımız, tüm gerinim ifadelerinin $\delta \to 0$ limitinde $\delta$ değerine, yani sonsuz küçük gerinim değerine eşitlendiğini ispatlamaktır.
+
+Mühendislik gerinimi için durum oldukça basittir. $\varepsilon_E = \lambda - 1$ denkleminde $\lambda$ yerine $1 + \delta$ koyduğumuzda, $\varepsilon_E = (1 + \delta) - 1 = \delta$ sonucuna doğrudan ulaşırız. Bu, küçük gerinim teorisindeki lineer gerinim tanımıyla birebir örtüşür.
+
+Green gerinimi için $\varepsilon_G = (1/2)(\lambda^2 - 1)$ ifadesini ele alalım. $\lambda = 1 + \delta$ yerine konulduğunda, ifade $(1/2)((1 + \delta)^2 - 1)$ halini alır. Parantez karesini açtığımızda $(1 + 2\delta + \delta^2)$ elde ederiz. Birimler birbirini götürür ve geriye $(1/2)(2\delta + \delta^2)$ kalır. Bu da $\delta + (1/2)\delta^2$ sonucunu verir. $\delta \ll 1$ olduğu için $\delta^2$ terimi $\delta$ yanında ihmal edilebilir (yüksek mertebe terim). Dolayısıyla, birinci mertebe yaklaşımla $\varepsilon_G \approx \delta$ sonucuna varılır.
+
+Almansi gerinimi için $\varepsilon_A = (1/2)(1 - \lambda^{-2})$ ifadesini inceleyelim. $\lambda^{-2} = (1 + \delta)^{-2}$ terimi için Binom serisi veya Taylor serisi açılımı yapmamız gerekir. Bu açılım $(1 + x)^n \approx 1 + nx$ formundadır. Burada $n=-2$ ve $x=\delta$ olduğundan, $(1 + \delta)^{-2} \approx 1 - 2\delta$ yaklaşımını kullanabiliriz. Bunu ana denklemde yerine koyarsak: $(1/2)(1 - (1 - 2\delta)) = (1/2)(2\delta) = \delta$ sonucunu elde ederiz.
+
+Sonuç olarak, her üç gerinim ölçüsü de sonsuz küçük deformasyon limitinde aynı $\delta$ değerine yakınsamaktadır. Bu matematiksel sonuç, lineer elastisite teorsinde neden farklı gerinim tanımları arasında ayrım yapılmadığını ve tek bir $\varepsilon$ sembolünün kullanıldığını titizlikle kanıtlar.
+
+% ==============================================================================
+\section{Egzersiz 2: Artimsal Deformasyon Gradyaninin Tensorel Türetimi}
+% ==============================================================================
+
+Sürekli ortamlar mekaniğinde hareket, referans konfigürasyondaki bir $\vect{X}$ maddesel noktasının uzaysal konumunu zamanın bir fonksiyonu olarak veren $\vect{x} = \boldsymbol{\phi}(\vect{X}, t)$ haritalaması ile tanımlanır. Deformasyon gradyanı $\tens{F}$, bu haritalamanın maddesel koordinatlara göre türevidir ve diferansiyel bir malzeme vektörü $d\vect{X}$'i uzaysal vektör $d\vect{x}$'e dönüştürür (push-forward işlemi).
+
+Zamanın iki farklı anını, $t_n$ ve $t_{n+1}$, ele alalım. Bu anlardaki uzaysal konum vektörleri sırasıyla $\vect{x}_n$ ve $\vect{x}_{n+1}$ olsun. Her iki an için de deformasyon gradyanı tanımını yazabiliriz. $t_n$ anı için ilişki $d\vect{x}_n = \tens{F}_n d\vect{X}$ şeklindedir. Benzer şekilde, $t_{n+1}$ anı için ilişki $d\vect{x}_{n+1} = \tens{F}_{n+1} d\vect{X}$ olarak yazılır.
+
+Amacımız, hareketi referans konfigürasyona ($d\vect{X}$) gitmeden, doğrudan $t_n$ anındaki konfigürasyondan $t_{n+1}$ anındaki konfigürasyona bağlayan bir ilişki bulmaktır. Bu ilişkiyi sağlayan tensöre "artımsal deformasyon gradyanı" ($\Delta\tens{F}$) denir ve matematiksel tanımı $d\vect{x}_{n+1} = \Delta\tens{F} d\vect{x}_n$ şeklindedir.
+
+Bu tensörü elde etmek için, $d\vect{X}$ vektörünü denklem sisteminden elimine etmeliyiz. $d\vect{x}_n = \tens{F}_n d\vect{X}$ denkleminin her iki tarafını soldan $\tens{F}_n^{-1}$ (ters deformasyon gradyanı) ile çarparsak, $d\vect{X} = \tens{F}_n^{-1} d\vect{x}_n$ sonucunu elde ederiz. Bu ifade, $t_n$ anındaki bir uzaysal vektörü referans konfigürasyona geri çeker (pull-back işlemi).
+
+Bulduğumuz bu $d\vect{X}$ ifadesini, $t_{n+1}$ anındaki $d\vect{x}_{n+1} = \tens{F}_{n+1} d\vect{X}$ denklemine yerleştirelim. Sonuç: $d\vect{x}_{n+1} = \tens{F}_{n+1} (\tens{F}_n^{-1} d\vect{x}_n)$ olur. Matris çarpımının birleşme özelliğini kullanarak parantezleri düzenlediğimizde $d\vect{x}_{n+1} = (\tens{F}_{n+1} \tens{F}_n^{-1}) d\vect{x}_n$ elde ederiz.
+
+Bu son ifadeyi $\Delta\tens{F}$'in tanımı olan $d\vect{x}_{n+1} = \Delta\tens{F} d\vect{x}_n$ ile karşılaştırdığımızda, artımsal deformasyon gradyanının $\Delta\tens{F} = \tens{F}_{n+1} \tens{F}_n^{-1}$ olduğu açıkça görülür. Bu türetim, tensör analizinin temel işlemlerine dayanır ve koordinat sisteminden bağımsız olarak geçerlidir.
+
+Indis notasyonu ile bu ispatı daha da detaylandıralım.
+$t_n$ anında: $(dx_n)_i = (F_n)_{iJ} dX_J$.
+$t_{n+1}$ anında: $(dx_{n+1})_k = (F_{n+1})_{kL} dX_L$.
+Ters matris tanımı gereği $(F_n^{-1})_{Jm} (F_n)_{mi} = \delta_{Ji}$ ve $(F_n)_{iJ} (F_n^{-1})_{Jm} = \delta_{im}$.
+İlk denklemi ters çevirirsek: $dX_J = (F_n^{-1})_{Jm} (dx_n)_m$.
+Bunu ikinci denkleme koyalım: Burada $L$ indisi ile $J$ indisini eşleştirmeliyiz (dummy index değişimi).
+$(dx_{n+1})_k = (F_{n+1})_{kJ} [ (F_n^{-1})_{Jm} (dx_n)_m ]$.
+$(dx_{n+1})_k = [ (F_{n+1})_{kJ} (F_n^{-1})_{Jm} ] (dx_n)_m$.
+Köşeli parantez içindeki terim, iki matrisin çarpımıdır ve $(\Delta F)_{km}$ bileşenlerini verir. Böylece $(\Delta F)_{km} = (F_{n+1})_{kJ} (F_n^{-1})_{Jm}$ olduğu, yani $\Delta\tens{F} = \tens{F}_{n+1} \tens{F}_n^{-1}$ olduğu indis notasyonuyla da kanıtlanmış olur.
+
+% ==============================================================================
+\section{Egzersiz 3: Nanson Formulunden Alan Orani Turetimi}
+% ==============================================================================
+
+Nanson formülü, deforme olmuş bir yüzey elemanının normal vektörü ve alanı ile referans konfigürasyondaki karşılıkları arasındaki ilişkiyi kurar. Formül: $d\vect{a} = J \tens{F}^{-T} d\vect{A}$ şeklindedir. Burada $d\vect{a} = \vect{n} da$ ve $d\vect{A} = \vect{N} dA$ olarak tanımlanır; $\vect{n}$ ve $\vect{N}$ sırasıyla güncel ve referans birim normaller, $da$ ve $dA$ ise diferansiyel alanlardır.
+
+Amacımız, alanların oranı olan $da/dA$ ifadesini türetmektir. Bunun için Nanson formülünün her iki tarafının kendisiyle skaler çarpımını (dot product) alalım.
+
+Sol tarafın kendisiyle çarpımı: 
+$d\vect{a} \cdot d\vect{a} = (\vect{n} da) \cdot (\vect{n} da) = (\vect{n} \cdot \vect{n}) (da)^2$.
+$\vect{n}$ birim vektör olduğundan $\vect{n} \cdot \vect{n} = 1$ dir. Dolayısıyla sol taraf $(da)^2$ olur.
+
+Sağ tarafın kendisiyle çarpımı:
+$(J \tens{F}^{-T} d\vect{A}) \cdot (J \tens{F}^{-T} d\vect{A}) = J^2 (\tens{F}^{-T} \vect{N} dA) \cdot (\tens{F}^{-T} \vect{N} dA)$.
+Skalerleri dışarı alırsak: $J^2 (dA)^2 (\tens{F}^{-T} \vect{N}) \cdot (\tens{F}^{-T} \vect{N})$.
+
+Burada önemli bir vektör cebiri özdeşliği kullanılacaktır: Herhangi bir $\tens{M}$ matrisi ve $\vect{u}, \vect{v}$ vektörleri için $(\tens{M}\vect{u}) \cdot \vect{v} = \vect{u} \cdot (\tens{M}^T \vect{v})$ eşitliği geçerlidir. Bu özdeşliği bizim ifademize uygulayalım.
+Birinci terimdeki $\tens{F}^{-T}$ matrisini diğer tarafa transpozunu alarak atalım.
+$(\tens{F}^{-T} \vect{N}) \cdot (\tens{F}^{-T} \vect{N}) = \vect{N} \cdot [ (\tens{F}^{-T})^T (\tens{F}^{-T} \vect{N}) ]$.
+
+Şimdi $(\tens{F}^{-T})^T$ ifadesini analiz edelim. Bir matrisin önce tersinin transpozu, sonra tekrar transpozu alınırsa, bu işlem sadece terse ($\tens{F}^{-1}$) eşittir.
+Yani ifade şu hale gelir: $\vect{N} \cdot [ \tens{F}^{-1} \tens{F}^{-T} \vect{N} ]$.
+
+Parantez içindeki matris çarpımına ($\tens{F}^{-1} \tens{F}^{-T}$) odaklanalım.
+$\tens{F}^{-T} = (\tens{F}^T)^{-1}$ olduğundan, çarpım $\tens{F}^{-1} (\tens{F}^T)^{-1}$ olur.
+Matris tersi alma kuralına göre $(\tens{A}\tens{B})^{-1} = \tens{B}^{-1} \tens{A}^{-1}$'dir. Bu kuralı tersten uygularsak, $\tens{F}^{-1} (\tens{F}^T)^{-1} = (\tens{F}^T \tens{F})^{-1}$ elde ederiz.
+Ve $\tens{F}^T \tens{F}$ tanım gereği Sağ Cauchy-Green deformasyon tensörü $\tens{C}$'dir.
+Sonuç olarak, parantez içindeki terim $\tens{C}^{-1}$'dir.
+
+Bu sonucu integral denklemine geri koyalım:
+$(da)^2 = J^2 (dA)^2 (\vect{N} \cdot \tens{C}^{-1} \vect{N})$.
+
+Her iki tarafın karekökünü alalım ($da, dA, J$ pozitif olduğu için mutlak değere gerek yoktur):
+$da = J dA \sqrt{\vect{N} \cdot \tens{C}^{-1} \vect{N}}$.
+
+Son olarak $dA$'yı sol tarafın paydasına alarak istenilen ilişkiyi elde ederiz:
+$\frac{da}{dA} = J \sqrt{\vect{N} \cdot \tens{C}^{-1} \vect{N}}$.
+
+Bu formül, bir malzeme yüzeyinin deformasyon sonrası alanının, sadece deformasyon gradyanının determinantı ($J$) ve o yüzey normalinin $\tens{C}^{-1}$ ile "projektif" çarpımına bağlı olduğunu gösterir.
+
+% ==============================================================================
+\section{Egzersiz 4: Duzlem Deformasyonda Blok Matris Analizi}
+% ==============================================================================
+
+Problemde verilen deformasyon gradyanı $\tens{F}$, bir blok diyagonal matris formundadır. $11, 12, 21, 22$ bileşenleri düzlem içi deformasyonu temsil ederken, $33$ bileşeni düzlem dışı (kalınlık yönü) deformasyonu temsil eder.
+$$
+\tens{F} = 
+\begin{bmatrix}
+F_{11} & F_{12} & 0 \\
+F_{21} & F_{22} & 0 \\
+0 & 0 & \lambda_3
+\end{bmatrix}
+$$
+
+İlk adım olarak, bu tensörün determinantını (Jacobian $J$) hesaplayalım. 3x3 bir matrisin determinantı Laplace açılımı ile bulunabilir. 3. satıra göre açılım yaparsak:
+$J = \det(\tens{F}) = 0 \cdot C_{31} - 0 \cdot C_{32} + \lambda_3 \cdot \det(\tens{F}_{\text{2D}})$.
+Burada $\det(\tens{F}_{\text{2D}})$, düzlem içi $2 \times 2$ alt matrisin determinantıdır ve soruda $j$ olarak tanımlanmıştır ($j = F_{11}F_{22} - F_{12}F_{21}$).
+Dolayısıyla, $J = \lambda_3 j$ ilişkisi bulunur.
+
+İkinci adım olarak, Sağ Cauchy-Green tensörü $\tens{C} = \tens{F}^T \tens{F}$'yi hesaplayalım. Blok matris çarpımı kuralını kullanarak:
+$$
+\tens{F}^T = 
+\begin{bmatrix}
+F_{11} & F_{21} & 0 \\
+F_{12} & F_{22} & 0 \\
+0 & 0 & \lambda_3
+\end{bmatrix}
+$$
+Çarpım sonucu:
+$$
+\tens{C} = 
+\begin{bmatrix}
+(\dots) & (\dots) & 0 \\
+(\dots) & (\dots) & 0 \\
+0 & 0 & \lambda_3^2
+\end{bmatrix}
+$$
+Burada sol üst $2 \times 2$ blok karmaşık terimler içerir ancak bizim için önemli olan 33 bileşeni ve diyagonal dışı 3. satır/sütun elemanlarının sıfır olmasıdır. Blok diyagonal bir matrisin tersi, blokların tersine eşittir. Dolayısıyla $\tens{C}^{-1}$ matrisinin $(3,3)$ elemanı $1/\lambda_3^2$ olacaktır.
+$$
+(\tens{C}^{-1})_{33} = \lambda_3^{-2}
+$$
+
+Şimdi alan oranı formülünü uygulayalım. "1-2 düzlemindeki alansal elemanlar" ifadesi, normali 3. eksen ($Z$ ekseni) olan yüzeyleri kasteder. Başlangıç normal vektörü $\vect{N} = [0, 0, 1]^T$ şeklindedir.
+Egzersiz 3'te türettiğimiz formülü kullanalım: $da/dA = J \sqrt{\vect{N} \cdot \tens{C}^{-1} \vect{N}}$.
+
+İndis notasyonuyla karekök içindeki terim:
+$N_I (\tens{C}^{-1})_{IJ} N_J$. $\vect{N}$ sadece 3. bileşeni 1 olan bir vektör olduğu için, bu toplamda sadece $I=3$ ve $J=3$ olan terim hayatta kalır. Diğer tüm terimler $N_1=0$ veya $N_2=0$ ile çarpılarak yok olur.
+Yani: $\vect{N} \cdot \tens{C}^{-1} \vect{N} = (\tens{C}^{-1})_{33}$.
+Daha önce bulduğumuz üzere $(\tens{C}^{-1})_{33} = \lambda_3^{-2}$.
+
+Bu değeri formüle yerleştirelim:
+$da/dA = J \sqrt{\lambda_3^{-2}} = J \frac{1}{\lambda_3}$.
+$J$ yerine daha önce bulduğumuz $J = j \lambda_3$ ilişkisini koyalım:
+$da/dA = (j \lambda_3) \frac{1}{\lambda_3} = j$.
+
+Sonuç olarak, düzlem içi alanların değişim oranı, sadece deformasyon gradyanının düzlem içi 2x2 determinantına ($j$) eşittir. Bu fiziksel olarak beklenen bir sonuçtur çünkü düzlem içi alan değişimi, düzlem dışı uzamadan ($\lambda_3$) bağımsızdır.
+
+Kalınlık değişim oranı için ise, kalınlığın 3. eksen boyunca bir çizgi elemanı olduğunu hatırlayalım. Bu yöndeki uzama oranı tanım gereği $\lambda_3 = h/H$'dir.
+$J = j \lambda_3$ denkleminden $\lambda_3$ çekilirse:
+$\lambda_3 = J/j$.
+Dolayısıyla $h/H = J/j$ ilişkisi de ispatlanmış olur. Bu ilişki, toplam hacim değişiminin ($J$), alan değişimi ($j$) ile kalınlık değişiminin ($h/H$) çarpımı olduğunu ifade eder ($J = j \cdot h/H$), ki bu da hacim = alan x kalınlık prensibiyle uyumludur.
+
+% ==============================================================================
+\section{Egzersiz 5: Polar Ayrisim Geometrisinin Derinlemesine Analizi}
+% ==============================================================================
+
+Polar ayrışım teoremi, herhangi bir deformasyon gradyanının $\tens{F} = \tens{R}\tens{U}$ veya $\tens{F} = \tens{V}\tens{R}$ şeklinde tekil (unique) çarpımsal bileşenlere ayrılabileceğini söyler. Bu bölümde $\tens{F} = \tens{V}\tens{R}$ (Sol Polar Ayrışım) geometrik olarak analiz edilecektir.
+
+Bu denklem, diferansiyel bir malzeme vektörü $d\vect{X}$'in uzaysal vektör $d\vect{x}$'e dönüşümünü iki ardışık adımda tarif eder:
+1.  $\tens{R}$ operasyonu: $d\vect{X}$ vektörü önce $\tens{R}$ tensörü ile katı cisim dönüşüne (rigid body rotation) uğrar. $\tens{R}$ ortogonal bir matristir ($\tens{R}^T\tens{R} = \tens{I}$), bu nedenle vektörün boyunu veya şeklini değiştirmez, sadece yönünü değiştirir. Bu işlem sonucunda vektör, uzaysal konfigürasyondaki asal gerilme eksenlerine hizalanmış olur.
+2.  $\tens{V}$ operasyonu: Döndürülmüş vektör, $\tens{V}$ (Sol Uzama Tensörü / Spatial Stretch Tensor) ile çarpılır. $\tens{V}$ simetrik ve pozitif tanımlı bir tensördür. Bu işlem, vektörü uzaysal eksenler boyunca çekiştirir (stretch).
+
+Bu süreci görselleştirmek için, bir birim dairenin (referans konfigürasyon) deformasyonunu düşünelim.
+- **Referans Durum:** Daire ve üzerinde bir vektör $d\vect{X}$.
+- **Ara Durum (Rotated):** Daire olduğu gibi döner. Şekli hala dairedir. Üzerindeki vektör de aynı miktarda döner. Bu duruma $\tens{R}$ tensörü yol açar. Bu konfigürasyon hayalidir ama matematiksel olarak tanımlıdır.
+- **Son Durum (Current):** Dönmüş daire, $\tens{V}$ tensörünün asal eksenleri doğrultusunda çekiştirilerek bir elipse dönüşür. Vektörün hem boyu hem yönü (tekrar) değişir ve son halini ($d\vect{x}$) alır.
+
+Bu, sağ polar ayrışımın ($\tens{F}=\tens{R}\tens{U}$) tam tersidir. Sağ polar ayrışımda cisim *önce* olduğu yerde çekiştirilir (elips olur), *sonra* bu elips döndürülür. Sol polar ayrışımda ($\tens{F}=\tens{V}\tens{R}$) ise cisim *önce* döndürülür, *sonra* çekiştirilir. $\tens{U}$ (Right Stretch Tensor) malzeme koordinatlarında (Lagrangian) tanımlı iken, $\tens{V}$ uzaysal koordinatlarda (Eulerian) tanımlıdır ve fiziksel olarak güncel konfigürasyondaki gerinimi temsil eder.
+
+\end{document}

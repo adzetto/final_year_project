@@ -1,0 +1,81 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{figure-common.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round,>=Latex,
+  every node/.style={font=\small},
+  face/.style={draw=black,line width=0.68pt},
+  shadeedge/.style={draw=black!40,dash pattern=on 2.2pt off 1.8pt,line width=0.44pt},
+  hatch/.style={draw=black!28,line width=0.34pt}]
+\path[use as bounding box] (0.30,0.18) rectangle (8.72,7.02);
+
+% Vertices: O origin, A on e1, B on e2, C on e3.
+\coordinate (O) at (1.28,0.90);
+\coordinate (A) at (6.45,1.06);
+\coordinate (B) at (4.10,3.72);
+\coordinate (C) at (1.32,5.72);
+% Centroid of inclined face ABC
+\coordinate (G) at ({(6.45+4.10+1.32)/3},{(1.06+3.72+5.72)/3});
+
+% Coordinate axes are sent farther into open space so that arrowheads remain visible.
+\draw[axis] (O) -- (7.25,1.08) node[right=6pt,lab] {$\mathbf e_1$};
+\draw[axis] (O) -- (4.52,4.06) node[above right=3pt,lab] {$\mathbf e_2$};
+\draw[axis] (O) -- (1.34,6.42) node[above=3pt,lab] {$\mathbf e_3$};
+
+% Layered cast shadows under the tetrahedron and the inclined cut face.
+\fill[black!3]
+  ($(O)+(0.34,-0.24)$)--($(A)+(0.36,-0.24)$)--($(B)+(0.30,-0.18)$)--($(C)+(0.14,-0.10)$)--cycle;
+\fill[black!5]
+  ($(O)+(0.24,-0.18)$)--($(A)+(0.26,-0.18)$)--($(B)+(0.22,-0.14)$)--($(C)+(0.12,-0.08)$)--cycle;
+\fill[black!7]
+  ($(O)+(0.16,-0.12)$)--($(A)+(0.18,-0.12)$)--($(B)+(0.14,-0.10)$)--($(C)+(0.08,-0.05)$)--cycle;
+\fill[black!12]
+  ($(A)+(0.16,-0.12)$)--($(B)+(0.14,-0.10)$)--($(C)+(0.08,-0.05)$)--cycle;
+
+% Coordinate face shadings
+\fill[gray!3]  (O)--(A)--(B)--cycle;   % e1-e2 face
+\fill[gray!10] (O)--(B)--(C)--cycle;   % e2-e3 face
+\fill[gray!1]  (O)--(A)--(C)--cycle;   % e1-e3 face
+
+% Subtle face highlights.
+\fill[white,opacity=0.18]
+  ($(O)!0.22!(A)!0.10!(B)$)--($(A)!0.30!(B)$)--($(O)!0.56!(A)!0.24!(B)$)--cycle;
+\fill[white,opacity=0.16]
+  ($(O)!0.22!(B)!0.14!(C)$)--($(B)!0.28!(C)$)--($(O)!0.42!(B)!0.24!(C)$)--cycle;
+
+% Inclined cut face: filled and hatched
+\fill[gray!18] (A)--(B)--(C)--cycle;
+\draw[black!16,line width=1.35pt] (A)--(B)--(C)--cycle;
+\begin{scope}
+  \clip (A)--(B)--(C)--cycle;
+  \foreach \s in {-1.8,-1.2,-0.6,0.0,0.6,1.2,1.8,2.4,3.0,3.6,4.2} {
+    \draw[hatch] ($(A)+(\s,0.10)$)--++(2.02,1.74);
+  }
+\end{scope}
+
+% Tetrahedron edges
+\draw[face] (O)--(A)--(B)--(O)--(C)--(A);
+\draw[face] (B)--(C);
+% Hidden edges (from O into interior, dashed)
+\draw[shadeedge] (O)--($(O)!0.52!(A)!0.48!(B)$);
+\draw[shadeedge] (O)--($(O)!0.56!(B)!0.48!(C)$);
+
+% Area labels near each face
+\node[smalllab] at (1.72,3.10) {$\Delta a_1$};  % e2-e3 face
+\node[smalllab] at (3.48,1.56) {$\Delta a_3$};  % e1-e2 face
+\node[smalllab] at (4.96,2.16) {$\Delta a_2$};  % e1-e3 face
+\node[lab]       at (3.02,4.58) {$\Delta a$};   % inclined face
+
+% Centroid marker, normal, and traction vector
+\fill[dot] (G) circle (1.22pt);
+\node[lab] at ($(G)+(-0.42,-0.30)$) {$p$};
+\draw[thinarr] (G) -- ++(0.56,1.60) node[above=3pt,lab] {$\bm n$};
+\draw[thinarr] (G) -- ++(1.90,0.24) node[right=4pt,lab] {$\bm t(\bm n)$};
+
+% Formulae
+\node[smalllab,align=left] at (7.42,2.12)
+  {$\Delta a_i = n_i\,\Delta a$\\[-1pt]
+   $\bm t(\bm n) = \boldsymbol{\sigma}\bm n$};
+
+\end{tikzpicture}
+\end{document}

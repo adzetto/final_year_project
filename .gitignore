@@ -1,0 +1,66 @@
+# --- Abaqus solver outputs (binary, hundreds of MB each) ---
+*.odb
+*.stt
+*.sta
+*.mdl
+*.prt
+*.res
+*.sim
+*.com
+*.dat
+*.msg
+*.fil
+*.lck
+*.abq
+*.pac
+*.sel
+*.ipm
+*.log
+*.023
+*.rpy.*
+explicit_*
+
+# --- bundled Julia installation ---
+CODES_TRY/CH3_CODE/julia/
+
+# --- compiled / build artefacts ---
+__pycache__/
+*.py[cod]
+*.so
+*.so.*
+*.dll
+*.dylib
+*.o
+*.obj
+*.a
+*.lib
+*.exe
+*.mod
+*.smod
+build/
+dist/
+*.egg-info/
+
+# --- environments ---
+.venv/
+venv/
+env/
+.conda/
+
+# --- editor / OS ---
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+*~
+*.swp
+
+# --- LaTeX intermediates ---
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc

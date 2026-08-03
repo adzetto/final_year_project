@@ -1,0 +1,331 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{pgfplots}
+\usepackage{tikz}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{parskip}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,patterns}
+
+\title{Nonlinear Truss Analysis with Arc-Length Method}
+\author{Muhammet Yağcıoğlu}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Theory}
+
+\subsection{Arc-Length Method}
+
+$$\mathbf{R}(\mathbf{u}, \lambda) = \lambda \mathbf{F}_{\text{ext}} - \mathbf{F}_{\text{int}}(\mathbf{u}) = \mathbf{0}$$
+
+$$\|\Delta \mathbf{u}\|^2 + \psi^2 \Delta \lambda^2 = \Delta l^2$$
+
+\subsection{Elastoplastic Material Model}
+
+$$\phi = \sqrt{\frac{3}{2} \mathbf{s}:\mathbf{s}} - (\sigma_Y + H \bar{\epsilon}^p) \leq 0$$
+
+$$\sigma^{n+1} = \sigma_{\text{trial}} - 2G \Delta \gamma \frac{\mathbf{s}_{\text{trial}}}{\|\mathbf{s}_{\text{trial}}\|}$$
+
+\section{Algorithm}
+
+\begin{algorithm}[H]
+\caption{Arc-Length Newton-Raphson}
+\begin{algorithmic}[1]
+\State $\mathbf{u} = \mathbf{0}$, $\lambda = 0$, $\Delta l = \Delta l_0$
+\For{$n = 1$ to $n_{\max}$}
+    \State $k = 0$
+    \Repeat
+        \State $\mathbf{K}_T(\mathbf{u})$, $\mathbf{F}_{\text{int}}(\mathbf{u})$
+        \State $\mathbf{R} = \lambda \mathbf{F}_{\text{nom}} - \mathbf{F}_{\text{int}}$
+        \State $\mathbf{K}_T \delta \mathbf{u}_1 = \mathbf{R}$
+        \State $\mathbf{K}_T \delta \mathbf{u}_2 = \mathbf{F}_{\text{nom}}$
+        \State $a \delta \lambda^2 + b \delta \lambda + c = 0$
+        \State $\delta \mathbf{u} = \delta \mathbf{u}_1 + \delta \lambda \delta \mathbf{u}_2$
+        \State $\mathbf{u} \leftarrow \mathbf{u} + \delta \mathbf{u}$, $\lambda \leftarrow \lambda + \delta \lambda$
+        \State $k \leftarrow k + 1$
+    \Until{$\|\mathbf{R}\| < \epsilon$ or $k > k_{\max}$}
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\clearpage
+\subsection{Structure}
+
+Parser implements sequential read operation. File structure enforces strict ordering.
+
+$$\text{Header}: \quad \begin{bmatrix} \text{Title} \\ \text{Element Type} \\ n \end{bmatrix}$$
+
+$$n = 240 \quad \in \mathbb{N}^+$$
+
+\subsection{Nodal Tensor}
+
+Spatial discretization stored as rank-2 tensor.
+
+$$\mathbf{N} \in \mathbb{R}^{n \times 5}$$
+
+$$\mathbf{N} = \begin{bmatrix}
+i & b & x & y & z \\
+\midrule
+1 & 4 & 0.0 & 0.0 & 0.0 \\
+2 & 7 & 2.0 & 0.0 & 0.0 \\
+\vdots & \vdots & \vdots & \vdots & \vdots \\
+144 & 4 & 24.0 & 120.0 & 0.0 \\
+\vdots & \vdots & \vdots & \vdots & \vdots \\
+239 & 7 & 120.0 & 118.0 & 0.0 \\
+240 & 4 & 120.0 & 120.0 & 0.0
+\end{bmatrix}_{240 \times 5}$$
+
+$$i_j \in \mathbb{N}^+, \quad b_j \in \{0,1,\ldots,7\}, \quad \mathbf{p}_j = (x_j, y_j, z_j) \in \mathbb{R}^3$$
+
+Column indexing: $i$ node identifier, $b$ boundary code, $(x,y,z)$ position vector.
+
+\subsection{Boundary Encoding}
+
+Binary representation encodes constraint state.
+
+$$b_j = c_x + 2c_y + 4c_z, \quad c_x, c_y, c_z \in \{0,1\}$$
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccl}
+\toprule
+$b$ & Binary & $(c_x, c_y, c_z)$ & DOF \\
+\midrule
+0 & 000 & (0,0,0) & Free \\
+4 & 100 & (0,0,1) & $u_z = 0$ \\
+7 & 111 & (1,1,1) & $\mathbf{u} = \mathbf{0}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Bitwise decomposition via modular arithmetic.
+
+$$\mathbf{B} \in \{0,1\}^{n \times 3}$$
+
+$$B_{j,1} = b_j \bmod 2, \quad B_{j,2} = \lfloor b_j/2 \rfloor \bmod 2, \quad B_{j,3} = \lfloor b_j/4 \rfloor$$
+
+\subsection{Connectivity Tensor}
+
+Topological mapping defines element-node incidence.
+
+$$m = 596$$
+
+$$\mathbf{C} \in \mathbb{N}^{m \times 4}$$
+
+$$\mathbf{C} = \begin{bmatrix}
+e & g & n_1 & n_2 \\
+\midrule
+1 & 1 & 1 & 2 \\
+2 & 1 & 1 & 3 \\
+3 & 1 & 2 & 4 \\
+\vdots & \vdots & \vdots & \vdots \\
+594 & 1 & 237 & 240 \\
+595 & 1 & 238 & 239 \\
+596 & 1 & 239 & 240
+\end{bmatrix}_{596 \times 4}$$
+
+$$e_k \in \mathbb{N}^+, \quad g_k \in \mathbb{N}^+, \quad (n_{k,1}, n_{k,2}) \in \mathbb{N}^+ \times \mathbb{N}^+$$
+
+Tuple $(n_{k,1}, n_{k,2})$ defines truss topology. Material index $g_k$ provides indirection to property lookup.
+
+\subsection{Material Tensor}
+
+Constitutive properties stored in third-order tensor.
+
+$$p = 1$$
+
+$$\mathcal{M} \in \mathbb{R}^{p \times 2 \times 6}$$
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cl}
+\toprule
+$g$ & Material ID \\
+$t$ & Type \\
+\midrule
+1 & \\
+2 & truss elastic/plastic \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+$$\mathbf{m} = \begin{bmatrix} \rho & E & \nu & A & \sigma_y & H \end{bmatrix}$$
+
+Parameter vector specification: $\rho$ density, $E$ elastic modulus, $\nu$ Poisson ratio, $A$ cross-section, $\sigma_y$ yield stress, $H$ hardening modulus.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+Parameter & Value \\
+\midrule
+$\rho$ & $0.0$ \\
+$E$ & $210000.0$ \\
+$\nu$ & $0.3$ \\
+$A$ & $1.0$ \\
+$\sigma_y$ & $250000000.0$ \\
+$H$ & $1.0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Load Tensor}
+
+External force application specification.
+
+$$\text{Header}: \quad [l \quad d \quad r \quad g_x \quad g_y \quad g_z]$$
+
+$$[1 \quad 0 \quad 0 \quad 0.0 \quad 0.0 \quad 0.0]$$
+
+Cardinality: $l$ point loads, $d$ prescribed displacements, $r$ pressure loads. Gravity vector $\mathbf{g} = (g_x, g_y, g_z)^T$.
+
+$$\text{Header}: \quad [l \quad d \quad r \quad g_x \quad g_y \quad g_z]$$
+
+$$[1 \quad 0 \quad 0 \quad 0.0 \quad 0.0 \quad 0.0]$$
+
+Cardinality: $l$ point loads, $d$ prescribed displacements, $r$ pressure loads. Gravity vector $\mathbf{g} = (g_x, g_y, g_z)^T$.
+
+$$\mathbf{F} \in \mathbb{R}^{l \times 4}$$
+
+$$\mathbf{F} = \begin{bmatrix}
+n & f_x & f_y & f_z \\
+\midrule
+144 & 0.0 & -100.0 & 0.0
+\end{bmatrix}$$
+
+Force vector $\mathbf{f}_j = (f_{x,j}, f_{y,j}, f_{z,j}) \in \mathbb{R}^3$ applied at node $n_j$ in global frame.
+
+\subsection{Control Vector}
+
+Solution algorithm parameters encoded as vector.
+
+$$\mathbf{s} \in \mathbb{R}^{11}$$
+
+$$\mathbf{s} = [60 \quad 25000.0 \quad 0.1 \quad 100 \quad 10^{-6} \quad 0.0 \quad 10.0 \quad 10 \quad 5 \quad 144 \quad 2]$$
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cll}
+\toprule
+Index & Parameter & Value \\
+\midrule
+1 & $n_{inc}$ & 60 \\
+2 & $\lambda_{max}$ & 25000.0 \\
+3 & $\Delta\lambda_0$ & 0.1 \\
+4 & $n_{iter}$ & 100 \\
+5 & $\epsilon_{tol}$ & $10^{-6}$ \\
+6 & $s_{search}$ & 0.0 \\
+7 & $r_{arc}$ & 10.0 \\
+8 & $n_{out}$ & 10 \\
+9 & $n_{target}$ & 5 \\
+10 & $i_{monitor}$ & 144 \\
+11 & $j_{dof}$ & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Arc-length method: $r_{arc} > 0$ activates constraint. Monitor DOF: $j_{dof} \in \{1,2,3\}$ maps to $(x,y,z)$.
+
+\subsection{DOF Mapping}
+
+Global displacement vector constructed via lexicographic ordering.
+
+$$\mathbf{u} \in \mathbb{R}^{3n}, \quad n = 240 \implies \dim(\mathbf{u}) = 720$$
+
+$$\mathbf{u} = [u_{x,1}, u_{y,1}, u_{z,1}, \ldots, u_{x,240}, u_{y,240}, u_{z,240}]^T$$
+
+Mapping function: $\phi: (j,k) \mapsto 3(j-1) + k$ where $j$ node index, $k$ local DOF.
+
+$$\text{DOF}(j,k) = 3(j-1) + k, \quad j \in [1,n], \quad k \in \{1,2,3\}$$
+
+\subsection{Load Vector Assembly}
+
+Reference load vector initialization.
+
+$$\mathbf{f}_{ref} \in \mathbb{R}^{720}$$
+
+Sparse assignment: $\mathbf{f}_{ref}[\text{DOF}(144,2)] = -100.0$, all other entries zero.
+
+$$\mathbf{f}_{applied} = \lambda \mathbf{f}_{ref}, \quad \lambda \in [0, \lambda_{max}]$$
+
+Load factor $\lambda$ controlled by continuation algorithm.
+
+\subsection{Stiffness Tensor}
+
+Tangent stiffness matrix from linearization.
+
+$$\mathbf{K}_T \in \mathbb{R}^{720 \times 720}$$
+
+Element assembly operator: $\mathbf{K}_T = \mathcal{A}(\{\mathbf{k}_e^T\}_{e=1}^m)$ where $\mathcal{A}$ denotes standard FEM assembly.
+
+$$K_{T,ij} = \sum_{e \in \mathcal{E}} \mathbf{N}_e^T \frac{\partial \mathbf{f}_e^{int}}{\partial \mathbf{u}_e} \mathbf{N}_e$$
+
+Linear system solve: $\mathbf{K}_T \delta\mathbf{u} = \mathbf{R}$ where $\mathbf{R}$ residual vector.
+
+\clearpage
+\section{Results}
+
+Numerical solution visualized in configuration space.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=10cm,
+    height=10cm,
+    xlabel={$X$ (mm)},
+    ylabel={$Y$ (mm)},
+    xmin=-5, xmax=125,
+    ymin=-5, ymax=125,
+    grid=major,
+    grid style={dotted, gray!30},
+]
+    
+    \addplot[black, only marks, mark=*, mark size=0.3pt] table[x=x, y=y] {../data/reference_geometry.tsv};
+    
+    \draw[-{Stealth[length=2mm, width=1.5mm]}, line width=1pt] 
+        (axis cs:24,120) -- (axis cs:24,108);
+    \node at (axis cs:30,114) {$F$};
+        
+\end{axis}
+\end{tikzpicture}
+\caption{$\mathbf{X}_0 \in \mathbb{R}^{240 \times 3}$: Initial configuration $\Omega_0$}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=10cm,
+    height=8cm,
+    xlabel={$u_y^{(144)}$ (mm)},
+    ylabel={$\lambda F$ (N)},
+    xmin=0, xmax=100,
+    ymin=-700, ymax=700,
+    grid=major,
+    grid style={dotted, gray!30},
+    legend pos=north east,
+]
+    
+    \addplot[black, line width=0.8pt] 
+        table[x=displacement, y=force] {../data/elastic_force_disp.tsv};
+    \addlegendentry{Elastic}
+    
+    \addplot[black, dashed, line width=0.8pt] 
+        table[x=displacement, y=force] {../data/plastic_force_disp.tsv};
+    \addlegendentry{Plastic}
+    
+\end{axis}
+\end{tikzpicture}
+\caption{$\lambda(\mathbf{u})$: Equilibrium path bifurcation}
+\end{figure}
+
+\end{document}

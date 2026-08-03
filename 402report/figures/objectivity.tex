@@ -1,0 +1,61 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{figure-common.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round,>=Latex,
+  every node/.style={font=\small}]
+\path[use as bounding box] (0.02,-0.72) rectangle (14.30,8.10);
+
+% Reference configuration.
+\RefBlob{(3.05,2.22)}{1.08}
+\node[lab] at (2.96,3.42) {$\Omega_0$};
+\node at (3.36,0.42) {Time $=0$};
+\RefAxes{(0.72,0.56)}
+\coordinate (P) at (2.78,1.98);
+\coordinate (PX) at ($(P)+(0.82,0.38)$);
+\fill[dot] (P) circle (1.12pt);
+\node[lab] at (2.52,2.32) {$\bm X$};
+\draw[thinarr] (P) -- (PX);
+\node[lab] at (3.64,2.82) {$d\bm X$};
+
+% Current configuration.
+\CurBlob[rotate=8]{(9.80,2.20)}{1.08}
+\node[lab] at (9.42,3.44) {$\Omega_t$};
+\node at (10.16,0.42) {Time $=t$};
+\CurAxes{(7.36,0.56)}
+\coordinate (p) at (9.68,1.94);
+\coordinate (dx) at ($(p)+(0.62,0.98)$);
+\fill[dot] (p) circle (1.12pt);
+\node[lab] at (9.28,2.30) {$\bm x$};
+\draw[thinarr] (p) -- (dx);
+\node[lab] at (10.44,3.08) {$d\bm x$};
+
+% Rotated current configuration with a faint ghost of the unrotated current body.
+\begin{scope}[opacity=0.22]
+  \CurBlob[rotate=8]{(10.12,6.06)}{1.02}
+\end{scope}
+\CurBlob[rotate=38]{(10.12,6.06)}{1.08}
+\node[lab] at (9.90,7.18) {$\widetilde{\Omega}_t$};
+\coordinate (pt) at (9.86,5.86);
+\coordinate (dxt) at ($(pt)+(-0.26,1.12)$);
+\fill[dot] (pt) circle (1.12pt);
+\node[lab] at (9.26,5.70) {$\tilde{\bm x}$};
+\draw[thinarr] (pt) -- (dxt);
+\node[lab] at (8.78,6.84) {$d\tilde{\bm x}$};
+
+% Transformation arrows.
+\draw[maparrow]
+  (4.06,3.54) .. controls (5.42,4.44) and (7.10,4.34) .. (8.46,3.42)
+  node[pos=0.52,above=4pt] {$\bphi$};
+\draw[maparrow]
+  (11.34,3.26) .. controls (12.46,4.18) and (12.34,5.38) .. (11.26,6.30)
+  node[pos=0.52,right=5pt] {$\bQ(t)$};
+\draw[dasharr]
+  (4.04,3.90) .. controls (5.50,6.24) and (7.26,6.66) .. (8.82,6.48)
+  node[pos=0.54,above=3pt] {$\tilde{\bphi}$};
+
+\node[smalllab,align=center] at (12.70,5.86)
+  {superposed rigid\\[-1pt] motion};
+
+\end{tikzpicture}
+\end{document}

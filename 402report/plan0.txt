@@ -1,0 +1,19 @@
+Basics of Nonlinear Continuum Mechanics
+Kinematics
+Stress Measures
+Equilibrium Equations
+Constitive laws: isotrophic, hyperelasticty
+ fundamental concepts
+ isotrophy
+ hyperelasticty
+ stress
+ tangent stiffness
+ compressible neo-Hookean
+ stress expression derivation
+ spatial material tangent derivation
+Wirtual Work Principle & Linearizaiton
+ derivation of the integral form of the balance equation
+ linearization of the integral form (just the version we used in my implementation, put remark on it)Discretation & Solution Algorithm
+ element type and relevant expressions
+ N-R solution algorithm (general algorithm without too much details)(can reference to previous chapters if necessary)
+Verification & Case studies

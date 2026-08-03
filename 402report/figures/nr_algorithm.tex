@@ -1,0 +1,108 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{amsmath,bm,xcolor}
+\usepackage{algpseudocode}   % loads algorithmicx; no float needed
+
+% ---- Colour palette for comments -------------------------------------------
+\definecolor{cBlue}{HTML}{1A6FAA}   % loop-level comments
+\definecolor{cGreen}{HTML}{2E7D52}  % computation comments
+\definecolor{cGray}{HTML}{6B6B6B}   % bookkeeping comments
+
+% Coloured in-line comment helpers (used as \cblue{text} after a \State)
+\newcommand{\cblue}[1]{\hfill\textcolor{cBlue}{\small$\triangleright$\;#1}}
+\newcommand{\cgreen}[1]{\hfill\textcolor{cGreen}{\small$\triangleright$\;#1}}
+\newcommand{\cgray}[1]{\hfill\textcolor{cGray}{\small$\triangleright$\;#1}}
+
+% Override the default \Comment (used on keyword lines like \For, \Repeat)
+\algrenewcommand\algorithmiccomment[1]{%
+  \hfill\textcolor{cBlue}{\small$\triangleright$\;#1}}
+
+% ---- Math macros (match report.tex) ----------------------------------------
+\newcommand{\bF}{\bm{F}}
+\newcommand{\bK}{\bm{K}}
+\newcommand{\bR}{\bm{R}}
+\newcommand{\bT}{\bm{T}}
+\newcommand{\bu}{\bm{u}}
+\newcommand{\bx}{\bm{x}}
+\newcommand{\bX}{\bm{X}}
+\newcommand{\bsig}{\boldsymbol{\sigma}}
+\newcommand{\bzero}{\bm{0}}
+\newcommand{\bB}{\bm{B}}
+\newcommand{\bD}{\bm{D}}
+\newcommand{\bI}{\bm{I}}
+
+\begin{document}
+
+\begin{minipage}{14.0cm}
+  \setlength{\parindent}{0pt}
+  % Ruled header (thick / caption / thin) mimicking the algorithm "ruled" style
+  {\color{black}\rule{\linewidth}{1.5pt}}
+  \par\vspace{3pt}
+  {\small\textbf{Algorithm 4.1}\quad
+   Newton--Raphson Procedure for the Eight-Node Hexahedral UEL}
+  \par\vspace{3pt}
+  {\color{black}\rule{\linewidth}{0.5pt}}
+  \vspace{-2pt}
+  \begin{algorithmic}[1]
+    \small
+
+    \Require $\bar{\bX}_a$ (reference positions),\; $\mu$, $\lambda$
+      (Neo-Hookean constants),\; $\bF$ (total load),\;
+      $\ell$ (load increments),\; $\varepsilon_{\mathrm{tol}}$
+
+    \State $\bx^{(0)}_a \leftarrow \bar{\bX}_a$
+      \cgray{initialise nodal positions}
+
+    \For{$n \leftarrow 1, 2, \ldots, \ell$}
+      \Comment{load-increment loop}
+
+      \State $\bF_n \leftarrow (n/\ell)\,\bF$;\quad $k \leftarrow 0$
+
+      \Repeat \Comment{Newton--Raphson iteration}
+
+        \State $\bT \leftarrow \bzero$;\quad $\bK \leftarrow \bzero$
+          \cgray{zero global arrays}
+
+        \ForAll{elements $e$ \textbf{and} Gauss points $g$}
+          \Comment{Gauss-point loop}
+
+          \State $\bF_g \leftarrow
+            \sum\nolimits_{a=1}^{8} \bx_a \otimes
+            \nabla_{\!0}N_a(\boldsymbol\xi_g)$;\;
+            $J_g \leftarrow \det\bF_g$;\;
+            $\bm{b}_g \leftarrow \bF_g\bF_g^T$
+
+          \State Compute $\bsig_g$ and $c_{ijkl,g}$
+            from the Neo-Hookean model
+
+          \State $\bT^e_a \;\mathrel{+}=\;
+            w_g\;\bsig_g\;\nabla N_a(\boldsymbol\xi_g)\;j_g$
+            \cgreen{internal force contribution}
+
+          \State $\bK^e_{ab} \;\mathrel{+}=\;
+            w_g\!\left[\bB_a^T\bD_g\bB_b
+            +\bigl(\nabla N_a\!\cdot\!\bsig_g\;\nabla N_b\bigr)\bI_3
+            \right]j_g$
+            \cgreen{stiffness contribution}
+
+          \State Assemble $\bT^e_a \to \bT$;\quad $\bK^e_{ab} \to \bK$
+
+        \EndFor
+
+        \State Solve $\bK(\bx_k)\,\bu = -\bR(\bx_k)$\; where
+          $\bR = \bT - \bF_n$
+          \cblue{linear system at current iterate}
+
+        \State $\bx_{k+1} \leftarrow \bx_k + \bu$;\quad
+          $k \leftarrow k + 1$
+
+      \Until{$\|\bR(\bx_k)\|\,/\,\|\bF_n\| < \varepsilon_{\mathrm{tol}}$}
+        \Comment{convergence check}
+
+    \EndFor
+
+  \end{algorithmic}
+  \vspace{-4pt}
+  {\color{black}\rule{\linewidth}{1.5pt}}
+\end{minipage}
+
+\end{document}

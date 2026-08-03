@@ -1,0 +1,1801 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amssymb, amsthm, bm}
+\usepackage{cancel}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\setlength{\headheight}{14pt}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{3d, arrows.meta, positioning, calc, patterns, decorations.pathmorphing}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\tcbuselibrary{theorems, breakable, skins}
+
+% Theorem environments
+\newtcbtheorem[number within=section]{example}{Example}{
+    enhanced,
+    breakable,
+    colback=blue!5,
+    colframe=blue!75!black,
+    fonttitle=\bfseries,
+    separator sign={:},
+}{ex}
+
+\newtcbtheorem[number within=section]{remark}{Remark}{
+    enhanced,
+    breakable,
+    colback=green!5,
+    colframe=green!50!black,
+    fonttitle=\bfseries,
+}{rem}
+
+% Header/Footer setup
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Bonet \& Wood: Nonlinear Continuum Mechanics}
+\rhead{Chapter 5 Summary (Part 2)}
+\rfoot{\thepage}
+
+% Title format
+\titleformat{\section}
+  {\normalfont\Large\bfseries}{\thesection}{1em}{}
+
+\title{\textbf{Chapter 5: Stress and Equilibrium}\\ \large{Detailed Mathematical Treatment of Sections 5.4 -- 5.6}}
+\author{Based on Bonet \& Wood (2nd Edition)}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+%======================================================================
+\section{Introduction to Part 2}
+%======================================================================
+
+This document continues the detailed mathematical treatment of Chapter 5, covering:
+\begin{itemize}
+    \item \textbf{Section 5.4}: Principle of Virtual Work
+    \item \textbf{Section 5.5}: Work Conjugacy and Alternative Stress Representations
+    \item \textbf{Section 5.6}: Stress Rates
+\end{itemize}
+
+These sections form the foundation for finite element formulations in nonlinear solid mechanics.
+
+%======================================================================
+\section{Principle of Virtual Work}
+%======================================================================
+
+The equilibrium equations derived earlier are in strong (differential) form. For finite element analysis, we need a \textbf{weak form}, which is the Principle of Virtual Work.
+
+%----------------------------------------------------------------------
+\subsection{Virtual Velocity and Virtual Work}
+%----------------------------------------------------------------------
+
+\subsubsection{Definition of Virtual Velocity}
+
+Let $\delta \mathbf{v}$ denote an \textbf{arbitrary virtual velocity} from the current configuration of the body. This is a kinematically admissible velocity field that:
+\begin{itemize}
+    \item Is arbitrary within the body (except for essential boundary conditions)
+    \item Satisfies any prescribed velocity boundary conditions: $\delta \mathbf{v} = \mathbf{0}$ on $\partial v_u$
+    \item Is sufficiently smooth (at least $C^1$ continuous)
+\end{itemize}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=1.2]
+        % Reference configuration
+        \draw[thick, fill=gray!20] (0,0) .. controls (0.5,0.3) and (1.5,0.3) .. (2,0) 
+            .. controls (2.3,0.5) and (2.3,1.5) .. (2,2)
+            .. controls (1.5,2.3) and (0.5,2.3) .. (0,2)
+            .. controls (-0.3,1.5) and (-0.3,0.5) .. (0,0);
+        \node at (1, 1) {$V$};
+        \node at (1, -0.5) {$t = 0$};
+        
+        % Arrow
+        \draw[->, thick, decorate, decoration={snake, amplitude=2pt, segment length=10pt}] (2.5, 1) -- (4, 1) node[midway, above] {$\bm{\varphi}$};
+        
+        % Current configuration
+        \begin{scope}[xshift=5cm, yshift=0.2cm]
+            \draw[thick, fill=cyan!20] (0,0) .. controls (0.6,0.2) and (1.4,0.4) .. (2.2,0.1) 
+                .. controls (2.5,0.6) and (2.4,1.4) .. (2.1,1.9)
+                .. controls (1.4,2.2) and (0.6,2.1) .. (0.1,1.8)
+                .. controls (-0.2,1.3) and (-0.2,0.6) .. (0,0);
+            \node at (1.1, 1) {$v$};
+            \node at (1.1, -0.5) {$t > 0$};
+            
+            % Virtual velocity
+            \draw[->, ultra thick, red] (0.8, 1.2) -- ++(0.6, 0.4) node[right] {$\delta \mathbf{v}$};
+            \draw[->, ultra thick, red] (1.5, 0.5) -- ++(0.5, 0.3);
+            \draw[->, ultra thick, red] (0.3, 0.7) -- ++(0.4, 0.5);
+            
+            % Traction
+            \draw[->, thick, blue] (2.2, 1) -- ++(0.5, 0.2) node[right] {$\mathbf{t}$};
+            
+            % Body force
+            \draw[->, thick, orange] (1, 1.5) -- ++(0, -0.5) node[right] {$\mathbf{f}$};
+        \end{scope}
+    \end{tikzpicture}
+    \caption{Virtual velocity field $\delta \mathbf{v}$ in the current configuration.}
+\end{figure}
+
+\subsubsection{Virtual Work per Unit Volume}
+
+Recall the residual (out-of-balance) force per unit volume:
+\begin{equation}
+    \mathbf{r} = \text{div} \, \bm{\sigma} + \mathbf{f}
+\end{equation}
+
+The \textbf{virtual work} per unit volume done by the residual force during the virtual motion is:
+\begin{equation}
+    \delta w = \mathbf{r} \cdot \delta \mathbf{v}
+\end{equation}
+
+At equilibrium, $\mathbf{r} = \mathbf{0}$, so:
+\begin{equation}
+    \delta w = \mathbf{r} \cdot \delta \mathbf{v} = 0
+\end{equation}
+
+\begin{remark}{Equivalence of Scalar and Vector Equations}{}
+The scalar equation $\mathbf{r} \cdot \delta \mathbf{v} = 0$ for all $\delta \mathbf{v}$ is equivalent to the vector equation $\mathbf{r} = \mathbf{0}$.
+
+\textbf{Proof:} Choose $\delta \mathbf{v} = [1, 0, 0]^T$, then $r_1 = 0$. Similarly for $r_2$ and $r_3$. $\square$
+\end{remark}
+
+%----------------------------------------------------------------------
+\subsection{Global Virtual Work Statement}
+%----------------------------------------------------------------------
+
+Integrating the virtual work over the entire body gives the \textbf{weak statement of equilibrium}:
+\begin{equation}
+    \delta W = \int_{v} (\text{div} \, \bm{\sigma} + \mathbf{f}) \cdot \delta \mathbf{v} \, dv = 0
+\end{equation}
+
+This is the starting point for finite element discretization.
+
+%----------------------------------------------------------------------
+\subsection{Derivation of the Spatial Virtual Work Equation}
+%----------------------------------------------------------------------
+
+\subsubsection{Product Rule for Divergence}
+
+Consider the divergence of the vector $\bm{\sigma} \delta \mathbf{v}$. Using the product rule (Property 2.135e in the book):
+\begin{equation}
+    \text{div}(\bm{\sigma} \delta \mathbf{v}) = (\text{div} \, \bm{\sigma}) \cdot \delta \mathbf{v} + \bm{\sigma} : \nabla (\delta \mathbf{v})
+\end{equation}
+
+\textbf{Detailed derivation in index notation:}
+
+Let $\mathbf{q} = \bm{\sigma} \delta \mathbf{v}$, so $q_i = \sigma_{ij} \delta v_j$. The divergence is:
+\begin{align}
+    \text{div} \, \mathbf{q} &= \frac{\partial q_i}{\partial x_i} = \frac{\partial}{\partial x_i}(\sigma_{ij} \delta v_j) \\
+    &= \frac{\partial \sigma_{ij}}{\partial x_i} \delta v_j + \sigma_{ij} \frac{\partial (\delta v_j)}{\partial x_i} \quad \text{(product rule)}
+\end{align}
+
+Recognizing the terms:
+\begin{itemize}
+    \item First term: $\frac{\partial \sigma_{ij}}{\partial x_i} \delta v_j = (\text{div} \, \bm{\sigma})_j \delta v_j = (\text{div} \, \bm{\sigma}) \cdot \delta \mathbf{v}$
+    \item Second term: $\sigma_{ij} \frac{\partial (\delta v_j)}{\partial x_i} = \sigma_{ij} (\delta l)_{ji} = \bm{\sigma} : (\delta \mathbf{l})^T$
+\end{itemize}
+
+Since $\bm{\sigma}$ is symmetric: $\bm{\sigma} : (\delta \mathbf{l})^T = \bm{\sigma}^T : \delta \mathbf{l} = \bm{\sigma} : \delta \mathbf{l}$.
+
+Therefore:
+\begin{equation}
+    \boxed{\text{div}(\bm{\sigma} \delta \mathbf{v}) = (\text{div} \, \bm{\sigma}) \cdot \delta \mathbf{v} + \bm{\sigma} : \delta \mathbf{l}}
+\end{equation}
+
+Rearranging:
+\begin{equation}
+    (\text{div} \, \bm{\sigma}) \cdot \delta \mathbf{v} = \text{div}(\bm{\sigma} \delta \mathbf{v}) - \bm{\sigma} : \delta \mathbf{l}
+\end{equation}
+
+\subsubsection{Application of the Divergence Theorem}
+
+Substitute into the weak form:
+\begin{equation}
+    \int_{v} (\text{div} \, \bm{\sigma} + \mathbf{f}) \cdot \delta \mathbf{v} \, dv = 0
+\end{equation}
+
+Expanding using our identity:
+\begin{equation}
+    \int_{v} \text{div}(\bm{\sigma} \delta \mathbf{v}) \, dv - \int_{v} \bm{\sigma} : \delta \mathbf{l} \, dv + \int_{v} \mathbf{f} \cdot \delta \mathbf{v} \, dv = 0
+\end{equation}
+
+Apply the \textbf{Gauss Divergence Theorem} to the first integral:
+\begin{equation}
+    \int_{v} \text{div}(\bm{\sigma} \delta \mathbf{v}) \, dv = \int_{\partial v} (\bm{\sigma} \delta \mathbf{v}) \cdot \mathbf{n} \, da
+\end{equation}
+
+\textbf{Evaluating the surface integral:}
+
+In index notation: $(\bm{\sigma} \delta \mathbf{v}) \cdot \mathbf{n} = \sigma_{ij} \delta v_j n_i$.
+
+Using the symmetry of $\bm{\sigma}$:
+\begin{align}
+    \sigma_{ij} \delta v_j n_i &= \sigma_{ji} \delta v_j n_i = (\sigma_{ji} n_i) \delta v_j \\
+    &= (\bm{\sigma}^T \mathbf{n})_j \delta v_j = (\bm{\sigma} \mathbf{n})_j \delta v_j \\
+    &= t_j \delta v_j = \mathbf{t} \cdot \delta \mathbf{v}
+\end{align}
+
+Therefore:
+\begin{equation}
+    \int_{\partial v} (\bm{\sigma} \delta \mathbf{v}) \cdot \mathbf{n} \, da = \int_{\partial v} \mathbf{t} \cdot \delta \mathbf{v} \, da
+\end{equation}
+
+\subsubsection{Virtual Velocity Gradient and Its Decomposition}
+
+Define the \textbf{virtual velocity gradient}:
+\begin{equation}
+    \delta \mathbf{l} = \nabla (\delta \mathbf{v}) = \frac{\partial (\delta \mathbf{v})}{\partial \mathbf{x}}, \quad (\delta l)_{ij} = \frac{\partial (\delta v_i)}{\partial x_j}
+\end{equation}
+
+This can be decomposed into symmetric and skew-symmetric parts:
+\begin{equation}
+    \delta \mathbf{l} = \delta \mathbf{d} + \delta \mathbf{w}
+\end{equation}
+where:
+\begin{align}
+    \delta \mathbf{d} &= \frac{1}{2}(\delta \mathbf{l} + \delta \mathbf{l}^T), \quad (\delta d)_{ij} = \frac{1}{2}\left(\frac{\partial (\delta v_i)}{\partial x_j} + \frac{\partial (\delta v_j)}{\partial x_i}\right) \\
+    \delta \mathbf{w} &= \frac{1}{2}(\delta \mathbf{l} - \delta \mathbf{l}^T), \quad (\delta w)_{ij} = \frac{1}{2}\left(\frac{\partial (\delta v_i)}{\partial x_j} - \frac{\partial (\delta v_j)}{\partial x_i}\right)
+\end{align}
+
+\textbf{Key property:} $\delta \mathbf{d}$ is symmetric ($\delta d_{ij} = \delta d_{ji}$) and $\delta \mathbf{w}$ is skew-symmetric ($\delta w_{ij} = -\delta w_{ji}$).
+
+\subsubsection{Proof: Double Contraction of Symmetric and Skew Tensors is Zero}
+
+\begin{tcolorbox}[colback=green!5, colframe=green!50!black, title={Lemma: $\bm{\sigma} : \delta \mathbf{w} = 0$}]
+If $\bm{\sigma}$ is symmetric and $\delta \mathbf{w}$ is skew-symmetric, then:
+\begin{equation}
+    \bm{\sigma} : \delta \mathbf{w} = \sigma_{ij} \delta w_{ij} = 0
+\end{equation}
+
+\textbf{Proof:}
+\begin{align}
+    \bm{\sigma} : \delta \mathbf{w} &= \sigma_{ij} \delta w_{ij} \\
+    &= \sigma_{ji} \delta w_{ij} \quad \text{(since } \sigma_{ij} = \sigma_{ji} \text{)} \\
+    &= \sigma_{ji} (-\delta w_{ji}) \quad \text{(since } \delta w_{ij} = -\delta w_{ji} \text{)} \\
+    &= -\sigma_{ji} \delta w_{ji} \\
+    &= -\bm{\sigma} : \delta \mathbf{w} \quad \text{(relabeling } i \leftrightarrow j \text{)}
+\end{align}
+
+Therefore: $\bm{\sigma} : \delta \mathbf{w} = -\bm{\sigma} : \delta \mathbf{w}$, which implies $\bm{\sigma} : \delta \mathbf{w} = 0$. $\square$
+\end{tcolorbox}
+
+Consequently:
+\begin{equation}
+    \bm{\sigma} : \delta \mathbf{l} = \bm{\sigma} : (\delta \mathbf{d} + \delta \mathbf{w}) = \bm{\sigma} : \delta \mathbf{d} + \underbrace{\bm{\sigma} : \delta \mathbf{w}}_{= 0} = \bm{\sigma} : \delta \mathbf{d}
+\end{equation}
+
+\subsubsection{The Spatial Virtual Work Equation}
+
+Combining all results:
+
+\begin{tcolorbox}[colback=yellow!10, colframe=orange!80!black, title=Spatial Virtual Work Equation]
+\begin{equation}
+    \boxed{\delta W = \int_{v} \bm{\sigma} : \delta \mathbf{d} \, dv - \int_{v} \mathbf{f} \cdot \delta \mathbf{v} \, dv - \int_{\partial v} \mathbf{t} \cdot \delta \mathbf{v} \, da = 0}
+\end{equation}
+
+This can be written as:
+\begin{equation}
+    \underbrace{\int_{v} \bm{\sigma} : \delta \mathbf{d} \, dv}_{\delta W_{\text{int}}} = \underbrace{\int_{v} \mathbf{f} \cdot \delta \mathbf{v} \, dv + \int_{\partial v} \mathbf{t} \cdot \delta \mathbf{v} \, da}_{\delta W_{\text{ext}}}
+\end{equation}
+\end{tcolorbox}
+
+\textbf{Physical interpretation:}
+\begin{itemize}
+    \item $\delta W_{\text{int}} = \int_{v} \bm{\sigma} : \delta \mathbf{d} \, dv$: Internal virtual work done by stresses during virtual deformation
+    \item $\delta W_{\text{ext}}$: External virtual work done by body forces and surface tractions
+    \item The equation states: \textbf{Internal virtual work = External virtual work}
+\end{itemize}
+
+\textbf{Component form of internal virtual work:}
+\begin{equation}
+    \delta W_{\text{int}} = \int_v (\sigma_{11} \delta d_{11} + \sigma_{22} \delta d_{22} + \sigma_{33} \delta d_{33} + 2\sigma_{12} \delta d_{12} + 2\sigma_{23} \delta d_{23} + 2\sigma_{13} \delta d_{13}) \, dv
+\end{equation}
+
+At equilibrium: $\delta W_{\text{int}} = \delta W_{\text{ext}}$.
+
+%======================================================================
+\section{Work Conjugacy and Alternative Stress Representations}
+%======================================================================
+
+Different stress measures are "work conjugate" to different strain rate measures. This concept is crucial for:
+\begin{itemize}
+    \item Formulating constitutive equations
+    \item Transforming the virtual work equation to material coordinates
+    \item Understanding the physical meaning of various stress tensors
+\end{itemize}
+
+%----------------------------------------------------------------------
+\subsection{The Kirchhoff Stress Tensor}
+%----------------------------------------------------------------------
+
+\subsubsection{Transformation to Initial Volume}
+
+The internal virtual work in spatial form is:
+\begin{equation}
+    \delta W_{\text{int}} = \int_{v} \bm{\sigma} : \delta \mathbf{d} \, dv
+\end{equation}
+
+Using the volume transformation $dv = J \, dV$ (where $J = \det \mathbf{F}$):
+\begin{equation}
+    \delta W_{\text{int}} = \int_{V} J \bm{\sigma} : \delta \mathbf{d} \, dV
+\end{equation}
+
+\subsubsection{Definition of the Kirchhoff Stress}
+
+\begin{tcolorbox}[colback=yellow!10, colframe=orange!80!black, title=Kirchhoff Stress Tensor]
+The \textbf{Kirchhoff stress tensor} $\bm{\tau}$ is defined as:
+\begin{equation}
+    \boxed{\bm{\tau} = J \bm{\sigma}}
+\end{equation}
+
+The internal virtual work becomes:
+\begin{equation}
+    \delta W_{\text{int}} = \int_{V} \bm{\tau} : \delta \mathbf{d} \, dV
+\end{equation}
+\end{tcolorbox}
+
+\textbf{Key property:} $\bm{\tau}$ is work conjugate to $\mathbf{d}$ with respect to the \textit{initial} volume $V$.
+
+\subsubsection{Work per Unit Mass}
+
+The work per unit mass is invariant:
+\begin{equation}
+    \frac{1}{\rho} \bm{\sigma} : \mathbf{d} = \frac{1}{\rho_0} \bm{\tau} : \mathbf{d}
+\end{equation}
+
+This follows from $\rho = \rho_0 / J$.
+
+%----------------------------------------------------------------------
+\subsection{The First Piola-Kirchhoff Stress Tensor}
+%----------------------------------------------------------------------
+
+\subsubsection{Motivation}
+
+The Kirchhoff stress $\bm{\tau}$ still involves the spatial rate of deformation $\mathbf{d}$. For a fully material description, we seek a stress tensor work conjugate to a material rate.
+
+\subsubsection{Derivation}
+
+Recall that the velocity gradient is related to the rate of deformation gradient:
+\begin{equation}
+    \mathbf{l} = \dot{\mathbf{F}} \mathbf{F}^{-1}
+\end{equation}
+
+Using the symmetry of $\bm{\sigma}$ and the trace property:
+\begin{align}
+    \delta W_{\text{int}} &= \int_{V} J \bm{\sigma} : \delta \mathbf{l} \, dV \\
+    &= \int_{V} J \bm{\sigma} : (\delta \dot{\mathbf{F}} \mathbf{F}^{-1}) \, dV \\
+    &= \int_{V} \text{tr}(J \mathbf{F}^{-1} \bm{\sigma} \delta \dot{\mathbf{F}}) \, dV \\
+    &= \int_{V} (J \bm{\sigma} \mathbf{F}^{-T}) : \delta \dot{\mathbf{F}} \, dV
+\end{align}
+
+\subsubsection{Definition}
+
+\begin{tcolorbox}[colback=yellow!10, colframe=orange!80!black, title=First Piola-Kirchhoff Stress Tensor]
+The \textbf{first Piola-Kirchhoff stress tensor} $\mathbf{P}$ is defined as:
+\begin{equation}
+    \boxed{\mathbf{P} = J \bm{\sigma} \mathbf{F}^{-T}}
+\end{equation}
+
+The internal virtual work becomes:
+\begin{equation}
+    \delta W_{\text{int}} = \int_{V} \mathbf{P} : \delta \dot{\mathbf{F}} \, dV
+\end{equation}
+\end{tcolorbox}
+
+\subsubsection{Properties of $\mathbf{P}$}
+
+\begin{itemize}
+    \item $\mathbf{P}$ is \textbf{not symmetric} (in general).
+    \item $\mathbf{P}$ is a \textbf{two-point tensor}: it maps vectors from the reference configuration to the current configuration.
+    \item Component form:
+    \begin{equation}
+        \mathbf{P} = \sum_{i,I=1}^{3} P_{iI} \, \mathbf{e}_i \otimes \mathbf{E}_I
+    \end{equation}
+    where $\{\mathbf{e}_i\}$ are spatial basis vectors and $\{\mathbf{E}_I\}$ are material basis vectors.
+\end{itemize}
+
+\subsubsection{Physical Interpretation}
+
+Consider an element of force $d\mathbf{p}$ acting on an area element $da = \mathbf{n} \, da$:
+\begin{equation}
+    d\mathbf{p} = \mathbf{t} \, da = \bm{\sigma} \, d\mathbf{a}
+\end{equation}
+
+Using Nanson's formula $d\mathbf{a} = J \mathbf{F}^{-T} d\mathbf{A}$:
+\begin{equation}
+    d\mathbf{p} = J \bm{\sigma} \mathbf{F}^{-T} d\mathbf{A} = \mathbf{P} \, d\mathbf{A}
+\end{equation}
+
+\begin{remark}{Interpretation of First Piola-Kirchhoff Stress}{}
+$\mathbf{P}$ relates an area vector in the \textit{initial} configuration to the corresponding force vector in the \textit{current} configuration.
+
+Loosely speaking: $\mathbf{P}$ gives the \textbf{current force per unit undeformed area}.
+\end{remark}
+
+\subsubsection{Material Virtual Work Equation}
+
+\begin{equation}
+    \int_{V} \mathbf{P} : \delta \dot{\mathbf{F}} \, dV = \int_{V} \mathbf{f}_0 \cdot \delta \mathbf{v} \, dV + \int_{\partial V} \mathbf{t}_0 \cdot \delta \mathbf{v} \, dA
+\end{equation}
+
+where:
+\begin{align}
+    \mathbf{f}_0 &= J \mathbf{f} \quad \text{(body force per unit initial volume)} \\
+    \mathbf{t}_0 &= \mathbf{t} \frac{da}{dA} \quad \text{(traction per unit initial area)}
+\end{align}
+
+The area ratio can be obtained from Nanson's formula:
+\begin{equation}
+    \frac{da}{dA} = J \sqrt{\mathbf{N} \cdot \mathbf{C}^{-1} \mathbf{N}} = \frac{J}{\sqrt{\mathbf{n} \cdot \mathbf{b} \, \mathbf{n}}}
+\end{equation}
+where $\mathbf{C} = \mathbf{F}^T \mathbf{F}$ is the right Cauchy-Green tensor and $\mathbf{b} = \mathbf{F} \mathbf{F}^T$ is the left Cauchy-Green tensor.
+
+\subsubsection{Material Equilibrium Equation}
+
+The local equilibrium equation in material form can be derived by \textbf{reversing the procedure} used to obtain the virtual work equation from the spatial equilibrium equation. This process starts from the material virtual work equation and recovers the differential (strong) form.
+
+\textbf{Step 1: Start from the Material Virtual Work Equation}
+
+The material virtual work equation states:
+\begin{equation}
+    \int_{V} \mathbf{P} : \delta \dot{\mathbf{F}} \, dV = \int_{V} \mathbf{f}_0 \cdot \delta \mathbf{v} \, dV + \int_{\partial V} \mathbf{t}_0 \cdot \delta \mathbf{v} \, dA
+\end{equation}
+
+Note that $\delta \dot{\mathbf{F}} = \nabla_0 (\delta \mathbf{v})$, i.e., the gradient of virtual velocity with respect to material coordinates.
+
+\textbf{Step 2: Develop an Identity for $\mathbf{P} : \nabla_0(\delta \mathbf{v})$}
+
+Similar to the spatial case, we use the product rule for divergence. Consider the material divergence of $\mathbf{P}^T \delta \mathbf{v}$:
+\begin{equation}
+    \text{DIV}(\mathbf{P}^T \delta \mathbf{v}) = (\text{DIV} \, \mathbf{P}) \cdot \delta \mathbf{v} + \mathbf{P} : \nabla_0(\delta \mathbf{v})
+\end{equation}
+
+\textbf{Detailed derivation in index notation:}
+
+Let $\mathbf{q} = \mathbf{P}^T \delta \mathbf{v}$, so $q_I = P_{jI} \delta v_j$ (sum over $j$). The material divergence is:
+\begin{align}
+    \text{DIV} \, \mathbf{q} &= \frac{\partial q_I}{\partial X_I} = \frac{\partial}{\partial X_I}(P_{jI} \delta v_j) \\
+    &= \frac{\partial P_{jI}}{\partial X_I} \delta v_j + P_{jI} \frac{\partial (\delta v_j)}{\partial X_I} \quad \text{(product rule)}
+\end{align}
+
+Recognizing the terms:
+\begin{itemize}
+    \item First term: $\frac{\partial P_{jI}}{\partial X_I} \delta v_j = (\text{DIV} \, \mathbf{P})_j \delta v_j = (\text{DIV} \, \mathbf{P}) \cdot \delta \mathbf{v}$
+    \item Second term: $P_{jI} \frac{\partial (\delta v_j)}{\partial X_I} = P_{jI} (\delta \dot{F})_{jI} = \mathbf{P} : \delta \dot{\mathbf{F}}$
+\end{itemize}
+
+Therefore:
+\begin{equation}
+    \boxed{\text{DIV}(\mathbf{P}^T \delta \mathbf{v}) = (\text{DIV} \, \mathbf{P}) \cdot \delta \mathbf{v} + \mathbf{P} : \delta \dot{\mathbf{F}}}
+\end{equation}
+
+Rearranging:
+\begin{equation}
+    \mathbf{P} : \delta \dot{\mathbf{F}} = \text{DIV}(\mathbf{P}^T \delta \mathbf{v}) - (\text{DIV} \, \mathbf{P}) \cdot \delta \mathbf{v}
+\end{equation}
+
+\textbf{Step 3: Substitute into the Virtual Work Equation}
+
+Substituting this identity into the internal virtual work:
+\begin{equation}
+    \int_{V} \mathbf{P} : \delta \dot{\mathbf{F}} \, dV = \int_{V} \text{DIV}(\mathbf{P}^T \delta \mathbf{v}) \, dV - \int_{V} (\text{DIV} \, \mathbf{P}) \cdot \delta \mathbf{v} \, dV
+\end{equation}
+
+\textbf{Step 4: Apply the Gauss Divergence Theorem (Material Form)}
+
+The material divergence theorem states:
+\begin{equation}
+    \int_{V} \text{DIV} \, \mathbf{q} \, dV = \int_{\partial V} \mathbf{q} \cdot \mathbf{N} \, dA
+\end{equation}
+
+Applying this to the first integral:
+\begin{equation}
+    \int_{V} \text{DIV}(\mathbf{P}^T \delta \mathbf{v}) \, dV = \int_{\partial V} (\mathbf{P}^T \delta \mathbf{v}) \cdot \mathbf{N} \, dA
+\end{equation}
+
+\textbf{Evaluating the surface integral:}
+
+In index notation: $(\mathbf{P}^T \delta \mathbf{v}) \cdot \mathbf{N} = P_{jI} \delta v_j N_I = (P_{jI} N_I) \delta v_j = (\mathbf{P} \mathbf{N})_j \delta v_j = (\mathbf{P} \mathbf{N}) \cdot \delta \mathbf{v}$.
+
+By definition, the traction per unit initial area is $\mathbf{t}_0 = \mathbf{P} \mathbf{N}$, so:
+\begin{equation}
+    \int_{\partial V} (\mathbf{P}^T \delta \mathbf{v}) \cdot \mathbf{N} \, dA = \int_{\partial V} \mathbf{t}_0 \cdot \delta \mathbf{v} \, dA
+\end{equation}
+
+\textbf{Step 5: Assemble the Complete Equation}
+
+Substituting back into the virtual work equation:
+\begin{equation}
+    \int_{\partial V} \mathbf{t}_0 \cdot \delta \mathbf{v} \, dA - \int_{V} (\text{DIV} \, \mathbf{P}) \cdot \delta \mathbf{v} \, dV = \int_{V} \mathbf{f}_0 \cdot \delta \mathbf{v} \, dV + \int_{\partial V} \mathbf{t}_0 \cdot \delta \mathbf{v} \, dA
+\end{equation}
+
+The surface integrals cancel, leaving:
+\begin{equation}
+    - \int_{V} (\text{DIV} \, \mathbf{P}) \cdot \delta \mathbf{v} \, dV = \int_{V} \mathbf{f}_0 \cdot \delta \mathbf{v} \, dV
+\end{equation}
+
+Rearranging:
+\begin{equation}
+    \int_{V} (\text{DIV} \, \mathbf{P} + \mathbf{f}_0) \cdot \delta \mathbf{v} \, dV = 0
+\end{equation}
+
+\textbf{Step 6: Localization (Fundamental Lemma of Calculus of Variations)}
+
+Since $\delta \mathbf{v}$ is \textit{arbitrary} within the body, the integrand must vanish pointwise. This is the \textbf{fundamental lemma of the calculus of variations}: if
+\begin{equation}
+    \int_{V} \mathbf{r} \cdot \delta \mathbf{v} \, dV = 0 \quad \text{for all admissible } \delta \mathbf{v}
+\end{equation}
+then $\mathbf{r} = \mathbf{0}$ everywhere in $V$.
+
+\begin{tcolorbox}[colback=yellow!10, colframe=orange!80!black, title=Material Equilibrium Equation]
+Therefore, we obtain the local (strong form) equilibrium equation in material description:
+\begin{equation}
+    \boxed{\text{DIV} \, \mathbf{P} + \mathbf{f}_0 = \mathbf{0}}
+\end{equation}
+
+This is the material counterpart of the spatial equilibrium equation $\text{div} \, \bm{\sigma} + \mathbf{f} = \mathbf{0}$.
+\end{tcolorbox}
+
+\subsubsection{Definition of Material Divergence}
+
+The material divergence operator $\text{DIV}$ acts with respect to material coordinates $\mathbf{X}$:
+\begin{equation}
+    \text{DIV} \, \mathbf{P} = \nabla_0 \cdot \mathbf{P} = \frac{\partial P_{iI}}{\partial X_I} \mathbf{e}_i
+\end{equation}
+
+Note that $\mathbf{P}$ is a two-point tensor with components $P_{iI}$, where:
+\begin{itemize}
+    \item The first index $i$ refers to the \textit{spatial} (current) configuration
+    \item The second index $I$ refers to the \textit{material} (reference) configuration
+\end{itemize}
+
+The divergence is taken over the material index $I$.
+
+In expanded form:
+\begin{equation}
+    (\text{DIV} \, \mathbf{P})_i = \frac{\partial P_{i1}}{\partial X_1} + \frac{\partial P_{i2}}{\partial X_2} + \frac{\partial P_{i3}}{\partial X_3}
+\end{equation}
+
+\subsubsection{Relationship Between Spatial and Material Equilibrium}
+
+The material equilibrium equation $\text{DIV} \, \mathbf{P} + \mathbf{f}_0 = \mathbf{0}$ is equivalent to the spatial equation $\text{div} \, \bm{\sigma} + \mathbf{f} = \mathbf{0}$. This can be shown using the Piola identity:
+\begin{equation}
+    \text{DIV}(J \mathbf{F}^{-T}) = \mathbf{0}
+\end{equation}
+
+From $\mathbf{P} = J \bm{\sigma} \mathbf{F}^{-T}$:
+\begin{align}
+    \text{DIV} \, \mathbf{P} &= \text{DIV}(J \bm{\sigma} \mathbf{F}^{-T}) \\
+    &= J (\text{div} \, \bm{\sigma}) \quad \text{(using the Piola transformation property)}
+\end{align}
+
+Since $\mathbf{f}_0 = J \mathbf{f}$:
+\begin{equation}
+    \text{DIV} \, \mathbf{P} + \mathbf{f}_0 = J(\text{div} \, \bm{\sigma} + \mathbf{f}) = \mathbf{0}
+\end{equation}
+
+which confirms the equivalence.
+
+\begin{example}{Rectangular Block Under Self-Weight: First Piola-Kirchhoff Stress}{}
+Consider the rectangular block from Example 5.1 in the book, with Cauchy stress:
+\begin{equation}
+    [\bm{\sigma}] = \begin{bmatrix} 0 & 0 \\ 0 & \rho_0 g(X_2 - H) \end{bmatrix}
+\end{equation}
+
+For this problem, there is no lateral deformation, so $\mathbf{F} = \mathbf{I}$ and $J = 1$.
+
+\textbf{Step 1: Calculate $\mathbf{F}^{-T}$}
+
+Since $\mathbf{F} = \mathbf{I}$:
+\begin{equation}
+    \mathbf{F}^{-T} = (\mathbf{I}^{-1})^T = \mathbf{I}^T = \mathbf{I}
+\end{equation}
+
+\textbf{Step 2: Calculate $\mathbf{P}$}
+\begin{equation}
+    \mathbf{P} = J \bm{\sigma} \mathbf{F}^{-T} = 1 \cdot \bm{\sigma} \cdot \mathbf{I} = \bm{\sigma}
+\end{equation}
+
+Therefore:
+\begin{equation}
+    [\mathbf{P}] = \begin{bmatrix} 0 & 0 \\ 0 & \rho_0 g(X_2 - H) \end{bmatrix}
+\end{equation}
+
+\textbf{Step 3: Physical interpretation using traction}
+
+The traction on a surface with normal $\mathbf{N} = \mathbf{E}_2$ in the reference configuration:
+\begin{equation}
+    \mathbf{t}(\mathbf{E}_2) = \mathbf{P} \mathbf{E}_2 \frac{dA}{da}
+\end{equation}
+
+Since $da = dA$ for this problem:
+\begin{equation}
+    \mathbf{t}(\mathbf{E}_2) = \mathbf{P} \mathbf{E}_2 = P_{12} \mathbf{e}_1 + P_{22} \mathbf{e}_2 = \rho_0 g(X_2 - H) \mathbf{e}_2
+\end{equation}
+
+This matches the Cauchy traction as expected.
+
+\textbf{Step 4: Verify equilibrium}
+
+Body force per unit initial volume:
+\begin{equation}
+    \mathbf{f}_0 = J \mathbf{f} = -\rho_0 g \mathbf{e}_2
+\end{equation}
+
+Check DIV $\mathbf{P} + \mathbf{f}_0 = \mathbf{0}$:
+\begin{align}
+    (\text{DIV} \, \mathbf{P})_1 &= \frac{\partial P_{11}}{\partial X_1} + \frac{\partial P_{12}}{\partial X_2} = 0 + 0 = 0 \\
+    (\text{DIV} \, \mathbf{P})_2 &= \frac{\partial P_{21}}{\partial X_1} + \frac{\partial P_{22}}{\partial X_2} = 0 + \rho_0 g = \rho_0 g
+\end{align}
+
+Therefore:
+\begin{equation}
+    \text{DIV} \, \mathbf{P} + \mathbf{f}_0 = \rho_0 g \mathbf{e}_2 + (-\rho_0 g \mathbf{e}_2) = \mathbf{0} \quad \checkmark
+\end{equation}
+\end{example}
+
+%----------------------------------------------------------------------
+\subsection{The Second Piola-Kirchhoff Stress Tensor}
+%----------------------------------------------------------------------
+
+\subsubsection{Motivation}
+
+The first Piola-Kirchhoff tensor $\mathbf{P}$ is:
+\begin{itemize}
+    \item Not symmetric
+    \item A two-point tensor (not purely material)
+\end{itemize}
+
+We seek a \textbf{symmetric, purely material} stress tensor.
+
+\subsubsection{Pull-Back of the Force}
+
+Consider the force element $d\mathbf{p}$ in the current configuration. We can "pull it back" to the reference configuration:
+\begin{equation}
+    d\mathbf{P} = \varphi^{-1}_*[d\mathbf{p}] = \mathbf{F}^{-1} d\mathbf{p}
+\end{equation}
+
+\subsubsection{Definition}
+
+\begin{tcolorbox}[colback=yellow!10, colframe=orange!80!black, title=Second Piola-Kirchhoff Stress Tensor]
+The \textbf{second Piola-Kirchhoff stress tensor} $\mathbf{S}$ is defined such that:
+\begin{equation}
+    d\mathbf{P} = \mathbf{S} \, d\mathbf{A}
+\end{equation}
+
+Substituting $d\mathbf{p} = \mathbf{P} \, d\mathbf{A}$:
+\begin{equation}
+    \boxed{\mathbf{S} = \mathbf{F}^{-1} \mathbf{P} = J \mathbf{F}^{-1} \bm{\sigma} \mathbf{F}^{-T}}
+\end{equation}
+\end{tcolorbox}
+
+\subsubsection{Work Conjugate Strain Rate}
+
+To find the strain rate work conjugate to $\mathbf{S}$, recall that:
+\begin{equation}
+    \mathbf{d} = \mathbf{F}^{-T} \dot{\mathbf{E}} \mathbf{F}^{-1}
+\end{equation}
+
+where $\dot{\mathbf{E}}$ is the rate of the Green-Lagrange strain.
+
+Substituting into the internal virtual work:
+\begin{align}
+    \delta W_{\text{int}} &= \int_{v} \bm{\sigma} : \delta \mathbf{d} \, dv \\
+    &= \int_{V} J \bm{\sigma} : (\mathbf{F}^{-T} \delta \dot{\mathbf{E}} \mathbf{F}^{-1}) \, dV \\
+    &= \int_{V} \text{tr}(\mathbf{F}^{-1} J \bm{\sigma} \mathbf{F}^{-T} \delta \dot{\mathbf{E}}) \, dV \\
+    &= \int_{V} \mathbf{S} : \delta \dot{\mathbf{E}} \, dV
+\end{align}
+
+\begin{tcolorbox}[colback=green!5, colframe=green!50!black, title=Work Conjugacy of $\mathbf{S}$ and $\dot{\mathbf{E}}$]
+$\mathbf{S}$ is work conjugate to $\dot{\mathbf{E}}$ with respect to the initial volume:
+\begin{equation}
+    \boxed{\delta W_{\text{int}} = \int_{V} \mathbf{S} : \delta \dot{\mathbf{E}} \, dV}
+\end{equation}
+\end{tcolorbox}
+
+\subsubsection{Properties of $\mathbf{S}$}
+
+\begin{itemize}
+    \item $\mathbf{S}$ is \textbf{symmetric}: $\mathbf{S} = \mathbf{S}^T$
+    \item $\mathbf{S}$ is a \textbf{purely material tensor}
+    \item Component form:
+    \begin{equation}
+        \mathbf{S} = \sum_{I,J=1}^{3} S_{IJ} \, \mathbf{E}_I \otimes \mathbf{E}_J
+    \end{equation}
+\end{itemize}
+
+\subsubsection{Material Virtual Work Equation (Alternative Form)}
+
+\begin{equation}
+    \int_{V} \mathbf{S} : \delta \dot{\mathbf{E}} \, dV = \int_{V} \mathbf{f}_0 \cdot \delta \mathbf{v} \, dV + \int_{\partial V} \mathbf{t}_0 \cdot \delta \mathbf{v} \, dA
+\end{equation}
+
+\subsubsection{Inverse Relationships}
+
+\begin{align}
+    \bm{\sigma} &= J^{-1} \mathbf{P} \mathbf{F}^T = J^{-1} \mathbf{F} \mathbf{S} \mathbf{F}^T \\
+    \mathbf{P} &= \mathbf{F} \mathbf{S}
+\end{align}
+
+%----------------------------------------------------------------------
+\subsection{Pull-Back and Push-Forward of Stress Tensors}
+%----------------------------------------------------------------------
+
+The relationships between stress tensors can be expressed using pull-back and push-forward operations:
+
+\begin{align}
+    \mathbf{S} &= \mathbf{F}^{-1} \bm{\tau} \mathbf{F}^{-T} = \varphi^{-1}_*[\bm{\tau}] \quad \text{(pull-back of Kirchhoff)} \\
+    \bm{\tau} &= \mathbf{F} \mathbf{S} \mathbf{F}^T = \varphi_*[\mathbf{S}] \quad \text{(push-forward of $\mathbf{S}$)}
+\end{align}
+
+Including volume scaling (Piola transformation):
+\begin{align}
+    \mathbf{S} &= J \varphi^{-1}_*[\bm{\sigma}] \\
+    \bm{\sigma} &= J^{-1} \varphi_*[\mathbf{S}]
+\end{align}
+
+%----------------------------------------------------------------------
+\subsection{Independence of $\mathbf{S}$ from Superimposed Rotation}
+%----------------------------------------------------------------------
+
+\begin{example}{$\mathbf{S}$ is Independent of Rotation $\mathbf{Q}$}{}
+Under a superimposed rigid rotation $\mathbf{Q}$ on the current configuration:
+\begin{equation}
+    \tilde{\bm{\varphi}} = \mathbf{Q} \bm{\varphi} \implies \tilde{\mathbf{F}} = \mathbf{Q} \mathbf{F}, \quad \tilde{J} = J
+\end{equation}
+
+The transformed second Piola-Kirchhoff stress:
+\begin{align}
+    \tilde{\mathbf{S}} &= \tilde{J} \tilde{\mathbf{F}}^{-1} \tilde{\bm{\sigma}} \tilde{\mathbf{F}}^{-T} \\
+    &= J (\mathbf{Q} \mathbf{F})^{-1} (\mathbf{Q} \bm{\sigma} \mathbf{Q}^T) (\mathbf{Q} \mathbf{F})^{-T} \\
+    &= J \mathbf{F}^{-1} \mathbf{Q}^T \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \mathbf{Q} \mathbf{F}^{-T} \\
+    &= J \mathbf{F}^{-1} \bm{\sigma} \mathbf{F}^{-T} \\
+    &= \mathbf{S}
+\end{align}
+
+\textbf{Result:} $\tilde{\mathbf{S}} = \mathbf{S}$ — the second Piola-Kirchhoff stress is \textbf{independent of superimposed rotations}.
+\end{example}
+
+%----------------------------------------------------------------------
+\subsection{Physical Interpretation of $\mathbf{S}$ Under Rigid Body Motion}
+%----------------------------------------------------------------------
+
+\begin{remark}{Interpretation via Polar Decomposition}{}
+For a pure rigid body motion, $\mathbf{F} = \mathbf{R}$ and $J = 1$. Then:
+\begin{equation}
+    \mathbf{S} = \mathbf{R}^T \bm{\sigma} \mathbf{R}
+\end{equation}
+
+This shows that the components of $\mathbf{S}$ are the components of the Cauchy stress $\bm{\sigma}$ expressed in the rotated coordinate system with axes aligned with the columns of $\mathbf{R}$.
+\end{remark}
+
+%----------------------------------------------------------------------
+\subsection{Summary: Work Conjugate Pairs}
+%----------------------------------------------------------------------
+
+\begin{tcolorbox}[colback=blue!5, colframe=blue!75!black, title=Work Conjugate Stress-Strain Rate Pairs]
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Stress} & \textbf{Strain Rate} & \textbf{Volume} & \textbf{Virtual Work} \\
+\hline
+$\bm{\sigma}$ (Cauchy) & $\mathbf{d}$ (rate of deformation) & Current $v$ & $\int_v \bm{\sigma} : \delta \mathbf{d} \, dv$ \\
+\hline
+$\bm{\tau}$ (Kirchhoff) & $\mathbf{d}$ (rate of deformation) & Initial $V$ & $\int_V \bm{\tau} : \delta \mathbf{d} \, dV$ \\
+\hline
+$\mathbf{P}$ (1st PK) & $\dot{\mathbf{F}}$ (rate of $\mathbf{F}$) & Initial $V$ & $\int_V \mathbf{P} : \delta \dot{\mathbf{F}} \, dV$ \\
+\hline
+$\mathbf{S}$ (2nd PK) & $\dot{\mathbf{E}}$ (rate of Green strain) & Initial $V$ & $\int_V \mathbf{S} : \delta \dot{\mathbf{E}} \, dV$ \\
+\hline
+$\mathbf{T}$ (Biot) & $\dot{\mathbf{U}}$ (rate of stretch) & Initial $V$ & $\int_V \mathbf{T} : \delta \dot{\mathbf{U}} \, dV$ \\
+\hline
+\end{tabular}
+\end{center}
+\end{tcolorbox}
+
+%----------------------------------------------------------------------
+\subsection{Stress Tensor Relationships}
+%----------------------------------------------------------------------
+
+The following equations summarize all transformations between stress tensors:
+
+\begin{tcolorbox}[colback=yellow!10, colframe=orange!80!black, title=Complete Stress Tensor Relationships]
+
+\textbf{Forward transformations (from $\bm{\sigma}$):}
+\begin{align}
+    \bm{\tau} &= J \bm{\sigma} \\
+    \mathbf{P} &= J \bm{\sigma} \mathbf{F}^{-T} = \bm{\tau} \mathbf{F}^{-T} \\
+    \mathbf{S} &= J \mathbf{F}^{-1} \bm{\sigma} \mathbf{F}^{-T} = \mathbf{F}^{-1} \bm{\tau} \mathbf{F}^{-T} = \mathbf{F}^{-1} \mathbf{P}
+\end{align}
+
+\textbf{Inverse transformations (to $\bm{\sigma}$):}
+\begin{align}
+    \bm{\sigma} &= J^{-1} \bm{\tau} \\
+    \bm{\sigma} &= J^{-1} \mathbf{P} \mathbf{F}^T \\
+    \bm{\sigma} &= J^{-1} \mathbf{F} \mathbf{S} \mathbf{F}^T
+\end{align}
+
+\textbf{Between $\mathbf{P}$ and $\mathbf{S}$:}
+\begin{align}
+    \mathbf{P} &= \mathbf{F} \mathbf{S} \\
+    \mathbf{S} &= \mathbf{F}^{-1} \mathbf{P}
+\end{align}
+
+\textbf{Push-forward/Pull-back notation:}
+\begin{align}
+    \bm{\tau} &= \varphi_*[\mathbf{S}] = \mathbf{F} \mathbf{S} \mathbf{F}^T \\
+    \mathbf{S} &= \varphi^{-1}_*[\bm{\tau}] = \mathbf{F}^{-1} \bm{\tau} \mathbf{F}^{-T}
+\end{align}
+\end{tcolorbox}
+
+\textbf{Properties summary:}
+\begin{center}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Tensor} & \textbf{Symmetric?} & \textbf{Configuration} & \textbf{Objective?} & \textbf{Invariant to Q?} \\
+\hline
+$\bm{\sigma}$ & Yes & Spatial & Yes & Transforms \\
+\hline
+$\bm{\tau}$ & Yes & Spatial & Yes & Transforms \\
+\hline
+$\mathbf{P}$ & No & Two-point & -- & Transforms \\
+\hline
+$\mathbf{S}$ & Yes & Material & -- & Invariant \\
+\hline
+\end{tabular}
+\end{center}
+
+%----------------------------------------------------------------------
+\subsection{The Biot Stress Tensor}
+%----------------------------------------------------------------------
+
+\begin{example}{Derivation of the Biot Stress Tensor}{}
+The Biot stress tensor $\mathbf{T}$ is work conjugate to the rate of the stretch tensor $\dot{\mathbf{U}}$.
+
+\textbf{Derivation:}
+
+From $\mathbf{U}^2 = \mathbf{C}$ and $2\mathbf{E} = \mathbf{C} - \mathbf{I}$:
+\begin{equation}
+    \dot{\mathbf{E}} = \frac{1}{2}(\mathbf{U} \dot{\mathbf{U}} + \dot{\mathbf{U}} \mathbf{U})
+\end{equation}
+
+The internal work per unit initial volume:
+\begin{align}
+    \mathbf{S} : \dot{\mathbf{E}} &= \mathbf{S} : \frac{1}{2}(\mathbf{U} \dot{\mathbf{U}} + \dot{\mathbf{U}} \mathbf{U}) \\
+    &= \frac{1}{2} \text{tr}(\mathbf{S} \mathbf{U} \dot{\mathbf{U}} + \mathbf{S} \dot{\mathbf{U}} \mathbf{U}) \\
+    &= \frac{1}{2} \text{tr}((\mathbf{S} \mathbf{U} + \mathbf{U} \mathbf{S}) \dot{\mathbf{U}}) \\
+    &= \frac{1}{2}(\mathbf{S} \mathbf{U} + \mathbf{U} \mathbf{S}) : \dot{\mathbf{U}}
+\end{align}
+
+Therefore, the \textbf{Biot stress tensor}:
+\begin{equation}
+    \boxed{\mathbf{T} = \frac{1}{2}(\mathbf{S} \mathbf{U} + \mathbf{U} \mathbf{S})}
+\end{equation}
+
+Alternative form using $\mathbf{P} = \mathbf{F} \mathbf{S} = \mathbf{R} \mathbf{U} \mathbf{S}$:
+\begin{equation}
+    \mathbf{T} = \frac{1}{2}(\mathbf{R}^T \mathbf{P} + \mathbf{P}^T \mathbf{R})
+\end{equation}
+\end{example}
+
+%----------------------------------------------------------------------
+\subsection{Deviatoric and Pressure Components}
+%----------------------------------------------------------------------
+
+\subsubsection{Decomposition of Cauchy Stress}
+
+In many applications (metal plasticity, soil mechanics, biomechanics), it is useful to separate the \textbf{hydrostatic pressure} from the \textbf{deviatoric stress}:
+
+\begin{equation}
+    \bm{\sigma} = \bm{\sigma}' + p \mathbf{I}
+\end{equation}
+
+where:
+\begin{align}
+    p &= \frac{1}{3} \text{tr} \, \bm{\sigma} = \frac{1}{3} \bm{\sigma} : \mathbf{I} \quad \text{(mean stress / hydrostatic pressure)} \\
+    \bm{\sigma}' &= \bm{\sigma} - p \mathbf{I} \quad \text{(deviatoric stress, satisfies } \text{tr} \, \bm{\sigma}' = 0 \text{)}
+\end{align}
+
+\subsubsection{Decomposition of First and Second Piola-Kirchhoff Stresses}
+
+Substituting into definitions:
+\begin{align}
+    \mathbf{P} &= \mathbf{P}' + p J \mathbf{F}^{-T}, \quad \text{where } \mathbf{P}' = J \bm{\sigma}' \mathbf{F}^{-T} \\
+    \mathbf{S} &= \mathbf{S}' + p J \mathbf{C}^{-1}, \quad \text{where } \mathbf{S}' = J \mathbf{F}^{-1} \bm{\sigma}' \mathbf{F}^{-T}
+\end{align}
+
+\subsubsection{Trace Properties of Deviatoric Components}
+
+Although $\text{tr} \, \bm{\sigma}' = 0$, the traces of $\mathbf{P}'$ and $\mathbf{S}'$ are generally \textit{not} zero. Instead:
+\begin{align}
+    \mathbf{S}' : \mathbf{C} &= 0 \\
+    \mathbf{P}' : \mathbf{F} &= 0
+\end{align}
+
+\begin{example}{Proof of $\mathbf{S}' : \mathbf{C} = 0$}{}
+\begin{align}
+    \mathbf{S}' : \mathbf{C} &= (J \mathbf{F}^{-1} \bm{\sigma}' \mathbf{F}^{-T}) : \mathbf{C} \\
+    &= J \, \text{tr}(\mathbf{F}^{-1} \bm{\sigma}' \mathbf{F}^{-T} \mathbf{C}) \\
+    &= J \, \text{tr}(\mathbf{F}^{-1} \bm{\sigma}' \mathbf{F}^{-T} \mathbf{F}^T \mathbf{F}) \quad \text{(since } \mathbf{C} = \mathbf{F}^T \mathbf{F} \text{)} \\
+    &= J \, \text{tr}(\mathbf{F}^{-1} \bm{\sigma}' \mathbf{F}) \\
+    &= J \, \text{tr}(\bm{\sigma}' \mathbf{F} \mathbf{F}^{-1}) \quad \text{(cyclic property of trace)} \\
+    &= J \, \text{tr}(\bm{\sigma}') \\
+    &= J \cdot 0 = 0 \quad \checkmark
+\end{align}
+A similar procedure proves $\mathbf{P}' : \mathbf{F} = 0$.
+\end{example}
+
+\subsubsection{Pressure from $\mathbf{P}$ or $\mathbf{S}$}
+
+The pressure can be recovered directly:
+\begin{align}
+    p &= \frac{1}{3} J^{-1} \mathbf{P} : \mathbf{F} \\
+    p &= \frac{1}{3} J^{-1} \mathbf{S} : \mathbf{C}
+\end{align}
+
+\begin{example}{Hydrostatic and Deviatoric Stress Decomposition}{}
+Consider a Cauchy stress tensor:
+\begin{equation}
+    [\bm{\sigma}] = \begin{bmatrix} 100 & 20 & 0 \\ 20 & 50 & 0 \\ 0 & 0 & 30 \end{bmatrix} \text{ MPa}
+\end{equation}
+
+\textbf{Step 1: Calculate mean stress (pressure)}
+\begin{equation}
+    p = \frac{1}{3} \text{tr} \, \bm{\sigma} = \frac{1}{3}(100 + 50 + 30) = 60 \text{ MPa}
+\end{equation}
+
+\textbf{Step 2: Calculate deviatoric stress}
+\begin{equation}
+    [\bm{\sigma}'] = [\bm{\sigma}] - p[\mathbf{I}] = \begin{bmatrix} 100 & 20 & 0 \\ 20 & 50 & 0 \\ 0 & 0 & 30 \end{bmatrix} - \begin{bmatrix} 60 & 0 & 0 \\ 0 & 60 & 0 \\ 0 & 0 & 60 \end{bmatrix} = \begin{bmatrix} 40 & 20 & 0 \\ 20 & -10 & 0 \\ 0 & 0 & -30 \end{bmatrix}
+\end{equation}
+
+\textbf{Step 3: Verify trace is zero}
+\begin{equation}
+    \text{tr} \, \bm{\sigma}' = 40 + (-10) + (-30) = 0 \quad \checkmark
+\end{equation}
+
+The deviatoric stress $\bm{\sigma}'$ represents shape-changing (distortional) stresses, while $p\mathbf{I}$ represents volume-changing (dilatational) stresses.
+\end{example}
+
+%======================================================================
+\section{Stress Rates}
+%======================================================================
+
+For rate-dependent materials (viscoelasticity, viscoplasticity), constitutive equations must be formulated in terms of stress rates. However, the material time derivative of stress is \textit{not} objective.
+
+%----------------------------------------------------------------------
+\subsection{Non-Objectivity of the Material Time Derivative}
+%----------------------------------------------------------------------
+
+Recall the objectivity of Cauchy stress:
+\begin{equation}
+    \tilde{\bm{\sigma}} = \mathbf{Q} \bm{\sigma} \mathbf{Q}^T
+\end{equation}
+
+Taking the time derivative:
+\begin{equation}
+    \dot{\tilde{\bm{\sigma}}} = \dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \dot{\bm{\sigma}} \mathbf{Q}^T + \mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T
+\end{equation}
+
+For objectivity, we would need $\dot{\tilde{\bm{\sigma}}} = \mathbf{Q} \dot{\bm{\sigma}} \mathbf{Q}^T$. But the extra terms $\dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T$ prevent this.
+
+\textbf{Conclusion:} $\dot{\bm{\sigma}}$ is \textbf{not objective}.
+
+%----------------------------------------------------------------------
+\subsection{Objective Stress Rates}
+%----------------------------------------------------------------------
+
+Several objective stress rates have been developed. Each has different properties and applications.
+
+\subsubsection{The Truesdell Stress Rate}
+
+\begin{tcolorbox}[colback=yellow!10, colframe=orange!80!black, title=Truesdell Stress Rate]
+The \textbf{Truesdell stress rate} is defined as the push-forward of the time derivative of $\mathbf{S}$:
+\begin{equation}
+    \bm{\sigma}^{\circ} = J^{-1} \varphi_*[\dot{\mathbf{S}}] = J^{-1} \mathbf{F} \left[ \frac{d}{dt}(J \mathbf{F}^{-1} \bm{\sigma} \mathbf{F}^{-T}) \right] \mathbf{F}^T
+\end{equation}
+\end{tcolorbox}
+
+\textbf{Step-by-step derivation:}
+
+\textbf{Step 1: Derive $\frac{d}{dt}(\mathbf{F}^{-1})$}
+
+Differentiate the identity $\mathbf{F} \mathbf{F}^{-1} = \mathbf{I}$:
+\begin{equation}
+    \frac{d}{dt}(\mathbf{F} \mathbf{F}^{-1}) = \dot{\mathbf{F}} \mathbf{F}^{-1} + \mathbf{F} \frac{d}{dt}(\mathbf{F}^{-1}) = \mathbf{0}
+\end{equation}
+
+Solving for $\frac{d}{dt}(\mathbf{F}^{-1})$:
+\begin{equation}
+    \boxed{\frac{d}{dt}(\mathbf{F}^{-1}) = -\mathbf{F}^{-1} \dot{\mathbf{F}} \mathbf{F}^{-1} = -\mathbf{F}^{-1} \mathbf{l}}
+\end{equation}
+
+where we used $\mathbf{l} = \dot{\mathbf{F}} \mathbf{F}^{-1}$.
+
+\textbf{Step 2: Recall $\dot{J}$}
+
+From Chapter 4:
+\begin{equation}
+    \dot{J} = J \, \text{div} \, \mathbf{v} = J \, \text{tr} \, \mathbf{l}
+\end{equation}
+
+\textbf{Step 3: Differentiate $\mathbf{S} = J \mathbf{F}^{-1} \bm{\sigma} \mathbf{F}^{-T}$}
+
+Using the product rule:
+\begin{align}
+    \dot{\mathbf{S}} &= \frac{d}{dt}(J \mathbf{F}^{-1} \bm{\sigma} \mathbf{F}^{-T}) \\
+    &= \dot{J} \mathbf{F}^{-1} \bm{\sigma} \mathbf{F}^{-T} + J \frac{d}{dt}(\mathbf{F}^{-1}) \bm{\sigma} \mathbf{F}^{-T} + J \mathbf{F}^{-1} \dot{\bm{\sigma}} \mathbf{F}^{-T} + J \mathbf{F}^{-1} \bm{\sigma} \frac{d}{dt}(\mathbf{F}^{-T})
+\end{align}
+
+Substituting our results:
+\begin{align}
+    \dot{\mathbf{S}} &= J (\text{tr} \, \mathbf{l}) \mathbf{F}^{-1} \bm{\sigma} \mathbf{F}^{-T} + J (-\mathbf{F}^{-1} \mathbf{l}) \bm{\sigma} \mathbf{F}^{-T} \\
+    &\quad + J \mathbf{F}^{-1} \dot{\bm{\sigma}} \mathbf{F}^{-T} + J \mathbf{F}^{-1} \bm{\sigma} (-\mathbf{l}^T \mathbf{F}^{-T})
+\end{align}
+
+\textbf{Step 4: Push-forward to get $\bm{\sigma}^{\circ}$}
+
+Multiply by $J^{-1} \mathbf{F}$ on the left and $\mathbf{F}^T$ on the right:
+\begin{align}
+    \bm{\sigma}^{\circ} &= J^{-1} \mathbf{F} \dot{\mathbf{S}} \mathbf{F}^T \\
+    &= (\text{tr} \, \mathbf{l}) \bm{\sigma} - \mathbf{l} \bm{\sigma} + \dot{\bm{\sigma}} - \bm{\sigma} \mathbf{l}^T
+\end{align}
+
+Rearranging:
+\begin{equation}
+    \boxed{\bm{\sigma}^{\circ} = \dot{\bm{\sigma}} - \mathbf{l} \bm{\sigma} - \bm{\sigma} \mathbf{l}^T + (\text{tr} \, \mathbf{l}) \bm{\sigma}}
+\end{equation}
+
+\subsubsection{Truesdell Rate of Kirchhoff Stress}
+
+The Truesdell rate can be expressed as the Lie derivative of the Kirchhoff stress:
+\begin{equation}
+    J \bm{\sigma}^{\circ} = \mathcal{L}_{\varphi}[\bm{\tau}]
+\end{equation}
+
+This defines the Truesdell rate of $\bm{\tau}$:
+\begin{equation}
+    \bm{\tau}^{\circ} = J \bm{\sigma}^{\circ} = \dot{\bm{\tau}} - \mathbf{l} \bm{\tau} - \bm{\tau} \mathbf{l}^T
+\end{equation}
+
+\subsubsection{The Oldroyd Stress Rate}
+
+\begin{tcolorbox}[colback=green!5, colframe=green!50!black, title=Oldroyd Stress Rate]
+The \textbf{Oldroyd stress rate} (or Lie derivative of Cauchy stress):
+\begin{align}
+    \bm{\sigma}^{\bullet} &= \mathcal{L}_{\varphi}[\bm{\sigma}] \\
+    &= \mathbf{F} \left[ \frac{d}{dt}(\mathbf{F}^{-1} \bm{\sigma} \mathbf{F}^{-T}) \right] \mathbf{F}^T \\
+    &= \boxed{\dot{\bm{\sigma}} - \mathbf{l} \bm{\sigma} - \bm{\sigma} \mathbf{l}^T}
+\end{align}
+\end{tcolorbox}
+
+\subsubsection{The Convective Stress Rate}
+
+\begin{tcolorbox}[colback=green!5, colframe=green!50!black, title=Convective Stress Rate]
+The \textbf{convective stress rate} (using $\mathbf{F}^T$ and $\mathbf{F}^{-T}$ for pull-back/push-forward):
+\begin{align}
+    \bm{\sigma}^{\diamond} &= \mathbf{F}^{-T} \left[ \frac{d}{dt}(\mathbf{F}^T \bm{\sigma} \mathbf{F}) \right] \mathbf{F}^{-1} \\
+    &= \boxed{\dot{\bm{\sigma}} + \mathbf{l}^T \bm{\sigma} + \bm{\sigma} \mathbf{l}}
+\end{align}
+\end{tcolorbox}
+
+\subsubsection{The Green-Naghdi Stress Rate}
+
+\begin{tcolorbox}[colback=green!5, colframe=green!50!black, title=Green-Naghdi Stress Rate]
+The \textbf{Green-Naghdi stress rate} uses only the rotation $\mathbf{R}$ (ignoring stretch):
+\begin{align}
+    \bm{\sigma}^{\triangle} &= \mathbf{R} \left[ \frac{d}{dt}(\mathbf{R}^T \bm{\sigma} \mathbf{R}) \right] \mathbf{R}^T \\
+    &= \boxed{\dot{\bm{\sigma}} + \bm{\sigma} \dot{\mathbf{R}} \mathbf{R}^T - \dot{\mathbf{R}} \mathbf{R}^T \bm{\sigma}}
+\end{align}
+\end{tcolorbox}
+
+\subsubsection{The Jaumann Stress Rate}
+
+The \textbf{Jaumann stress rate} (also called the \textbf{co-rotational rate}) is perhaps the most commonly used objective stress rate due to its simplicity.
+
+\textbf{Motivation:} 
+
+The Green-Naghdi rate uses $\dot{\mathbf{R}} \mathbf{R}^T$, which requires the polar decomposition $\mathbf{F} = \mathbf{R} \mathbf{U}$. This is computationally expensive. The Jaumann rate approximates this using the spin tensor $\mathbf{w}$, which is readily available from the velocity gradient.
+
+Recall from Chapter 4:
+\begin{equation}
+    \mathbf{l} = \mathbf{d} + \mathbf{w}, \quad \text{where } \mathbf{w} = \frac{1}{2}(\mathbf{l} - \mathbf{l}^T) \text{ is skew-symmetric}
+\end{equation}
+
+For small strains (but large rotations), $\mathbf{w} \approx \dot{\mathbf{R}} \mathbf{R}^T$.
+
+\begin{tcolorbox}[colback=green!5, colframe=green!50!black, title=Jaumann Stress Rate]
+The \textbf{Jaumann stress rate}:
+\begin{equation}
+    \boxed{\bm{\sigma}^{\nabla} = \dot{\bm{\sigma}} + \bm{\sigma} \mathbf{w} - \mathbf{w} \bm{\sigma}}
+\end{equation}
+
+In component form:
+\begin{equation}
+    \sigma^{\nabla}_{ij} = \dot{\sigma}_{ij} + \sigma_{ik} w_{kj} - w_{ik} \sigma_{kj}
+\end{equation}
+
+Expanded for 2D:
+\begin{align}
+    \sigma^{\nabla}_{11} &= \dot{\sigma}_{11} + 2\sigma_{12} w_{12} \\
+    \sigma^{\nabla}_{22} &= \dot{\sigma}_{22} - 2\sigma_{12} w_{12} \\
+    \sigma^{\nabla}_{12} &= \dot{\sigma}_{12} + (\sigma_{22} - \sigma_{11}) w_{12}
+\end{align}
+where $w_{12} = \frac{1}{2}\left(\frac{\partial v_1}{\partial x_2} - \frac{\partial v_2}{\partial x_1}\right)$.
+\end{tcolorbox}
+
+\textbf{Physical interpretation:}
+
+The Jaumann rate can be written as:
+\begin{equation}
+    \bm{\sigma}^{\nabla} = \dot{\bm{\sigma}} - [\mathbf{w}, \bm{\sigma}]
+\end{equation}
+where $[\mathbf{w}, \bm{\sigma}] = \mathbf{w} \bm{\sigma} - \bm{\sigma} \mathbf{w}$ is the \textbf{commutator} (Lie bracket).
+
+This represents the rate of change of stress as seen by an observer rotating with the material spin.
+
+\begin{remark}{Advantages and Disadvantages of Jaumann Rate}{}
+\textbf{Advantages:}
+\begin{itemize}
+    \item Simple to compute (only requires $\mathbf{w}$)
+    \item Objective
+    \item Symmetric if $\bm{\sigma}$ is symmetric
+\end{itemize}
+
+\textbf{Disadvantages:}
+\begin{itemize}
+    \item Can exhibit oscillatory behavior in simple shear at large strains
+    \item Not energetically conjugate to any strain rate
+\end{itemize}
+\end{remark}
+
+%----------------------------------------------------------------------
+\subsection{Proofs of Objectivity for All Stress Rates}
+%----------------------------------------------------------------------
+
+In this section, we prove the objectivity of all five stress rates. The proofs follow a similar pattern: we show that the stress rate transforms as $\tilde{\bm{\sigma}}^{(\cdot)} = \mathbf{Q} \bm{\sigma}^{(\cdot)} \mathbf{Q}^T$ under a superimposed rigid body rotation $\mathbf{Q}(t)$.
+
+\subsubsection{Preliminary Transformations Under Rotation $\mathbf{Q}$}
+
+Before proceeding with individual proofs, we establish key transformation relations. Under a superimposed rotation $\mathbf{Q}(t)$:
+
+\begin{tcolorbox}[colback=blue!5, colframe=blue!75!black, title=Transformation Relations Under Rotation]
+\begin{align}
+    \tilde{\bm{\sigma}} &= \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \label{eq:sigma_transform}\\
+    \dot{\tilde{\bm{\sigma}}} &= \dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \dot{\bm{\sigma}} \mathbf{Q}^T + \mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T \label{eq:sigma_dot_transform}\\
+    \tilde{\mathbf{F}} &= \mathbf{Q} \mathbf{F} \\
+    \tilde{\mathbf{l}} &= \dot{\mathbf{Q}} \mathbf{Q}^T + \mathbf{Q} \mathbf{l} \mathbf{Q}^T \label{eq:l_transform}\\
+    \tilde{\mathbf{d}} &= \mathbf{Q} \mathbf{d} \mathbf{Q}^T \label{eq:d_transform}\\
+    \tilde{\mathbf{w}} &= \dot{\mathbf{Q}} \mathbf{Q}^T + \mathbf{Q} \mathbf{w} \mathbf{Q}^T \label{eq:w_transform}\\
+    \tilde{\mathbf{R}} &= \mathbf{Q} \mathbf{R} \\
+    \dot{\tilde{\mathbf{R}}} \tilde{\mathbf{R}}^T &= \dot{\mathbf{Q}} \mathbf{Q}^T + \mathbf{Q} \dot{\mathbf{R}} \mathbf{R}^T \mathbf{Q}^T \label{eq:RdotRT_transform}
+\end{align}
+\end{tcolorbox}
+
+\textbf{Key property:} Define $\bm{\Omega} = \dot{\mathbf{Q}} \mathbf{Q}^T$. Since $\mathbf{Q} \mathbf{Q}^T = \mathbf{I}$, differentiating gives:
+\begin{equation}
+    \dot{\mathbf{Q}} \mathbf{Q}^T + \mathbf{Q} \dot{\mathbf{Q}}^T = \mathbf{0} \implies \bm{\Omega} = -\bm{\Omega}^T
+\end{equation}
+Thus $\bm{\Omega}$ is \textbf{skew-symmetric}, and $\text{tr}(\bm{\Omega}) = 0$.
+
+\textbf{Consequence:} $\text{tr} \, \tilde{\mathbf{l}} = \text{tr}(\bm{\Omega}) + \text{tr}(\mathbf{Q} \mathbf{l} \mathbf{Q}^T) = 0 + \text{tr} \, \mathbf{l} = \text{tr} \, \mathbf{l}$.
+
+%----------------------------------------------------------------------
+\subsubsection{Proof 1: Objectivity of the Truesdell Stress Rate}
+%----------------------------------------------------------------------
+
+\begin{tcolorbox}[colback=yellow!10, colframe=orange!80!black, title=Theorem: Truesdell Rate is Objective]
+The Truesdell stress rate $\bm{\sigma}^{\circ} = \dot{\bm{\sigma}} - \mathbf{l} \bm{\sigma} - \bm{\sigma} \mathbf{l}^T + (\text{tr} \, \mathbf{l}) \bm{\sigma}$ satisfies:
+\begin{equation}
+    \boxed{\tilde{\bm{\sigma}}^{\circ} = \mathbf{Q} \bm{\sigma}^{\circ} \mathbf{Q}^T}
+\end{equation}
+\end{tcolorbox}
+
+\textbf{Proof:}
+
+\textbf{Step 1:} Write the Truesdell rate in the rotated configuration:
+\begin{equation}
+    \tilde{\bm{\sigma}}^{\circ} = \dot{\tilde{\bm{\sigma}}} - \tilde{\mathbf{l}} \tilde{\bm{\sigma}} - \tilde{\bm{\sigma}} \tilde{\mathbf{l}}^T + (\text{tr} \, \tilde{\mathbf{l}}) \tilde{\bm{\sigma}}
+\end{equation}
+
+\textbf{Step 2:} Substitute the transformation relations:
+\begin{align}
+    \tilde{\bm{\sigma}}^{\circ} &= \left(\dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \dot{\bm{\sigma}} \mathbf{Q}^T + \mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T\right) \\
+    &\quad - \left(\bm{\Omega} + \mathbf{Q} \mathbf{l} \mathbf{Q}^T\right) \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \\
+    &\quad - \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \left(\bm{\Omega} + \mathbf{Q} \mathbf{l} \mathbf{Q}^T\right)^T \\
+    &\quad + (\text{tr} \, \mathbf{l}) \mathbf{Q} \bm{\sigma} \mathbf{Q}^T
+\end{align}
+
+where $\bm{\Omega} = \dot{\mathbf{Q}} \mathbf{Q}^T$.
+
+\textbf{Step 3:} Expand each term using $\mathbf{Q}^T \mathbf{Q} = \mathbf{I}$ and $\bm{\Omega}^T = -\bm{\Omega}$:
+
+\underline{Term 2:}
+\begin{align}
+    \tilde{\mathbf{l}} \tilde{\bm{\sigma}} &= (\bm{\Omega} + \mathbf{Q} \mathbf{l} \mathbf{Q}^T)(\mathbf{Q} \bm{\sigma} \mathbf{Q}^T) \\
+    &= \bm{\Omega} \mathbf{Q} \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \mathbf{l} \mathbf{Q}^T \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \\
+    &= \dot{\mathbf{Q}} \mathbf{Q}^T \mathbf{Q} \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \mathbf{l} \bm{\sigma} \mathbf{Q}^T \\
+    &= \dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \mathbf{l} \bm{\sigma} \mathbf{Q}^T
+\end{align}
+
+\underline{Term 3:}
+\begin{align}
+    \tilde{\bm{\sigma}} \tilde{\mathbf{l}}^T &= (\mathbf{Q} \bm{\sigma} \mathbf{Q}^T)(\bm{\Omega} + \mathbf{Q} \mathbf{l} \mathbf{Q}^T)^T \\
+    &= \mathbf{Q} \bm{\sigma} \mathbf{Q}^T (\bm{\Omega}^T + \mathbf{Q} \mathbf{l}^T \mathbf{Q}^T) \\
+    &= \mathbf{Q} \bm{\sigma} \mathbf{Q}^T (-\bm{\Omega}) + \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \mathbf{Q} \mathbf{l}^T \mathbf{Q}^T \\
+    &= -\mathbf{Q} \bm{\sigma} \mathbf{Q}^T \dot{\mathbf{Q}} \mathbf{Q}^T + \mathbf{Q} \bm{\sigma} \mathbf{l}^T \mathbf{Q}^T \\
+    &= -\mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T + \mathbf{Q} \bm{\sigma} \mathbf{l}^T \mathbf{Q}^T
+\end{align}
+
+where we used $\mathbf{Q}^T \dot{\mathbf{Q}} \mathbf{Q}^T = \dot{\mathbf{Q}}^T$ (from $\bm{\Omega}^T = -\bm{\Omega}$).
+
+\textbf{Step 4:} Combine all terms:
+\begin{align}
+    \tilde{\bm{\sigma}}^{\circ} &= \underbrace{\dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T}_{\text{from } \dot{\tilde{\bm{\sigma}}}} + \mathbf{Q} \dot{\bm{\sigma}} \mathbf{Q}^T + \underbrace{\mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T}_{\text{from } \dot{\tilde{\bm{\sigma}}}} \\
+    &\quad - \underbrace{\dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T}_{\text{from } \tilde{\mathbf{l}} \tilde{\bm{\sigma}}} - \mathbf{Q} \mathbf{l} \bm{\sigma} \mathbf{Q}^T \\
+    &\quad - \left(-\underbrace{\mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T}_{\text{from } \tilde{\bm{\sigma}} \tilde{\mathbf{l}}^T} + \mathbf{Q} \bm{\sigma} \mathbf{l}^T \mathbf{Q}^T\right) \\
+    &\quad + (\text{tr} \, \mathbf{l}) \mathbf{Q} \bm{\sigma} \mathbf{Q}^T
+\end{align}
+
+\textbf{Step 5:} Cancel terms with opposite signs:
+\begin{align}
+    \tilde{\bm{\sigma}}^{\circ} &= \mathbf{Q} \dot{\bm{\sigma}} \mathbf{Q}^T - \mathbf{Q} \mathbf{l} \bm{\sigma} \mathbf{Q}^T - \mathbf{Q} \bm{\sigma} \mathbf{l}^T \mathbf{Q}^T + (\text{tr} \, \mathbf{l}) \mathbf{Q} \bm{\sigma} \mathbf{Q}^T
+\end{align}
+
+\textbf{Step 6:} Factor out $\mathbf{Q}$ and $\mathbf{Q}^T$:
+\begin{equation}
+    \tilde{\bm{\sigma}}^{\circ} = \mathbf{Q} \left(\dot{\bm{\sigma}} - \mathbf{l} \bm{\sigma} - \bm{\sigma} \mathbf{l}^T + (\text{tr} \, \mathbf{l}) \bm{\sigma}\right) \mathbf{Q}^T = \mathbf{Q} \bm{\sigma}^{\circ} \mathbf{Q}^T \quad \checkmark
+\end{equation}
+
+$\square$
+
+%----------------------------------------------------------------------
+\subsubsection{Proof 2: Objectivity of the Oldroyd Stress Rate}
+%----------------------------------------------------------------------
+
+\begin{tcolorbox}[colback=yellow!10, colframe=orange!80!black, title=Theorem: Oldroyd Rate is Objective]
+The Oldroyd stress rate $\bm{\sigma}^{\bullet} = \dot{\bm{\sigma}} - \mathbf{l} \bm{\sigma} - \bm{\sigma} \mathbf{l}^T$ satisfies:
+\begin{equation}
+    \boxed{\tilde{\bm{\sigma}}^{\bullet} = \mathbf{Q} \bm{\sigma}^{\bullet} \mathbf{Q}^T}
+\end{equation}
+\end{tcolorbox}
+
+\textbf{Proof:}
+
+The Oldroyd rate is the Lie derivative of $\bm{\sigma}$:
+\begin{equation}
+    \bm{\sigma}^{\bullet} = \mathbf{F} \frac{d}{dt}(\mathbf{F}^{-1} \bm{\sigma} \mathbf{F}^{-T}) \mathbf{F}^T
+\end{equation}
+
+\textbf{Step 1:} Define $\mathbf{A} = \mathbf{F}^{-1} \bm{\sigma} \mathbf{F}^{-T}$ (a material tensor).
+
+Under rotation: $\tilde{\mathbf{F}} = \mathbf{Q} \mathbf{F}$, so $\tilde{\mathbf{F}}^{-1} = \mathbf{F}^{-1} \mathbf{Q}^T$.
+
+\textbf{Step 2:} Compute $\tilde{\mathbf{A}}$:
+\begin{align}
+    \tilde{\mathbf{A}} &= \tilde{\mathbf{F}}^{-1} \tilde{\bm{\sigma}} \tilde{\mathbf{F}}^{-T} \\
+    &= \mathbf{F}^{-1} \mathbf{Q}^T \cdot \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \cdot \mathbf{Q} \mathbf{F}^{-T} \\
+    &= \mathbf{F}^{-1} \bm{\sigma} \mathbf{F}^{-T} = \mathbf{A}
+\end{align}
+
+\textbf{Key insight:} $\tilde{\mathbf{A}} = \mathbf{A}$ — the pulled-back tensor is \textbf{invariant} under rotation.
+
+\textbf{Step 3:} Since $\tilde{\mathbf{A}} = \mathbf{A}$, we have $\dot{\tilde{\mathbf{A}}} = \dot{\mathbf{A}}$.
+
+\textbf{Step 4:} Compute the Oldroyd rate in the rotated configuration:
+\begin{align}
+    \tilde{\bm{\sigma}}^{\bullet} &= \tilde{\mathbf{F}} \dot{\tilde{\mathbf{A}}} \tilde{\mathbf{F}}^T \\
+    &= \mathbf{Q} \mathbf{F} \cdot \dot{\mathbf{A}} \cdot \mathbf{F}^T \mathbf{Q}^T \\
+    &= \mathbf{Q} \left(\mathbf{F} \dot{\mathbf{A}} \mathbf{F}^T\right) \mathbf{Q}^T \\
+    &= \mathbf{Q} \bm{\sigma}^{\bullet} \mathbf{Q}^T \quad \checkmark
+\end{align}
+
+$\square$
+
+\textbf{Alternative direct proof:}
+
+Following the same procedure as for the Truesdell rate but without the trace term:
+\begin{align}
+    \tilde{\bm{\sigma}}^{\bullet} &= \dot{\tilde{\bm{\sigma}}} - \tilde{\mathbf{l}} \tilde{\bm{\sigma}} - \tilde{\bm{\sigma}} \tilde{\mathbf{l}}^T
+\end{align}
+
+Using the same expansions as before (Steps 2-5 in the Truesdell proof), but without the $(\text{tr} \, \mathbf{l})$ term:
+\begin{align}
+    \tilde{\bm{\sigma}}^{\bullet} &= \mathbf{Q} \dot{\bm{\sigma}} \mathbf{Q}^T - \mathbf{Q} \mathbf{l} \bm{\sigma} \mathbf{Q}^T - \mathbf{Q} \bm{\sigma} \mathbf{l}^T \mathbf{Q}^T \\
+    &= \mathbf{Q} \left(\dot{\bm{\sigma}} - \mathbf{l} \bm{\sigma} - \bm{\sigma} \mathbf{l}^T\right) \mathbf{Q}^T = \mathbf{Q} \bm{\sigma}^{\bullet} \mathbf{Q}^T \quad \checkmark
+\end{align}
+
+%----------------------------------------------------------------------
+\subsubsection{Proof 3: Objectivity of the Convective Stress Rate}
+%----------------------------------------------------------------------
+
+\begin{tcolorbox}[colback=yellow!10, colframe=orange!80!black, title=Theorem: Convective Rate is Objective]
+The convective stress rate $\bm{\sigma}^{\diamond} = \dot{\bm{\sigma}} + \mathbf{l}^T \bm{\sigma} + \bm{\sigma} \mathbf{l}$ satisfies:
+\begin{equation}
+    \boxed{\tilde{\bm{\sigma}}^{\diamond} = \mathbf{Q} \bm{\sigma}^{\diamond} \mathbf{Q}^T}
+\end{equation}
+\end{tcolorbox}
+
+\textbf{Proof:}
+
+The convective rate uses $\mathbf{F}^T$ for pull-back:
+\begin{equation}
+    \bm{\sigma}^{\diamond} = \mathbf{F}^{-T} \frac{d}{dt}(\mathbf{F}^T \bm{\sigma} \mathbf{F}) \mathbf{F}^{-1}
+\end{equation}
+
+\textbf{Step 1:} Define $\mathbf{B} = \mathbf{F}^T \bm{\sigma} \mathbf{F}$ (a material tensor).
+
+\textbf{Step 2:} Compute $\tilde{\mathbf{B}}$:
+\begin{align}
+    \tilde{\mathbf{B}} &= \tilde{\mathbf{F}}^T \tilde{\bm{\sigma}} \tilde{\mathbf{F}} \\
+    &= (\mathbf{Q} \mathbf{F})^T \cdot \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \cdot \mathbf{Q} \mathbf{F} \\
+    &= \mathbf{F}^T \mathbf{Q}^T \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \mathbf{Q} \mathbf{F} \\
+    &= \mathbf{F}^T \bm{\sigma} \mathbf{F} = \mathbf{B}
+\end{align}
+
+\textbf{Key insight:} $\tilde{\mathbf{B}} = \mathbf{B}$ — this material tensor is also \textbf{invariant}.
+
+\textbf{Step 3:} Since $\tilde{\mathbf{B}} = \mathbf{B}$, we have $\dot{\tilde{\mathbf{B}}} = \dot{\mathbf{B}}$.
+
+\textbf{Step 4:} Compute the convective rate:
+\begin{align}
+    \tilde{\bm{\sigma}}^{\diamond} &= \tilde{\mathbf{F}}^{-T} \dot{\tilde{\mathbf{B}}} \tilde{\mathbf{F}}^{-1} \\
+    &= (\mathbf{Q} \mathbf{F})^{-T} \cdot \dot{\mathbf{B}} \cdot (\mathbf{Q} \mathbf{F})^{-1} \\
+    &= \mathbf{Q} \mathbf{F}^{-T} \cdot \dot{\mathbf{B}} \cdot \mathbf{F}^{-1} \mathbf{Q}^T \\
+    &= \mathbf{Q} \bm{\sigma}^{\diamond} \mathbf{Q}^T \quad \checkmark
+\end{align}
+
+$\square$
+
+\textbf{Direct verification using formula:}
+
+\textbf{Step 1:} Write the convective rate in the rotated configuration:
+\begin{equation}
+    \tilde{\bm{\sigma}}^{\diamond} = \dot{\tilde{\bm{\sigma}}} + \tilde{\mathbf{l}}^T \tilde{\bm{\sigma}} + \tilde{\bm{\sigma}} \tilde{\mathbf{l}}
+\end{equation}
+
+\textbf{Step 2:} Expand $\tilde{\mathbf{l}}^T \tilde{\bm{\sigma}}$:
+\begin{align}
+    \tilde{\mathbf{l}}^T \tilde{\bm{\sigma}} &= (\bm{\Omega} + \mathbf{Q} \mathbf{l} \mathbf{Q}^T)^T \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \\
+    &= (-\bm{\Omega} + \mathbf{Q} \mathbf{l}^T \mathbf{Q}^T) \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \\
+    &= -\dot{\mathbf{Q}} \mathbf{Q}^T \mathbf{Q} \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \mathbf{l}^T \bm{\sigma} \mathbf{Q}^T \\
+    &= -\dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \mathbf{l}^T \bm{\sigma} \mathbf{Q}^T
+\end{align}
+
+\textbf{Step 3:} Expand $\tilde{\bm{\sigma}} \tilde{\mathbf{l}}$:
+\begin{align}
+    \tilde{\bm{\sigma}} \tilde{\mathbf{l}} &= \mathbf{Q} \bm{\sigma} \mathbf{Q}^T (\bm{\Omega} + \mathbf{Q} \mathbf{l} \mathbf{Q}^T) \\
+    &= \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \dot{\mathbf{Q}} \mathbf{Q}^T + \mathbf{Q} \bm{\sigma} \mathbf{l} \mathbf{Q}^T \\
+    &= -\mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T + \mathbf{Q} \bm{\sigma} \mathbf{l} \mathbf{Q}^T
+\end{align}
+
+(using $\mathbf{Q}^T \dot{\mathbf{Q}} = -\dot{\mathbf{Q}}^T \mathbf{Q}$)
+
+\textbf{Step 4:} Combine all terms:
+\begin{align}
+    \tilde{\bm{\sigma}}^{\diamond} &= \dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \dot{\bm{\sigma}} \mathbf{Q}^T + \mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T \\
+    &\quad + \left(-\dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \mathbf{l}^T \bm{\sigma} \mathbf{Q}^T\right) \\
+    &\quad + \left(-\mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T + \mathbf{Q} \bm{\sigma} \mathbf{l} \mathbf{Q}^T\right) \\
+    &= \mathbf{Q} \dot{\bm{\sigma}} \mathbf{Q}^T + \mathbf{Q} \mathbf{l}^T \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \bm{\sigma} \mathbf{l} \mathbf{Q}^T \\
+    &= \mathbf{Q} \left(\dot{\bm{\sigma}} + \mathbf{l}^T \bm{\sigma} + \bm{\sigma} \mathbf{l}\right) \mathbf{Q}^T = \mathbf{Q} \bm{\sigma}^{\diamond} \mathbf{Q}^T \quad \checkmark
+\end{align}
+
+%----------------------------------------------------------------------
+\subsubsection{Proof 4: Objectivity of the Green-Naghdi Stress Rate}
+%----------------------------------------------------------------------
+
+\begin{tcolorbox}[colback=yellow!10, colframe=orange!80!black, title=Theorem: Green-Naghdi Rate is Objective]
+The Green-Naghdi stress rate $\bm{\sigma}^{\triangle} = \dot{\bm{\sigma}} + \bm{\sigma} \dot{\mathbf{R}} \mathbf{R}^T - \dot{\mathbf{R}} \mathbf{R}^T \bm{\sigma}$ satisfies:
+\begin{equation}
+    \boxed{\tilde{\bm{\sigma}}^{\triangle} = \mathbf{Q} \bm{\sigma}^{\triangle} \mathbf{Q}^T}
+\end{equation}
+\end{tcolorbox}
+
+\textbf{Proof:}
+
+The Green-Naghdi rate is defined via pull-back using only the rotation $\mathbf{R}$:
+\begin{equation}
+    \bm{\sigma}^{\triangle} = \mathbf{R} \frac{d}{dt}(\mathbf{R}^T \bm{\sigma} \mathbf{R}) \mathbf{R}^T
+\end{equation}
+
+\textbf{Step 1:} Define $\hat{\bm{\sigma}} = \mathbf{R}^T \bm{\sigma} \mathbf{R}$ (stress in corotational frame).
+
+\textbf{Step 2:} Under rotation $\mathbf{Q}$, we have $\tilde{\mathbf{R}} = \mathbf{Q} \mathbf{R}$ (since $\tilde{\mathbf{F}} = \mathbf{Q} \mathbf{F} = \mathbf{Q} \mathbf{R} \mathbf{U}$).
+
+Compute $\hat{\tilde{\bm{\sigma}}}$:
+\begin{align}
+    \hat{\tilde{\bm{\sigma}}} &= \tilde{\mathbf{R}}^T \tilde{\bm{\sigma}} \tilde{\mathbf{R}} \\
+    &= (\mathbf{Q} \mathbf{R})^T \mathbf{Q} \bm{\sigma} \mathbf{Q}^T (\mathbf{Q} \mathbf{R}) \\
+    &= \mathbf{R}^T \mathbf{Q}^T \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \mathbf{Q} \mathbf{R} \\
+    &= \mathbf{R}^T \bm{\sigma} \mathbf{R} = \hat{\bm{\sigma}}
+\end{align}
+
+\textbf{Key insight:} $\hat{\tilde{\bm{\sigma}}} = \hat{\bm{\sigma}}$ — the corotational stress is \textbf{invariant}.
+
+\textbf{Step 3:} Since $\hat{\tilde{\bm{\sigma}}} = \hat{\bm{\sigma}}$, we have $\dot{\hat{\tilde{\bm{\sigma}}}} = \dot{\hat{\bm{\sigma}}}$.
+
+\textbf{Step 4:} Compute the Green-Naghdi rate:
+\begin{align}
+    \tilde{\bm{\sigma}}^{\triangle} &= \tilde{\mathbf{R}} \dot{\hat{\tilde{\bm{\sigma}}}} \tilde{\mathbf{R}}^T \\
+    &= \mathbf{Q} \mathbf{R} \cdot \dot{\hat{\bm{\sigma}}} \cdot \mathbf{R}^T \mathbf{Q}^T \\
+    &= \mathbf{Q} \left(\mathbf{R} \dot{\hat{\bm{\sigma}}} \mathbf{R}^T\right) \mathbf{Q}^T \\
+    &= \mathbf{Q} \bm{\sigma}^{\triangle} \mathbf{Q}^T \quad \checkmark
+\end{align}
+
+$\square$
+
+\textbf{Direct verification using formula:}
+
+\textbf{Step 1:} Define $\bm{\omega} = \dot{\mathbf{R}} \mathbf{R}^T$ (angular velocity tensor associated with $\mathbf{R}$).
+
+Under rotation: $\tilde{\bm{\omega}} = \dot{\tilde{\mathbf{R}}} \tilde{\mathbf{R}}^T$.
+
+Since $\tilde{\mathbf{R}} = \mathbf{Q} \mathbf{R}$:
+\begin{align}
+    \dot{\tilde{\mathbf{R}}} &= \dot{\mathbf{Q}} \mathbf{R} + \mathbf{Q} \dot{\mathbf{R}} \\
+    \tilde{\bm{\omega}} &= (\dot{\mathbf{Q}} \mathbf{R} + \mathbf{Q} \dot{\mathbf{R}}) \mathbf{R}^T \mathbf{Q}^T \\
+    &= \dot{\mathbf{Q}} \mathbf{Q}^T + \mathbf{Q} \dot{\mathbf{R}} \mathbf{R}^T \mathbf{Q}^T \\
+    &= \bm{\Omega} + \mathbf{Q} \bm{\omega} \mathbf{Q}^T
+\end{align}
+
+\textbf{Step 2:} Write the Green-Naghdi rate in the rotated configuration:
+\begin{equation}
+    \tilde{\bm{\sigma}}^{\triangle} = \dot{\tilde{\bm{\sigma}}} + \tilde{\bm{\sigma}} \tilde{\bm{\omega}} - \tilde{\bm{\omega}} \tilde{\bm{\sigma}}
+\end{equation}
+
+\textbf{Step 3:} Expand $\tilde{\bm{\omega}} \tilde{\bm{\sigma}}$:
+\begin{align}
+    \tilde{\bm{\omega}} \tilde{\bm{\sigma}} &= (\bm{\Omega} + \mathbf{Q} \bm{\omega} \mathbf{Q}^T) \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \\
+    &= \dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \bm{\omega} \bm{\sigma} \mathbf{Q}^T
+\end{align}
+
+\textbf{Step 4:} Expand $\tilde{\bm{\sigma}} \tilde{\bm{\omega}}$:
+\begin{align}
+    \tilde{\bm{\sigma}} \tilde{\bm{\omega}} &= \mathbf{Q} \bm{\sigma} \mathbf{Q}^T (\bm{\Omega} + \mathbf{Q} \bm{\omega} \mathbf{Q}^T) \\
+    &= \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \dot{\mathbf{Q}} \mathbf{Q}^T + \mathbf{Q} \bm{\sigma} \bm{\omega} \mathbf{Q}^T \\
+    &= -\mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T + \mathbf{Q} \bm{\sigma} \bm{\omega} \mathbf{Q}^T
+\end{align}
+
+\textbf{Step 5:} Combine:
+\begin{align}
+    \tilde{\bm{\sigma}}^{\triangle} &= \dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \dot{\bm{\sigma}} \mathbf{Q}^T + \mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T \\
+    &\quad + \left(-\mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T + \mathbf{Q} \bm{\sigma} \bm{\omega} \mathbf{Q}^T\right) \\
+    &\quad - \left(\dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \bm{\omega} \bm{\sigma} \mathbf{Q}^T\right) \\
+    &= \mathbf{Q} \dot{\bm{\sigma}} \mathbf{Q}^T + \mathbf{Q} \bm{\sigma} \bm{\omega} \mathbf{Q}^T - \mathbf{Q} \bm{\omega} \bm{\sigma} \mathbf{Q}^T \\
+    &= \mathbf{Q} \left(\dot{\bm{\sigma}} + \bm{\sigma} \bm{\omega} - \bm{\omega} \bm{\sigma}\right) \mathbf{Q}^T \\
+    &= \mathbf{Q} \bm{\sigma}^{\triangle} \mathbf{Q}^T \quad \checkmark
+\end{align}
+
+%----------------------------------------------------------------------
+\subsubsection{Proof 5: Objectivity of the Jaumann Stress Rate}
+%----------------------------------------------------------------------
+
+\begin{tcolorbox}[colback=yellow!10, colframe=orange!80!black, title=Theorem: Jaumann Rate is Objective]
+The Jaumann stress rate $\bm{\sigma}^{\nabla} = \dot{\bm{\sigma}} + \bm{\sigma} \mathbf{w} - \mathbf{w} \bm{\sigma}$ satisfies:
+\begin{equation}
+    \boxed{\tilde{\bm{\sigma}}^{\nabla} = \mathbf{Q} \bm{\sigma}^{\nabla} \mathbf{Q}^T}
+\end{equation}
+under a superimposed time-dependent rigid body rotation $\mathbf{Q}(t)$.
+\end{tcolorbox}
+
+\textbf{Complete Self-Contained Proof:}
+
+We prove the objectivity of the Jaumann rate from first principles, without referring to previous results.
+
+\vspace{0.5em}
+\textbf{Step 1: Define the quantities and their transformations}
+
+Let $\mathbf{Q}(t)$ be a time-dependent proper orthogonal tensor (rotation), satisfying:
+\begin{equation}
+    \mathbf{Q} \mathbf{Q}^T = \mathbf{Q}^T \mathbf{Q} = \mathbf{I}, \quad \det(\mathbf{Q}) = 1
+\end{equation}
+
+Under a superimposed rotation, the spatial quantities transform as follows:
+
+\textbf{(a) Cauchy stress transformation:}
+The Cauchy stress $\bm{\sigma}$ is an objective tensor:
+\begin{equation}
+    \tilde{\bm{\sigma}} = \mathbf{Q} \bm{\sigma} \mathbf{Q}^T
+\end{equation}
+
+\textbf{(b) Velocity gradient transformation:}
+The deformation gradient transforms as $\tilde{\mathbf{F}} = \mathbf{Q} \mathbf{F}$, so the velocity gradient $\mathbf{l} = \dot{\mathbf{F}} \mathbf{F}^{-1}$ transforms as:
+\begin{align}
+    \tilde{\mathbf{l}} &= \dot{\tilde{\mathbf{F}}} \tilde{\mathbf{F}}^{-1} \\
+    &= \frac{d}{dt}(\mathbf{Q} \mathbf{F}) \cdot (\mathbf{Q} \mathbf{F})^{-1} \\
+    &= (\dot{\mathbf{Q}} \mathbf{F} + \mathbf{Q} \dot{\mathbf{F}}) \cdot \mathbf{F}^{-1} \mathbf{Q}^T \\
+    &= \dot{\mathbf{Q}} \mathbf{Q}^T + \mathbf{Q} \dot{\mathbf{F}} \mathbf{F}^{-1} \mathbf{Q}^T \\
+    &= \dot{\mathbf{Q}} \mathbf{Q}^T + \mathbf{Q} \mathbf{l} \mathbf{Q}^T
+\end{align}
+
+\textbf{(c) Define $\bm{\Omega} = \dot{\mathbf{Q}} \mathbf{Q}^T$:}
+
+This is the angular velocity tensor of the superimposed rotation. We show it is skew-symmetric:
+\begin{align}
+    \frac{d}{dt}(\mathbf{Q} \mathbf{Q}^T) &= \frac{d}{dt}(\mathbf{I}) = \mathbf{0} \\
+    \dot{\mathbf{Q}} \mathbf{Q}^T + \mathbf{Q} \dot{\mathbf{Q}}^T &= \mathbf{0} \\
+    \bm{\Omega} + \bm{\Omega}^T &= \mathbf{0}
+\end{align}
+Therefore: $\bm{\Omega}^T = -\bm{\Omega}$ (skew-symmetric).
+
+\textbf{(d) Spin tensor transformation:}
+
+The spin tensor $\mathbf{w}$ is the skew-symmetric part of $\mathbf{l}$:
+\begin{equation}
+    \mathbf{w} = \frac{1}{2}(\mathbf{l} - \mathbf{l}^T)
+\end{equation}
+
+The transformed spin tensor is:
+\begin{align}
+    \tilde{\mathbf{w}} &= \frac{1}{2}(\tilde{\mathbf{l}} - \tilde{\mathbf{l}}^T) \\
+    &= \frac{1}{2}\left[(\bm{\Omega} + \mathbf{Q} \mathbf{l} \mathbf{Q}^T) - (\bm{\Omega} + \mathbf{Q} \mathbf{l} \mathbf{Q}^T)^T\right] \\
+    &= \frac{1}{2}\left[\bm{\Omega} + \mathbf{Q} \mathbf{l} \mathbf{Q}^T - \bm{\Omega}^T - \mathbf{Q} \mathbf{l}^T \mathbf{Q}^T\right] \\
+    &= \frac{1}{2}\left[\bm{\Omega} - (-\bm{\Omega})\right] + \frac{1}{2}\mathbf{Q}(\mathbf{l} - \mathbf{l}^T)\mathbf{Q}^T \\
+    &= \bm{\Omega} + \mathbf{Q} \mathbf{w} \mathbf{Q}^T
+\end{align}
+
+So the spin tensor transforms as:
+\begin{equation}
+    \boxed{\tilde{\mathbf{w}} = \bm{\Omega} + \mathbf{Q} \mathbf{w} \mathbf{Q}^T = \dot{\mathbf{Q}} \mathbf{Q}^T + \mathbf{Q} \mathbf{w} \mathbf{Q}^T}
+\end{equation}
+
+\textbf{(e) Time derivative of Cauchy stress transformation:}
+
+Differentiate $\tilde{\bm{\sigma}} = \mathbf{Q} \bm{\sigma} \mathbf{Q}^T$ with respect to time:
+\begin{equation}
+    \dot{\tilde{\bm{\sigma}}} = \dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \dot{\bm{\sigma}} \mathbf{Q}^T + \mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T
+\end{equation}
+
+\vspace{0.5em}
+\textbf{Step 2: Write the Jaumann rate in both configurations}
+
+The Jaumann rate in the original configuration:
+\begin{equation}
+    \bm{\sigma}^{\nabla} = \dot{\bm{\sigma}} + \bm{\sigma} \mathbf{w} - \mathbf{w} \bm{\sigma}
+\end{equation}
+
+The Jaumann rate in the rotated configuration:
+\begin{equation}
+    \tilde{\bm{\sigma}}^{\nabla} = \dot{\tilde{\bm{\sigma}}} + \tilde{\bm{\sigma}} \tilde{\mathbf{w}} - \tilde{\mathbf{w}} \tilde{\bm{\sigma}}
+\end{equation}
+
+We need to show that $\tilde{\bm{\sigma}}^{\nabla} = \mathbf{Q} \bm{\sigma}^{\nabla} \mathbf{Q}^T$.
+
+\vspace{0.5em}
+\textbf{Step 3: Compute $\tilde{\mathbf{w}} \tilde{\bm{\sigma}}$ in detail}
+
+\begin{align}
+    \tilde{\mathbf{w}} \tilde{\bm{\sigma}} &= \left(\bm{\Omega} + \mathbf{Q} \mathbf{w} \mathbf{Q}^T\right) \left(\mathbf{Q} \bm{\sigma} \mathbf{Q}^T\right) \\
+    &= \bm{\Omega} \mathbf{Q} \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \mathbf{w} \mathbf{Q}^T \mathbf{Q} \bm{\sigma} \mathbf{Q}^T
+\end{align}
+
+Simplify term by term:
+
+\underline{First term:} Using $\bm{\Omega} = \dot{\mathbf{Q}} \mathbf{Q}^T$:
+\begin{equation}
+    \bm{\Omega} \mathbf{Q} \bm{\sigma} \mathbf{Q}^T = \dot{\mathbf{Q}} \mathbf{Q}^T \mathbf{Q} \bm{\sigma} \mathbf{Q}^T = \dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T
+\end{equation}
+(used $\mathbf{Q}^T \mathbf{Q} = \mathbf{I}$)
+
+\underline{Second term:} Using $\mathbf{Q}^T \mathbf{Q} = \mathbf{I}$:
+\begin{equation}
+    \mathbf{Q} \mathbf{w} \mathbf{Q}^T \mathbf{Q} \bm{\sigma} \mathbf{Q}^T = \mathbf{Q} \mathbf{w} \bm{\sigma} \mathbf{Q}^T
+\end{equation}
+
+Therefore:
+\begin{equation}
+    \boxed{\tilde{\mathbf{w}} \tilde{\bm{\sigma}} = \dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \mathbf{w} \bm{\sigma} \mathbf{Q}^T}
+\end{equation}
+
+\vspace{0.5em}
+\textbf{Step 4: Compute $\tilde{\bm{\sigma}} \tilde{\mathbf{w}}$ in detail}
+
+\begin{align}
+    \tilde{\bm{\sigma}} \tilde{\mathbf{w}} &= \left(\mathbf{Q} \bm{\sigma} \mathbf{Q}^T\right) \left(\bm{\Omega} + \mathbf{Q} \mathbf{w} \mathbf{Q}^T\right) \\
+    &= \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \bm{\Omega} + \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \mathbf{Q} \mathbf{w} \mathbf{Q}^T
+\end{align}
+
+Simplify term by term:
+
+\underline{First term:} Using $\bm{\Omega} = \dot{\mathbf{Q}} \mathbf{Q}^T$:
+\begin{equation}
+    \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \dot{\mathbf{Q}} \mathbf{Q}^T
+\end{equation}
+
+We need to simplify $\mathbf{Q}^T \dot{\mathbf{Q}}$. From $\bm{\Omega}^T = -\bm{\Omega}$:
+\begin{align}
+    \bm{\Omega}^T &= (\dot{\mathbf{Q}} \mathbf{Q}^T)^T = \mathbf{Q} \dot{\mathbf{Q}}^T = -\dot{\mathbf{Q}} \mathbf{Q}^T = -\bm{\Omega}
+\end{align}
+
+Multiply the identity $\mathbf{Q} \dot{\mathbf{Q}}^T = -\dot{\mathbf{Q}} \mathbf{Q}^T$ on the right by $\mathbf{Q}$:
+\begin{equation}
+    \mathbf{Q} \dot{\mathbf{Q}}^T \mathbf{Q} = -\dot{\mathbf{Q}} \mathbf{Q}^T \mathbf{Q} = -\dot{\mathbf{Q}}
+\end{equation}
+
+Also, from $\mathbf{Q}^T \mathbf{Q} = \mathbf{I}$, differentiating:
+\begin{equation}
+    \dot{\mathbf{Q}}^T \mathbf{Q} + \mathbf{Q}^T \dot{\mathbf{Q}} = \mathbf{0} \implies \mathbf{Q}^T \dot{\mathbf{Q}} = -\dot{\mathbf{Q}}^T \mathbf{Q}
+\end{equation}
+
+Now, for the term $\mathbf{Q} \bm{\sigma} \mathbf{Q}^T \dot{\mathbf{Q}} \mathbf{Q}^T$:
+
+Multiply on the right by $\mathbf{Q}$:
+\begin{equation}
+    \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \dot{\mathbf{Q}} \mathbf{Q}^T \mathbf{Q} = \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \dot{\mathbf{Q}}
+\end{equation}
+
+Using $\mathbf{Q}^T \dot{\mathbf{Q}} = -\dot{\mathbf{Q}}^T \mathbf{Q}$:
+\begin{equation}
+    \mathbf{Q} \bm{\sigma} (\mathbf{Q}^T \dot{\mathbf{Q}}) = \mathbf{Q} \bm{\sigma} (-\dot{\mathbf{Q}}^T \mathbf{Q}) = -\mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T \mathbf{Q}
+\end{equation}
+
+Then multiply back by $\mathbf{Q}^T$:
+\begin{equation}
+    \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \dot{\mathbf{Q}} \mathbf{Q}^T = -\mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T
+\end{equation}
+
+\underline{Second term:} Using $\mathbf{Q}^T \mathbf{Q} = \mathbf{I}$:
+\begin{equation}
+    \mathbf{Q} \bm{\sigma} \mathbf{Q}^T \mathbf{Q} \mathbf{w} \mathbf{Q}^T = \mathbf{Q} \bm{\sigma} \mathbf{w} \mathbf{Q}^T
+\end{equation}
+
+Therefore:
+\begin{equation}
+    \boxed{\tilde{\bm{\sigma}} \tilde{\mathbf{w}} = -\mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T + \mathbf{Q} \bm{\sigma} \mathbf{w} \mathbf{Q}^T}
+\end{equation}
+
+\vspace{0.5em}
+\textbf{Step 5: Assemble the Jaumann rate in rotated configuration}
+
+Substitute all components into $\tilde{\bm{\sigma}}^{\nabla} = \dot{\tilde{\bm{\sigma}}} + \tilde{\bm{\sigma}} \tilde{\mathbf{w}} - \tilde{\mathbf{w}} \tilde{\bm{\sigma}}$:
+
+\begin{align}
+    \tilde{\bm{\sigma}}^{\nabla} &= \underbrace{\left(\dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \dot{\bm{\sigma}} \mathbf{Q}^T + \mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T\right)}_{\dot{\tilde{\bm{\sigma}}}} \\
+    &\quad + \underbrace{\left(-\mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T + \mathbf{Q} \bm{\sigma} \mathbf{w} \mathbf{Q}^T\right)}_{\tilde{\bm{\sigma}} \tilde{\mathbf{w}}} \\
+    &\quad - \underbrace{\left(\dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \mathbf{w} \bm{\sigma} \mathbf{Q}^T\right)}_{\tilde{\mathbf{w}} \tilde{\bm{\sigma}}}
+\end{align}
+
+\vspace{0.5em}
+\textbf{Step 6: Identify and cancel terms}
+
+Let us list all terms explicitly:
+
+From $\dot{\tilde{\bm{\sigma}}}$:
+\begin{enumerate}
+    \item[(1)] $+\dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T$
+    \item[(2)] $+\mathbf{Q} \dot{\bm{\sigma}} \mathbf{Q}^T$
+    \item[(3)] $+\mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T$
+\end{enumerate}
+
+From $+\tilde{\bm{\sigma}} \tilde{\mathbf{w}}$:
+\begin{enumerate}
+    \item[(4)] $-\mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T$
+    \item[(5)] $+\mathbf{Q} \bm{\sigma} \mathbf{w} \mathbf{Q}^T$
+\end{enumerate}
+
+From $-\tilde{\mathbf{w}} \tilde{\bm{\sigma}}$:
+\begin{enumerate}
+    \item[(6)] $-\dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T$
+    \item[(7)] $-\mathbf{Q} \mathbf{w} \bm{\sigma} \mathbf{Q}^T$
+\end{enumerate}
+
+Now observe:
+\begin{itemize}
+    \item Terms (1) and (6) cancel: $\dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T - \dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T = 0$
+    \item Terms (3) and (4) cancel: $\mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T - \mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T = 0$
+\end{itemize}
+
+Remaining terms: (2), (5), and (7):
+\begin{equation}
+    \tilde{\bm{\sigma}}^{\nabla} = \mathbf{Q} \dot{\bm{\sigma}} \mathbf{Q}^T + \mathbf{Q} \bm{\sigma} \mathbf{w} \mathbf{Q}^T - \mathbf{Q} \mathbf{w} \bm{\sigma} \mathbf{Q}^T
+\end{equation}
+
+\vspace{0.5em}
+\textbf{Step 7: Factor out the rotation tensors}
+
+\begin{align}
+    \tilde{\bm{\sigma}}^{\nabla} &= \mathbf{Q} \dot{\bm{\sigma}} \mathbf{Q}^T + \mathbf{Q} \bm{\sigma} \mathbf{w} \mathbf{Q}^T - \mathbf{Q} \mathbf{w} \bm{\sigma} \mathbf{Q}^T \\
+    &= \mathbf{Q} \left(\dot{\bm{\sigma}} + \bm{\sigma} \mathbf{w} - \mathbf{w} \bm{\sigma}\right) \mathbf{Q}^T \\
+    &= \mathbf{Q} \bm{\sigma}^{\nabla} \mathbf{Q}^T
+\end{align}
+
+\vspace{0.5em}
+\begin{tcolorbox}[colback=green!5, colframe=green!50!black, title=Conclusion]
+We have proven that:
+\begin{equation}
+    \boxed{\tilde{\bm{\sigma}}^{\nabla} = \mathbf{Q} \bm{\sigma}^{\nabla} \mathbf{Q}^T}
+\end{equation}
+
+This confirms that the Jaumann stress rate is an \textbf{objective} (frame-indifferent) tensor. The Jaumann rate transforms as a second-order tensor under superimposed rigid body rotations.
+\end{tcolorbox}
+
+$\square$
+
+\begin{remark}{Key Insight in the Proof}{}
+The objectivity of the Jaumann rate fundamentally relies on the fact that:
+\begin{itemize}
+    \item The spin tensor $\mathbf{w}$ does \textbf{not} transform as an objective tensor: $\tilde{\mathbf{w}} = \bm{\Omega} + \mathbf{Q} \mathbf{w} \mathbf{Q}^T \neq \mathbf{Q}\mathbf{w}\mathbf{Q}^T$
+    \item The extra term $\bm{\Omega} = \dot{\mathbf{Q}} \mathbf{Q}^T$ in the spin transformation \textit{exactly compensates} for the non-objective terms in $\dot{\bm{\sigma}}$
+    \item This cancellation occurs because the commutator structure $\bm{\sigma} \mathbf{w} - \mathbf{w} \bm{\sigma}$ "absorbs" the rotation-related terms
+\end{itemize}
+\end{remark}
+
+%----------------------------------------------------------------------
+\subsection{Summary of Objective Stress Rates and Their Properties}
+%----------------------------------------------------------------------
+
+\begin{tcolorbox}[colback=blue!5, colframe=blue!75!black, title=Summary: All Objective Stress Rates]
+\begin{center}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Stress Rate} & \textbf{Formula} & \textbf{Pull-back Tensor} \\
+\hline
+Truesdell $\bm{\sigma}^{\circ}$ & $\dot{\bm{\sigma}} - \mathbf{l} \bm{\sigma} - \bm{\sigma} \mathbf{l}^T + (\text{tr} \, \mathbf{l}) \bm{\sigma}$ & $J^{-1}\mathbf{F}[\dot{\mathbf{S}}]\mathbf{F}^T$ \\
+\hline
+Oldroyd $\bm{\sigma}^{\bullet}$ & $\dot{\bm{\sigma}} - \mathbf{l} \bm{\sigma} - \bm{\sigma} \mathbf{l}^T$ & $\mathbf{F}[\frac{d}{dt}(\mathbf{F}^{-1}\bm{\sigma}\mathbf{F}^{-T})]\mathbf{F}^T$ \\
+\hline
+Convective $\bm{\sigma}^{\diamond}$ & $\dot{\bm{\sigma}} + \mathbf{l}^T \bm{\sigma} + \bm{\sigma} \mathbf{l}$ & $\mathbf{F}^{-T}[\frac{d}{dt}(\mathbf{F}^T\bm{\sigma}\mathbf{F})]\mathbf{F}^{-1}$ \\
+\hline
+Green-Naghdi $\bm{\sigma}^{\triangle}$ & $\dot{\bm{\sigma}} + \bm{\sigma} \dot{\mathbf{R}} \mathbf{R}^T - \dot{\mathbf{R}} \mathbf{R}^T \bm{\sigma}$ & $\mathbf{R}[\frac{d}{dt}(\mathbf{R}^T\bm{\sigma}\mathbf{R})]\mathbf{R}^T$ \\
+\hline
+Jaumann $\bm{\sigma}^{\nabla}$ & $\dot{\bm{\sigma}} + \bm{\sigma} \mathbf{w} - \mathbf{w} \bm{\sigma}$ & (Approximation of G-N) \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{All rates are objective:} $\tilde{\bm{\sigma}}^{(\cdot)} = \mathbf{Q} \bm{\sigma}^{(\cdot)} \mathbf{Q}^T$
+\end{tcolorbox}
+
+\begin{remark}{Relationships Between Stress Rates}{}
+The stress rates are related as follows:
+\begin{align}
+    \bm{\sigma}^{\circ} &= \bm{\sigma}^{\bullet} + (\text{tr} \, \mathbf{l}) \bm{\sigma} = \bm{\sigma}^{\bullet} + (\text{div} \, \mathbf{v}) \bm{\sigma} \\
+    \bm{\sigma}^{\nabla} &\approx \bm{\sigma}^{\triangle} \quad \text{(for small strains but large rotations)}
+\end{align}
+
+The Jaumann rate approximates the Green-Naghdi rate when $\mathbf{w} \approx \dot{\mathbf{R}} \mathbf{R}^T$, which holds exactly when the stretch rate is small.
+\end{remark}
+
+\begin{remark}{Physical Meaning of Objectivity}{}
+Objectivity ensures that the constitutive equations are \textbf{frame-indifferent}. Physically, this means:
+\begin{itemize}
+    \item The material response should not depend on the observer's motion
+    \item Two observers moving relative to each other will measure the same material behavior
+    \item The stress rate used in rate-dependent constitutive laws must be objective for physical consistency
+\end{itemize}
+\end{remark}
+
+%======================================================================
+\section{Exercises from Chapter 5}
+%======================================================================
+
+\begin{enumerate}
+    \item A two-dimensional Cauchy stress tensor is given as
+    \begin{equation*}
+        \bm{\sigma} = \mathbf{t} \otimes \mathbf{n}_1 + \alpha \mathbf{n}_1 \otimes \mathbf{n}_2
+    \end{equation*}
+    where $\mathbf{t}$ is an arbitrary vector and $\mathbf{n}_1, \mathbf{n}_2$ are orthogonal unit vectors. (a) Describe graphically the state of stress. (b) Determine the value of $\alpha$ (hint: $\bm{\sigma}$ must be symmetric).
+    
+    \item Using Equation (5.55) and a process similar to that in Example 5.5, show that with respect to the initial volume, the stress tensor $\bm{\Pi}$ is work conjugate to the tensor $\dot{\mathbf{H}}$, where $\mathbf{H} = -\mathbf{F}^{-T}$ and $\bm{\Pi} = \mathbf{P} \mathbf{C} = J \bm{\sigma} \mathbf{F}$.
+    
+    \item Using the time derivative of the equality $\mathbf{C} \mathbf{C}^{-1} = \mathbf{I}$, show that the tensor $\bm{\Sigma} = \mathbf{C} \mathbf{S} \mathbf{C} = J \mathbf{F}^T \bm{\sigma} \mathbf{F}$ is work conjugate to $\frac{1}{2} \dot{\mathbf{B}}$, where $\mathbf{B} = -\mathbf{C}^{-1}$.
+    
+    \item Prove Equation (5.51b) $\mathbf{P}' : \mathbf{F} = 0$ using a procedure similar to Example 5.6.
+    
+    \item Prove directly that the Jaumann stress tensor $\bm{\sigma}^{\nabla}$ is an objective tensor.
+    
+    \item Prove that if $d\mathbf{x}_1$ and $d\mathbf{x}_2$ are two arbitrary elemental vectors moving with the body, then
+    \begin{equation*}
+        \frac{d}{dt}(d\mathbf{x}_1 \cdot \bm{\sigma} \, d\mathbf{x}_2) = d\mathbf{x}_1 \cdot \bm{\sigma}^{\diamond} d\mathbf{x}_2
+    \end{equation*}
+\end{enumerate}
+
+\end{document}

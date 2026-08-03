@@ -1,0 +1,34 @@
+{
+  "job_name": "nonlinear_truss_solid_truss_elastic",
+  "title": "Single solid element truss test",
+  "element_type": "hexa8",
+  "ndime": 3,
+  "npoin": 8,
+  "nelem": 1,
+  "n_dofs": 24,
+  "n_fixed_dofs": 8,
+  "n_free_dofs": 16,
+  "n_materials": 1,
+  "material_types": [
+    17
+  ],
+  "n_point_loads": 2,
+  "n_pressure_loads": 0,
+  "n_increments": 200,
+  "files": [
+    "coordinates.npy",
+    "connectivity.npy",
+    "dof_nodes.npy",
+    "boundary_codes.npy",
+    "fixed_dofs.npy",
+    "free_dofs.npy",
+    "prescribed_displacement.npy",
+    "material_numbers.npy",
+    "material_types.npy",
+    "material_properties.npy",
+    "gravity.npy",
+    "external_load.npy",
+    "pressure.npy",
+    "all_data.npz"
+  ]
+}

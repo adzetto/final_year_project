@@ -1,0 +1,134 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{patchplots,statistics,groupplots}
+\usetikzlibrary{arrows.meta}
+
+\begin{document}
+\begin{tikzpicture}
+
+\begin{groupplot}[
+  group style={
+    group size=2 by 2,
+    horizontal sep=2.0cm,
+    vertical sep=1.7cm,
+    every plot/.style={width=7.0cm,height=7.0cm},
+  },
+  width=7.0cm,height=7.0cm,
+  tick label style={font=\scriptsize},
+  label style={font=\small},
+  title style={font=\small},
+  axis line style={draw=black!70},
+  /pgf/number format/.cd,fixed,precision=0,1000 sep={\,},
+]
+
+% --- (a) ABQ S11 -------------------------------------------------------
+\nextgroupplot[
+  axis equal image,
+  xlabel={$x$},ylabel={$y$},
+  xmin=-0.05,xmax=5.05,ymin=-5.05,ymax=0.05,
+  title={(a)\ Built-in C3D8: $\sigma_{11}$},
+  colormap/viridis,
+  colorbar,
+  colorbar style={width=0.25cm,
+    title={\scriptsize $\sigma_{11}$},
+    tick label style={font=\scriptsize},
+    scaled ticks=false,
+    /pgf/number format/.cd,fixed,precision=0,1000 sep={\,}},
+  point meta min=15000,point meta max=160000,
+  enlargelimits=false,
+]
+  \addplot[patch,patch type=triangle,shader=interp,draw=none,
+           point meta=\thisrow{v}]
+    table[x=x,y=y,meta=v] {abq_s11_tri_paired.dat};
+
+% --- (b) UEL S11 (COMMON block via UVARM) ------------------------------
+\nextgroupplot[
+  axis equal image,
+  xlabel={$x$},ylabel={$y$},
+  xmin=-0.05,xmax=5.05,ymin=-5.05,ymax=0.05,
+  title={(b)\ User element COMMON block: $\sigma_{11}$},
+  colormap/viridis,
+  colorbar,
+  colorbar style={width=0.25cm,
+    title={\scriptsize $\sigma_{11}$},
+    tick label style={font=\scriptsize},
+    scaled ticks=false,
+    /pgf/number format/.cd,fixed,precision=0,1000 sep={\,}},
+  point meta min=15000,point meta max=160000,
+  enlargelimits=false,
+]
+  \addplot[patch,patch type=triangle,shader=interp,draw=none,
+           point meta=\thisrow{v}]
+    table[x=x,y=y,meta=v] {uel_s11_tri.dat};
+
+% --- (c) residual contour ---------------------------------------------
+\nextgroupplot[
+  axis equal image,
+  xlabel={$x$},ylabel={$y$},
+  xmin=-0.05,xmax=5.05,ymin=-5.05,ymax=0.05,
+  title={(c)\ Residual $\sigma_{11}^{\mathrm{UEL}} - \sigma_{11}^{\mathrm{ABQ}}$},
+  colormap={brbg}{
+    rgb255=(140,81,10)
+    rgb255=(216,179,101)
+    rgb255=(246,232,195)
+    rgb255=(245,245,245)
+    rgb255=(199,234,229)
+    rgb255=(90,180,172)
+    rgb255=(1,102,94)
+  },
+  colorbar,
+  colorbar style={width=0.25cm,
+    title={\scriptsize $\Delta\sigma_{11}$},
+    tick label style={font=\scriptsize},
+    scaled ticks=false,
+    /pgf/number format/.cd,fixed,precision=0,1000 sep={\,}},
+  point meta min=-40000,point meta max=40000,
+  enlargelimits=false,
+]
+  \addplot[patch,patch type=triangle,shader=interp,draw=none,
+           point meta=\thisrow{v}]
+    table[x=x,y=y,meta=v] {diff_s11_tri.dat};
+
+% --- (d) scatter -----------------------------------------------------
+\nextgroupplot[
+  xlabel={$\sigma_{ij}^{\mathrm{ABQ}}$ at bottom-face nodes},
+  ylabel={$\sigma_{ij}^{\mathrm{UEL}}$ via COMMON block},
+  scaled ticks=false,
+  title={(d)\ Component-wise scatter on the bottom face},
+  xmin=-60000,xmax=170000,ymin=-60000,ymax=170000,
+  grid=both,
+  major grid style={draw=black!18},
+  minor grid style={draw=black!8},
+  legend pos=south east,
+  legend style={font=\scriptsize,draw=black!40,fill=white,
+                fill opacity=0.92,text opacity=1,row sep=-1pt,
+                inner sep=2pt},
+  /pgf/number format/.cd,fixed,precision=0,1000 sep={\,},
+]
+  \addplot[only marks,mark=*,mark size=0.7pt,blue!70!black,opacity=0.65]
+    table[x=s11_abq,y=s11_uel] {stress_pair.dat};
+  \addlegendentry{$\sigma_{11}$}
+  \addplot[only marks,mark=*,mark size=0.7pt,red!70!black,opacity=0.65]
+    table[x=s22_abq,y=s22_uel] {stress_pair.dat};
+  \addlegendentry{$\sigma_{22}$}
+  \addplot[only marks,mark=*,mark size=0.7pt,green!50!black,opacity=0.65]
+    table[x=s33_abq,y=s33_uel] {stress_pair.dat};
+  \addlegendentry{$\sigma_{33}$}
+  \addplot[only marks,mark=*,mark size=0.7pt,orange!85!black,opacity=0.65]
+    table[x=s12_abq,y=s12_uel] {stress_pair.dat};
+  \addlegendentry{$\sigma_{12}$}
+  \addplot[only marks,mark=*,mark size=0.7pt,purple!70!black,opacity=0.65]
+    table[x=s13_abq,y=s13_uel] {stress_pair.dat};
+  \addlegendentry{$\sigma_{13}$}
+  \addplot[only marks,mark=*,mark size=0.7pt,teal!80!black,opacity=0.65]
+    table[x=s23_abq,y=s23_uel] {stress_pair.dat};
+  \addlegendentry{$\sigma_{23}$}
+  \addplot[domain=-60000:170000,samples=2,
+           draw=black!70,line width=0.5pt,dashed] {x};
+
+\end{groupplot}
+
+\end{tikzpicture}
+\end{document}

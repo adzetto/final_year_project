@@ -1,0 +1,156 @@
+\documentclass[12pt,a4paper]{article}
+
+% ========== PACKAGES ==========
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning,calc,3d,decorations.markings}
+
+% ========== PAGE SETUP ==========
+\geometry{margin=2cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textit{Advanced Kinematics}}
+\fancyhead[R]{\textit{Problem 5 Solution}}
+\fancyfoot[C]{\thepage}
+
+% ========== CUSTOM COMMANDS ==========
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\tens}[1]{\bm{#1}}
+
+\begin{document}
+
+\begin{center}
+    \LARGE\textbf{Egzersiz 5: Sol Kutupsal Ayrisim ($d\vect{x} = \tens{V}\tens{R}d\vect{X}$)}\\[0.5em]
+    \large\textit{Geometrik Yorum ve Vektorel Bilesen Analizi}\\[0.5em]
+    \today
+\end{center}
+
+\vspace{0.5cm}
+
+Bu diyagram, deformasyon surecinin $\tens{F} = \tens{V}\tens{R}$ ayrisimi kullanilarak iki hayali adimda nasil modellendigini gosterir.
+
+\begin{enumerate}
+    \item \textbf{Adim 1 (Rotasyon):} Malzeme vektoru $d\vect{X}$, $\tens{R}$ tensoru ile dondurulur. Bu islemde vektorun boyu degismez ($|d\vect{X}| = |\tens{R}d\vect{X}|$), ancak yonelimi degisir. Referans triad $\vect{N}_i$, uzaysal triad $\vect{n}_i$'ye donusur ($\vect{n}_i = \tens{R}\vect{N}_i$).
+    \item \textbf{Adim 2 (Uzama):} Dondurulmus vektor, $\tens{V}$ tensoru ile carpilir. $\tens{V}$'nin asal eksenleri $\vect{n}_i$ oldugundan, bu islem vektoru bu eksenler boyunca $\lambda_i$ oraninda uzatir/kisaltir.
+\end{enumerate}
+
+\vspace{1cm}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.5, >=latex, z={(0.3,0.2)}]
+
+    % --- Konfigurasyon 1: Baslangic (Time = 0) ---
+    % Origin
+    \coordinate (O) at (0,0,0);
+    
+    % Triad N (Referans Eksenler)
+    \draw[->, thick] (O) -- (2,0,0) node[right] {$\vect{N}_1$};
+    \draw[->, thick] (O) -- (0,2,0) node[above] {$\vect{N}_2$};
+    \draw[->, thick] (O) -- (0,0,2) node[below left] {$\vect{N}_3$};
+    
+    % Vektor dX (Bilesenleri: 1.2, 1.0, 0.5)
+    \coordinate (dX) at (1.2, 1.0, 0.5);
+    \draw[->, very thick, blue] (O) -- (dX) node[midway, above left] {$d\vect{X}$};
+    
+    % Izdusumler (Kesikli Cizgiler)
+    \draw[dashed, blue] (dX) -- (1.2, 1.0, 0);
+    \draw[dashed, blue] (1.2, 1.0, 0) -- (1.2, 0, 0) node[midway, right] {\small $d\vect{X}\cdot\vect{N}_2$};
+    \draw[dashed, blue] (1.2, 1.0, 0) -- (0, 1.0, 0) node[midway, above] {\small $d\vect{X}\cdot\vect{N}_1$};
+    \draw[dashed, blue] (dX) -- (0,0,0.5);
+    
+    \node at (0, -0.5, 0) [below] {Time $= 0$ (Referans)};
+
+    % --- Donusum Oku (R) ---
+    \draw[->, ultra thick, bend left=30] (2.5, 1, 0) to node[above] {$\tens{R}$ (Rotasyon)} (6.5, 1, 0);
+
+    % --- Konfigurasyon 2: Ara Durum / Son Durum (Time = t) ---
+    % Shift
+    \begin{scope}[xshift=9cm]
+        \coordinate (o) at (0,0,0);
+        
+        % Triad n (Donmus Eksenler = Uzaysal Asal Eksenler)
+        % R ile 30 derece Z ekseni etrafinda dondurelim
+        \draw[->, thick] (o) -- (1.732, 1, 0) node[right] {$\vect{n}_1 = \tens{R}\vect{N}_1$};
+        \draw[->, thick] (o) -- (-1, 1.732, 0) node[above] {$\vect{n}_2 = \tens{R}\vect{N}_2$};
+        \draw[->, thick] (o) -- (0, 0, 2) node[below left] {$\vect{n}_3 = \tens{R}\vect{N}_3$};
+        
+        % Donmus Vektor RdX (Bilesenleri N sisteminde ayni kalmali)
+        % dX = 1.2 N1 + 1.0 N2 + 0.5 N3
+        % RdX = 1.2 n1 + 1.0 n2 + 0.5 n3
+        % Koordinat hesaplama (30 deg rotasyon)
+        % x = 1.2 * cos30 - 1.0 * sin30 = 1.039 - 0.5 = 0.539
+        % y = 1.2 * sin30 + 1.0 * cos30 = 0.6 + 0.866 = 1.466
+        % z = 0.5
+        \coordinate (RdX) at (0.539, 1.466, 0.5);
+        
+        % Donmus vektoru ciz
+        \draw[->, thick, purple, dashed] (o) -- (RdX) node[midway, left] {$\tens{R}d\vect{X}$};
+        
+        % Son Vektor dx = V(RdX)
+        % V gerdirmesi: lambda1=1.5 (n1 yonu), lambda2=0.5 (n2 yonu), lambda3=1.0 (n3 yonu)
+        % dx = 1.5 * 1.2 * n1 + 0.5 * 1.0 * n2 + 1.0 * 0.5 * n3
+        %    = 1.8 n1 + 0.5 n2 + 0.5 n3
+        % x = 1.8 * cos30 - 0.5 * sin30 = 1.558 - 0.25 = 1.308
+        % y = 1.8 * sin30 + 0.5 * cos30 = 0.9 + 0.433 = 1.333
+        % z = 0.5
+        \coordinate (dx) at (1.308, 1.333, 0.5);
+        \draw[->, very thick, red] (o) -- (dx) node[midway, right] {$d\vect{x}$};
+        
+        % Izdusumler (dx uzerinden n eksenlerine)
+        % n1 bileseni: lambda1 * (dX.N1)
+        \draw[dashed, red] (dx) -- (0.5*1.732, 0.5*1, 0.5); % n2 bilesenine parallel iz
+        % n1 uzerindeki nokta (1.8 birim)
+        \coordinate (proj_n1) at (1.558, 0.9, 0); 
+        \draw[dashed, red] (o) -- (proj_n1) node[pos=0.8, below right] {\small $\lambda_1 (d\vect{X}\cdot\vect{N}_1)$};
+        
+        % n2 uzerindeki nokta (0.5 birim)
+        \coordinate (proj_n2) at (-0.25, 0.433, 0);
+        \draw[dashed, red] (o) -- (proj_n2) node[pos=1.2, above left] {\small $\lambda_2 (d\vect{X}\cdot\vect{N}_2)$};
+        
+        % Aciklama Kutusu
+        \node[draw, fill=white, align=left] at (3.5, 3, 0) {
+            \textbf{Bilesen Analizi:}\\
+            $\tens{R}d\vect{X} = \sum (d\vect{X}\cdot\vect{N}_\alpha) \vect{n}_\alpha$ \\
+            $d\vect{x} = \sum \lambda_\alpha (d\vect{X}\cdot\vect{N}_\alpha) \vect{n}_\alpha$
+        };
+        
+        \node at (0, -0.5, 0) [below] {Time $= t$ (Guncel)};
+    \end{scope}
+    
+    % --- V donusum oku (sembolik) ---
+    \node at (8, 0.5, 0) {\Large $\impliedby \tens{V}$};
+
+\end{tikzpicture}
+\end{center}
+
+\section{Matematiksel Analiz}
+
+Sekilde goruldugu uzere:
+
+1.  Referans sistemindeki $d\vect{X}$ vektoru, $\vect{N}_\alpha$ baz vektorleri cinsinden soyle yazilir:
+    \begin{equation}
+        d\vect{X} = \sum_{\alpha=1}^3 (d\vect{X} \cdot \vect{N}_\alpha) \vect{N}_\alpha
+    \end{equation}
+
+2.  $\tens{R}$ tensoru uygulandiginda, $\vect{N}_\alpha$ vektorleri $\vect{n}_\alpha$ vektorlerine donusur ($\vect{n}_\alpha = \tens{R}\vect{N}_\alpha$). Vektorun boyu ve bilesenleri degismez, sadece bazi degisir:
+    \begin{equation}
+        \tens{R} d\vect{X} = \sum_{\alpha=1}^3 (d\vect{X} \cdot \vect{N}_\alpha) \vect{n}_\alpha
+    \end{equation}
+
+3.  $\tens{V}$ tensoru, spektral ayrisimina gore $\sum \lambda_\alpha \vect{n}_\alpha \otimes \vect{n}_\alpha$ seklindedir. Bu tensor $\tens{R}d\vect{X}$'e uygulandiginda, her bir $\vect{n}_\alpha$ bileseni kendsi uzama orani $\lambda_\alpha$ ile carpilir:
+    \begin{equation}
+        d\vect{x} = \tens{V}(\tens{R} d\vect{X}) = \sum_{\alpha=1}^3 \lambda_\alpha (d\vect{X} \cdot \vect{N}_\alpha) \vect{n}_\alpha
+    \end{equation}
+
+Bu sonuc, sekildeki kirmizi $d\vect{x}$ vektorunun bilesenlerinin, mor renkli $\tens{R}d\vect{X}$ vektorunun bilesenlerinin $\lambda_\alpha$ katina esit oldugunu matematiksel olarak ifade eder.
+
+\end{document}

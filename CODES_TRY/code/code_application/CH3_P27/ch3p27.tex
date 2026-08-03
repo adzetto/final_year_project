@@ -1,0 +1,81 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{graphicx}
+\geometry{a4paper, margin=1in}
+
+\begin{document}
+
+\section*{Problem 3-27 Analysis}
+
+\subsection*{1. Input Data}
+
+\textbf{Nodes:}
+\begin{itemize}
+    \item Top: A(0, 0), L(3, 0), K(6, 0), J(9, 0), I(12, 0), H(15, 0), G(18, 0)
+    \item Bot: B(3, -1), C(6, -2), D(9, -3), E(12, -2), F(15, -1)
+\end{itemize}
+(Coordinates in m)
+
+\textbf{Connectivity:}
+\begin{itemize}
+    \item Top Chord: AL, LK, KJ, JI, IH, HG
+    \item Bottom Chord: AB, BC, CD, DE, EF, FG
+    \item Verticals: LB, KC, JD, IE, HF
+    \item Diagonals: BK, CJ, DI, EH
+\end{itemize}
+
+\textbf{Boundary Conditions:}
+\[ A: \text{Pin (Fixed } x, y), \quad G: \text{Roller (Fixed } y) \]
+
+\textbf{External Forces:}
+\[ A, G: 5 \text{ kN} \downarrow, \quad L, K: 15 \text{ kN} \downarrow, \quad J: 30 \text{ kN} \downarrow, \quad I: 20 \text{ kN} \downarrow, \quad H: 10 \text{ kN} \downarrow \]
+
+\subsection*{2. Exact Solution (Direct Stiffness Method)}
+
+The Direct Stiffness Method was implemented in Python to solve the truss.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{ch3p27_deformed.png}
+    \caption{Deformed Shape of Truss 3-27}
+    \label{fig:deformed}
+\end{figure}
+
+\subsection*{3. Results}
+
+\begin{table}[H]
+\centering
+\caption{Member Forces (Exact Solution)}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Member} & \textbf{Nodes} & \textbf{Force (kN)} \\
+\midrule
+AL & 0-1 & [Value] \\
+LK & 1-2 & [Value] \\
+KJ & 2-3 & [Value] \\
+JI & 3-4 & [Value] \\
+IH & 4-5 & [Value] \\
+HG & 5-6 & [Value] \\
+AB & 0-7 & [Value] \\
+BC & 7-8 & [Value] \\
+CD & 8-9 & [Value] \\
+DE & 9-10 & [Value] \\
+EF & 10-11 & [Value] \\
+FG & 11-6 & [Value] \\
+LB & 1-7 & [Value] \\
+KC & 2-8 & [Value] \\
+JD & 3-9 & [Value] \\
+IE & 4-10 & [Value] \\
+HF & 5-11 & [Value] \\
+BK & 7-2 & [Value] \\
+CJ & 8-3 & [Value] \\
+DI & 9-4 & [Value] \\
+EH & 10-5 & [Value] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

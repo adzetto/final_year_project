@@ -1,0 +1,1877 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amssymb, amsthm, bm}
+\usepackage{cancel}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\setlength{\headheight}{14pt}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{3d, arrows.meta, positioning, calc, patterns, decorations.pathmorphing, decorations.pathreplacing, backgrounds, fit, shapes.geometric}
+\usepackage{tikz-cd}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\tcbuselibrary{theorems, breakable, skins}
+
+% Theorem environments
+\newtcbtheorem[number within=section]{example}{Example}{
+    enhanced,
+    breakable,
+    colback=blue!5,
+    colframe=blue!75!black,
+    fonttitle=\bfseries,
+    separator sign={:},
+}{ex}
+
+\newtcbtheorem[number within=section]{remark}{Remark}{
+    enhanced,
+    breakable,
+    colback=green!5,
+    colframe=green!50!black,
+    fonttitle=\bfseries,
+}{rem}
+
+% Header/Footer setup
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Bonet \& Wood: Nonlinear Continuum Mechanics}
+\rhead{Chapter 6 Summary}
+\rfoot{\thepage}
+
+% Title format
+\titleformat{\section}
+  {\normalfont\Large\bfseries}{\thesection}{1em}{}
+
+\title{\textbf{Chapter 6: Hyperelasticity}\\ \large{Detailed Mathematical Treatment of Sections 6.1 -- 6.6}}
+\author{Based on Bonet \& Wood (2nd Edition)}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+%======================================================================
+\section*{Prerequisite: Index (Einstein) Notation --- A Complete Guide}
+\addcontentsline{toc}{section}{Prerequisite: Index Notation Guide}
+%======================================================================
+
+Throughout this document, all derivations are given explicitly in \textbf{index notation} (also called \textbf{Einstein notation} or \textbf{indicial notation}). This section collects all the rules you need.
+
+\subsection*{Basic Rules}
+
+\begin{tcolorbox}[colback=gray!5, colframe=gray!60!black, title=\textbf{Rule 1: Free and Dummy Indices}, breakable]
+\textbf{Free indices} appear exactly once on each side of an equation. They represent a family of equations.
+
+\textbf{Dummy (repeated) indices} appear exactly twice in a single term and are summed over (1 to 3). The summation sign $\sum$ is usually \textit{omitted} (Einstein convention).
+
+\textbf{Examples:}
+\begin{align}
+    \text{Vector: } \quad \mathbf{a} &= \sum_{i=1}^{3}a_i\,\mathbf{e}_i \equiv a_i\,\mathbf{e}_i \quad (i \text{ is dummy --- summed over 1,2,3}) \\
+    \text{Matrix-vector: } \quad (\mathbf{A}\mathbf{x})_i &= \sum_{j=1}^{3}A_{ij}x_j \equiv A_{ij}x_j \quad (j \text{ is dummy; } i \text{ is free}) \\
+    \text{Trace: } \quad \text{tr}\,\mathbf{A} &= \sum_{i=1}^{3}A_{ii} \equiv A_{ii} \quad (i \text{ is dummy})
+\end{align}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!5, colframe=gray!60!black, title=\textbf{Rule 2: The Kronecker Delta $\delta_{ij}$}, breakable]
+\begin{equation}
+    \delta_{ij} = \begin{cases} 1 & \text{if } i = j \\ 0 & \text{if } i \neq j \end{cases}
+\end{equation}
+
+\textbf{Key property --- the ``substitution'' or ``sifting'' property:}
+\begin{equation}
+    \delta_{ij}\,A_{jk} = A_{ik} \qquad (\delta \text{ replaces }j\text{ by }i)
+\end{equation}
+
+\textbf{Special values:}
+\begin{equation}
+    \delta_{ii} = \delta_{11}+\delta_{22}+\delta_{33} = 3; \qquad \delta_{ij}\delta_{ij} = 3
+\end{equation}
+
+$\delta_{ij}$ are the components of the \textbf{identity tensor} $\mathbf{I}$: $I_{ij} = \delta_{ij}$.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!5, colframe=gray!60!black, title=\textbf{Rule 3: Partial Derivatives of Tensor Components}, breakable]
+For a tensor $\mathbf{C}$ with components $C_{IJ}$:
+\begin{equation}
+    \boxed{\frac{\partial C_{KL}}{\partial C_{IJ}} = \delta_{KI}\,\delta_{LJ}}
+\end{equation}
+
+\textbf{Why?} $C_{KL}$ is an independent variable when $K=I$ and $L=J$; otherwise the derivative is zero. This is the multi-dimensional analogue of $\frac{\partial x_i}{\partial x_j} = \delta_{ij}$.
+
+\textbf{For symmetric tensors} ($C_{IJ} = C_{JI}$), the symmetrized version is:
+\begin{equation}
+    \frac{\partial C_{KL}}{\partial C_{IJ}} = \frac{1}{2}(\delta_{KI}\delta_{LJ} + \delta_{KJ}\delta_{LI})
+\end{equation}
+However, it is often simpler to first compute derivatives treating all components as independent, and then use symmetry of the result.
+\end{tcolorbox}
+
+\subsection*{Tensor Operations in Index Notation}
+
+\begin{tcolorbox}[colback=blue!3, colframe=blue!50!black, title=\textbf{Rule 4: Common Operations}, breakable]
+
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{l|l|l}
+\textbf{Operation} & \textbf{Symbolic} & \textbf{Index Notation} \\ \hline
+Inner product & $\mathbf{a}\cdot\mathbf{b}$ & $a_ib_i = \sum_{i}a_ib_i$ \\
+Matrix product & $(\mathbf{A}\mathbf{B})_{ij}$ & $A_{ik}B_{kj}$ \\
+Transpose & $(\mathbf{A}^T)_{ij}$ & $A_{ji}$ \\
+Trace & $\text{tr}\,\mathbf{A}$ & $A_{ii}$ \\
+Double contraction & $\mathbf{A}:\mathbf{B}$ & $A_{ij}B_{ij} = \sum_{i,j}A_{ij}B_{ij}$ \\
+Tensor product & $(\mathbf{A}\otimes\mathbf{B})_{ijkl}$ & $A_{ij}B_{kl}$ \\
+Determinant (3D) & $\det\mathbf{A}$ & $\frac{1}{6}\epsilon_{ijk}\epsilon_{pqr}A_{ip}A_{jq}A_{kr}$ \\
+Push-forward (2nd order) & $\mathbf{F}\mathbf{S}\mathbf{F}^T$ & $F_{iI}S_{IJ}F_{jJ}$ \\
+Push-forward (4th order) & $(\varphi_*[\mathcal{C}])_{ijkl}$ & $F_{iI}F_{jJ}F_{kK}F_{lL}\mathcal{C}_{IJKL}$
+\end{tabular}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=blue!3, colframe=blue!50!black, title=\textbf{Rule 5: Two-Point Tensors and Index Conventions}, breakable]
+In continuum mechanics, we use two sets of indices:
+\begin{itemize}
+    \item \textbf{Lowercase} ($i,j,k,l$): spatial (Eulerian) indices, refer to the \textit{current} configuration
+    \item \textbf{Uppercase} ($I,J,K,L$): material (Lagrangian) indices, refer to the \textit{reference} configuration
+\end{itemize}
+
+\textbf{Examples:}
+\begin{align}
+    F_{iJ} &\quad \text{--- deformation gradient (two-point: one spatial, one material)} \\
+    C_{IJ} = F_{kI}F_{kJ} &\quad \text{--- right Cauchy--Green (material)} \\
+    b_{ij} = F_{iK}F_{jK} &\quad \text{--- left Cauchy--Green (spatial)} \\
+    S_{IJ} &\quad \text{--- 2nd Piola--Kirchhoff (material)} \\
+    \sigma_{ij} &\quad \text{--- Cauchy stress (spatial)} \\
+    P_{iJ} &\quad \text{--- 1st Piola--Kirchhoff (two-point)}
+\end{align}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=blue!3, colframe=blue!50!black, title=\textbf{Rule 6: The Chain Rule in Index Notation}, breakable]
+For a scalar function $\Psi$ depending on a tensor $\mathbf{C}$ through scalar quantities $I_C$, $II_C$, $III_C$:
+\begin{equation}
+    \frac{\partial\Psi}{\partial C_{IJ}} = \frac{\partial\Psi}{\partial I_C}\frac{\partial I_C}{\partial C_{IJ}} + \frac{\partial\Psi}{\partial II_C}\frac{\partial II_C}{\partial C_{IJ}} + \frac{\partial\Psi}{\partial III_C}\frac{\partial III_C}{\partial C_{IJ}}
+\end{equation}
+
+In symbolic form: $\frac{\partial\Psi}{\partial\mathbf{C}} = \Psi_I\frac{\partial I_C}{\partial\mathbf{C}} + \Psi_{II}\frac{\partial II_C}{\partial\mathbf{C}} + \Psi_{III}\frac{\partial III_C}{\partial\mathbf{C}}$
+
+\textbf{Product rule:} $\frac{\partial(A_{KL}B_{KL})}{\partial C_{IJ}} = \frac{\partial A_{KL}}{\partial C_{IJ}}B_{KL} + A_{KL}\frac{\partial B_{KL}}{\partial C_{IJ}}$
+\end{tcolorbox}
+
+\newpage
+
+%======================================================================
+\section{Introduction (Section 6.1)}
+%======================================================================
+
+This chapter develops the constitutive framework for \textbf{hyperelastic materials}, where stresses are derived from a stored energy potential. This is the foundation for:
+\begin{itemize}
+    \item Finite element treatment of nonlinear elastic behavior
+    \item Basis for elasto-plastic formulations (Chapter 7)
+    \item Both compressible and incompressible material models
+\end{itemize}
+
+\begin{tcolorbox}[colback=green!3, colframe=green!60!black, title=\textbf{Why Hyperelasticity? --- The Big Picture}, breakable]
+\textbf{Imagine stretching a rubber band.} When you let go, it snaps back to its original shape. The energy you put in is fully recoverable --- none is lost to heat or permanent deformation. This is the essence of \textbf{hyperelasticity}: a material whose stress response can be derived entirely from a single scalar \textbf{energy function} $\Psi$.
+
+\textbf{Why is this important in practice?}
+\begin{enumerate}
+    \item \textbf{Path Independence:} Unlike general (Cauchy) elasticity where stress is just ``some function'' of deformation, hyperelasticity guarantees that the work done is \textit{independent of the deformation path}. If you stretch a rubber band first horizontally then vertically, or first vertically then horizontally, the final energy stored is the same. Mathematically: $\Psi$ depends only on the \textit{current} state $\mathbf{F}$, not on how you got there.
+
+    \item \textbf{Thermodynamic Consistency:} A stored energy function automatically satisfies the second law of thermodynamics. Without it, you could construct a cycle of deformations that generates energy from nothing --- clearly unphysical.
+
+    \item \textbf{Newton--Raphson Linearization:} In finite element analysis, we need to linearize the equilibrium equations. Having $\Psi$ allows us to compute both the stress ($\mathbf{P} = \partial\Psi/\partial\mathbf{F}$) and the tangent stiffness ($\mathcal{C} = \partial^2\Psi/\partial\mathbf{F}^2$) systematically.
+
+    \item \textbf{Foundation for Everything Else:} Even plasticity (Chapter 7) builds on hyperelasticity: the elastic part of elasto-plastic deformation is hyperelastic.
+\end{enumerate}
+\end{tcolorbox}
+
+\textbf{Key prerequisite concepts from previous chapters:}
+\begin{itemize}
+    \item \textbf{From Chapter 4 (Kinematics):} Deformation gradient $\mathbf{F}$, right/left Cauchy--Green tensors $\mathbf{C} = \mathbf{F}^T\mathbf{F}$, $\mathbf{b} = \mathbf{F}\mathbf{F}^T$, Green--Lagrange strain $\mathbf{E} = \frac{1}{2}(\mathbf{C} - \mathbf{I})$, polar decomposition $\mathbf{F} = \mathbf{R}\mathbf{U}$, velocity gradient $\mathbf{l} = \dot{\mathbf{F}}\mathbf{F}^{-1}$, rate of deformation $\mathbf{d}$.
+    \item \textbf{From Chapter 5 (Stress):} Cauchy stress $\bm{\sigma}$, Kirchhoff stress $\bm{\tau} = J\bm{\sigma}$, first Piola--Kirchhoff stress $\mathbf{P} = J\bm{\sigma}\mathbf{F}^{-T}$, second Piola--Kirchhoff stress $\mathbf{S} = J\mathbf{F}^{-1}\bm{\sigma}\mathbf{F}^{-T}$, work conjugate pairs, stress rates (Truesdell rate $\bm{\sigma}^{\circ}$).
+\end{itemize}
+
+\vspace{0.5em}
+The following commutative diagram provides a \textbf{roadmap} of the entire chapter, showing how the stored energy function $\Psi$ connects to different stress and elasticity tensors through objectivity, isotropy, and push-forward operations:
+\begin{center}
+\begin{tikzcd}[row sep=huge, column sep=huge, cells={nodes={draw, rounded corners=3pt, minimum width=2.2cm, minimum height=0.8cm, inner sep=4pt}}]
+\Psi(\mathbf{F})
+  \ar[r, "\textrm{objectivity}"']
+  \ar[d, "\frac{\partial\Psi}{\partial\mathbf{F}}"']
+& \Psi(\mathbf{C})
+  \ar[r, "\textrm{isotropy}"']
+  \ar[d, "2\frac{\partial\Psi}{\partial\mathbf{C}}"']
+& \Psi(I_C,\, II_C,\, III_C)
+  \ar[dd, "\textrm{chain rule}"]
+\\
+\mathbf{P}
+& \mathbf{S}
+  \ar[r, "J^{-1}\mathbf{F}(\cdot)\mathbf{F}^T"]
+  \ar[d, "\frac{\partial\mathbf{S}}{\partial\mathbf{E}}"']
+& \bm{\sigma}
+\\
+& \mathcal{C}
+  \ar[r, "J^{-1}\varphi_*{[\cdot]}"']
+& \mathbf{c}
+\end{tikzcd}
+\end{center}
+
+\begin{tcolorbox}[colback=blue!3, colframe=blue!60!black, title=\textbf{Why Two ``Legs''? --- Material vs.\ Spatial Descriptions}, breakable]
+Look at the roadmap above: everything has \textbf{two parallel paths}. On the left (blue): the \textbf{Material/Lagrangian} description. On the right (red): the \textbf{Spatial/Eulerian} description. Why?
+
+\textbf{Think of it this way:}
+\begin{itemize}
+    \item \textbf{Material (Lagrangian):} You label each particle in the \textit{undeformed} body. All quantities ($\mathbf{S}$, $\mathbf{E}$, $\mathcal{C}$) are defined with respect to the \textit{original} configuration. This is natural for constitutive modeling because the material ``remembers'' its reference state.
+
+    \item \textbf{Spatial (Eulerian):} You describe quantities at fixed points in \textit{current} space. The Cauchy stress $\bm{\sigma}$ (force per unit \textit{current} area) is what an engineer measures with a load cell. The rate of deformation $\mathbf{d}$ is what a strain gauge sees.
+\end{itemize}
+
+\textbf{Why do we need both?}
+\begin{itemize}
+    \item Constitutive equations are most naturally written in the \textit{material} frame ($\mathbf{S} = 2\partial\Psi/\partial\mathbf{C}$) because the energy function refers to the undeformed state.
+    \item Equilibrium equations (balance of linear momentum) and boundary conditions are naturally stated in the \textit{spatial} frame because forces and tractions act on the current geometry.
+    \item The \textbf{push-forward} operation ($\mathbf{F}(\cdot)\mathbf{F}^T$) is the bridge: it transports tensors from the material to the spatial description, preserving the underlying physics.
+\end{itemize}
+
+\textbf{Analogy:} Think of a GPS map (spatial --- fixed coordinates) versus a local trail guide (material --- moves with the hiker). Both describe the same terrain, but each is more useful in different contexts.
+\end{tcolorbox}
+
+%======================================================================
+\section{Hyperelasticity (Section 6.2)}
+%======================================================================
+
+%----------------------------------------------------------------------
+\subsection{General Elasticity}
+%----------------------------------------------------------------------
+
+From the kinematic framework developed in Chapter 4, the deformation gradient $\mathbf{F}$, together with its conjugate first Piola--Kirchhoff stress measure $\mathbf{P}$, will be retained to define the basic material relationships. Consequently, \textbf{elasticity} can be generally expressed as:
+\begin{equation}
+    \mathbf{P} = \mathbf{P}(\mathbf{F}(\mathbf{X}), \mathbf{X})
+    \label{eq:6.1}
+\end{equation}
+where the direct dependency upon $\mathbf{X}$ allows for the possible \textbf{inhomogeneity} of the material.
+
+\begin{remark}{Inhomogeneity}{inhomogeneity}
+The explicit dependence on $\mathbf{X}$ means the material properties can vary from point to point. For a homogeneous material, the constitutive relation simplifies to $\mathbf{P} = \mathbf{P}(\mathbf{F})$.
+\end{remark}
+
+%----------------------------------------------------------------------
+\subsection{Path Independence and the Stored Energy Function}
+%----------------------------------------------------------------------
+
+In the special case when the work done by the stresses during a deformation process is dependent \textit{only} on the initial state at time $t_0$ and the final configuration at time $t$, the behavior of the material is said to be \textbf{path-independent} and the material is termed \textbf{hyperelastic}.
+
+\subsubsection{Recall: Work Conjugacy of $\mathbf{P}$ and $\dot{\mathbf{F}}$ (Equation 5.33)}
+
+From Chapter 5, the internal virtual work per unit undeformed volume is $\dot{w}_0 = \mathbf{P} : \dot{\mathbf{F}}$, where the double contraction $\mathbf{P} : \dot{\mathbf{F}}$ is defined explicitly as:
+\begin{equation}
+    \mathbf{P} : \dot{\mathbf{F}} = \sum_{i=1}^{3}\sum_{J=1}^{3} P_{iJ} \dot{F}_{iJ} = P_{11}\dot{F}_{11} + P_{12}\dot{F}_{12} + P_{13}\dot{F}_{13} + P_{21}\dot{F}_{21} + \cdots + P_{33}\dot{F}_{33}
+\end{equation}
+Note that $\mathbf{P}$ is a \textbf{two-point tensor} with components $P_{iJ}$: the first index $i$ is spatial, the second index $J$ is material. Similarly, $\dot{F}_{iJ} = \partial \dot{\varphi}_i / \partial X_J$ is the rate of the deformation gradient.
+
+\subsubsection{Definition of the Stored Energy Function}
+
+Since $\mathbf{P}$ is work conjugate with $\dot{\mathbf{F}}$, and the behavior is path-independent, a \textbf{stored strain energy function} (or \textbf{elastic potential}) $\Psi$ per unit undeformed volume can be established as the work done by the stresses from the initial to the current position:
+\begin{equation}
+    \Psi(\mathbf{F}(\mathbf{X}), \mathbf{X}) = \int_{t_0}^{t} \mathbf{P}(\mathbf{F}(\mathbf{X}), \mathbf{X}) : \dot{\mathbf{F}} \, dt = \int_{t_0}^{t} \sum_{i,J=1}^{3} P_{iJ} \dot{F}_{iJ} \, dt
+    \label{eq:6.2a}
+\end{equation}
+
+Taking the time derivative (by the fundamental theorem of calculus, the integrand evaluated at the upper limit):
+\begin{equation}
+    \dot{\Psi} = \mathbf{P} : \dot{\mathbf{F}} = \sum_{i=1}^{3}\sum_{J=1}^{3} P_{iJ} \dot{F}_{iJ}
+    \label{eq:6.2b}
+\end{equation}
+
+\subsubsection{Derivation: Stress from the Potential}
+
+Presuming that from physical experiments it is possible to construct the function $\Psi(\mathbf{F}, \mathbf{X})$, then the rate of change of the potential can be \textit{alternatively} expressed using the chain rule as:
+\begin{equation}
+    \dot{\Psi} = \sum_{i,J=1}^{3} \frac{\partial \Psi}{\partial F_{iJ}} \dot{F}_{iJ}
+    \label{eq:6.3}
+\end{equation}
+
+\textbf{Step-by-step derivation:}
+
+\textbf{Step 1:} Since $\Psi = \Psi(F_{11}, F_{12}, \ldots, F_{33})$, by the multivariable chain rule:
+\begin{equation}
+    \dot{\Psi} = \frac{\partial \Psi}{\partial F_{11}} \dot{F}_{11} + \frac{\partial \Psi}{\partial F_{12}} \dot{F}_{12} + \cdots + \frac{\partial \Psi}{\partial F_{33}} \dot{F}_{33} = \sum_{i=1}^{3}\sum_{J=1}^{3} \frac{\partial \Psi}{\partial F_{iJ}} \dot{F}_{iJ}
+\end{equation}
+
+\textbf{Step 2:} Comparing with Equation~\eqref{eq:6.2b} written in component form:
+\begin{equation}
+    \dot{\Psi} = \mathbf{P} : \dot{\mathbf{F}} = \sum_{i=1}^{3}\sum_{J=1}^{3} P_{iJ} \dot{F}_{iJ}
+\end{equation}
+
+\textbf{Step 3:} Since these two expressions must be equal for \textit{any arbitrary} $\dot{F}_{iJ}$, we can identify:
+\begin{equation}
+    \boxed{P_{iJ} = \frac{\partial \Psi}{\partial F_{iJ}}}
+    \label{eq:6.4}
+\end{equation}
+
+In compact notation:
+\begin{equation}
+    \boxed{\mathbf{P}(\mathbf{F}(\mathbf{X}), \mathbf{X}) = \frac{\partial \Psi(\mathbf{F}(\mathbf{X}), \mathbf{X})}{\partial \mathbf{F}}}
+    \label{eq:6.5}
+\end{equation}
+
+\begin{tcolorbox}[colback=yellow!10, colframe=orange!80!black, title=Definition of Hyperelastic Material]
+A material is \textbf{hyperelastic} if there exists a stored energy function $\Psi(\mathbf{F})$ such that:
+\begin{equation}
+    \mathbf{P} = \frac{\partial \Psi}{\partial \mathbf{F}}, \qquad \dot{\Psi} = \mathbf{P} : \dot{\mathbf{F}}
+\end{equation}
+\end{tcolorbox}
+
+The following commutative diagram shows the \textbf{work conjugate pairs} and how the stored energy rate $\dot{\Psi}$ can be expressed equivalently using any of them:
+\begin{center}
+\begin{tikzcd}[row sep=large, column sep=6em]
+(\mathbf{P},\, \dot{\mathbf{F}})
+  \ar[d, "\mathbf{S}=\mathbf{F}^{-1}\mathbf{P}"']
+  \ar[r, phantom, "\dot{\Psi} = \mathbf{P}:\dot{\mathbf{F}}"]
+& {}
+\\
+(\mathbf{S},\, \dot{\mathbf{E}})
+  \ar[d, "\textrm{push forward}"', "\bm{\tau}=\mathbf{F}\mathbf{S}\mathbf{F}^T"']
+  \ar[r, phantom, "\dot{\Psi} = \mathbf{S}:\dot{\mathbf{E}} = \tfrac{1}{2}\mathbf{S}:\dot{\mathbf{C}}"]
+& {}
+\\
+(\bm{\tau},\, \mathbf{d})
+  \ar[d, "\bm{\sigma}=J^{-1}\bm{\tau}"']
+  \ar[r, phantom, "\dot{\Psi} = \bm{\tau}:\mathbf{d} = J\bm{\sigma}:\mathbf{d}"]
+& {}
+\\
+(\bm{\sigma},\, \mathbf{d})
+  \ar[r, phantom, "\dot{\Psi}/J = \bm{\sigma}:\mathbf{d}"]
+& {}
+\end{tikzcd}
+\end{center}
+
+%----------------------------------------------------------------------
+\subsection{Objectivity Restriction and the Right Cauchy--Green Tensor}
+
+\begin{tcolorbox}[colback=orange!5, colframe=orange!70!black, title=\textbf{Why Objectivity? --- Physics Must Not Depend on the Observer}, breakable]
+\textbf{The core idea:} If two cameras film the same deforming body from different angles, they must predict the same stresses. A rigid rotation of the observer should not change the constitutive response.
+
+\textbf{What does this mean mathematically?} The deformation gradient $\mathbf{F}$ contains both \textit{stretch} (actual deformation) and \textit{rotation} (rigid body motion). We can decompose: $\mathbf{F} = \mathbf{R}\mathbf{U}$ (polar decomposition). The rotation $\mathbf{R}$ is ``physically irrelevant'' --- it just describes how the material element has rotated in space. Only the \textit{stretch} $\mathbf{U}$ (or equivalently $\mathbf{C} = \mathbf{F}^T\mathbf{F} = \mathbf{U}^2$) matters for constitutive behavior.
+
+\textbf{The consequence:} $\Psi$ must be a function of $\mathbf{C}$ (or $\mathbf{E}$), not of $\mathbf{F}$ directly:
+\[
+\Psi(\mathbf{F}) = \Psi(\mathbf{Q}\mathbf{F}) \quad \text{for all rotations } \mathbf{Q} \implies \Psi = \Psi(\mathbf{C})
+\]
+The right Cauchy--Green tensor $\mathbf{C} = \mathbf{F}^T\mathbf{F}$ is \textbf{rotation-free}: replacing $\mathbf{F}$ by $\mathbf{Q}\mathbf{F}$ gives $(\mathbf{Q}\mathbf{F})^T(\mathbf{Q}\mathbf{F}) = \mathbf{F}^T\mathbf{Q}^T\mathbf{Q}\mathbf{F} = \mathbf{F}^T\mathbf{F} = \mathbf{C}$. This is why $\mathbf{C}$ is the fundamental kinematic variable for constitutive modeling.
+\end{tcolorbox}
+%----------------------------------------------------------------------
+
+The general constitutive Equation~\eqref{eq:6.5} can be further developed by recalling the restrictions imposed by \textbf{objectivity} (Section 4.15).
+
+\subsubsection{Objectivity Requirement}
+
+$\Psi$ must remain invariant when the current configuration undergoes a rigid body rotation $\mathbf{Q}$:
+\begin{equation}
+    \Psi(\mathbf{Q}\mathbf{F}) = \Psi(\mathbf{F}) \quad \text{for all proper orthogonal } \mathbf{Q}
+\end{equation}
+
+\subsubsection{Derivation: $\Psi$ Depends on $\mathbf{F}$ Only Through $\mathbf{U}$ (or $\mathbf{C}$)}
+
+\textbf{Step 1:} Using the polar decomposition $\mathbf{F} = \mathbf{R}\mathbf{U}$ (Chapter 4), where $\mathbf{R}$ is proper orthogonal ($\mathbf{R}^T\mathbf{R} = \mathbf{I}$, $\det\mathbf{R} = 1$) and $\mathbf{U}$ is symmetric positive definite. Under a superimposed rotation $\mathbf{Q}$:
+\begin{equation}
+    \tilde{\mathbf{F}} = \mathbf{Q}\mathbf{F} = \mathbf{Q}(\mathbf{R}\mathbf{U}) = (\mathbf{Q}\mathbf{R})\mathbf{U}
+\end{equation}
+The new rotation is $\tilde{\mathbf{R}} = \mathbf{Q}\mathbf{R}$ (which is still proper orthogonal since $(\mathbf{Q}\mathbf{R})^T(\mathbf{Q}\mathbf{R}) = \mathbf{R}^T\mathbf{Q}^T\mathbf{Q}\mathbf{R} = \mathbf{R}^T\mathbf{I}\mathbf{R} = \mathbf{I}$). The stretch $\mathbf{U}$ remains unchanged.
+
+\textbf{Step 2:} The condition $\Psi(\mathbf{Q}\mathbf{F}) = \Psi(\mathbf{F})$ must hold for \textit{all} proper orthogonal $\mathbf{Q}$. In particular, we may choose $\mathbf{Q} = \mathbf{R}^T$ (which is valid since $\mathbf{R}^T$ is also proper orthogonal: $(\mathbf{R}^T)^T\mathbf{R}^T = \mathbf{R}\mathbf{R}^T = \mathbf{I}$, $\det\mathbf{R}^T = \det\mathbf{R} = 1$). Then:
+\begin{equation}
+    \Psi(\mathbf{F}) = \Psi(\mathbf{R}^T \mathbf{F}) = \Psi(\mathbf{R}^T \mathbf{R} \mathbf{U}) = \Psi(\mathbf{I} \cdot \mathbf{U}) = \Psi(\mathbf{U})
+\end{equation}
+
+This proves that $\Psi$ depends on $\mathbf{F}$ \textit{only} via the stretch $\mathbf{U}$ and is independent of the rotation $\mathbf{R}$.
+
+\textbf{Step 3:} For convenience, $\Psi$ is often expressed as a function of $\mathbf{C} = \mathbf{U}^2 = \mathbf{F}^T\mathbf{F}$.
+
+\textbf{Proof that $\mathbf{C} = \mathbf{U}^2 = \mathbf{F}^T\mathbf{F}$:}
+\begin{equation}
+    \mathbf{F}^T\mathbf{F} = (\mathbf{R}\mathbf{U})^T(\mathbf{R}\mathbf{U}) = \mathbf{U}^T\mathbf{R}^T\mathbf{R}\mathbf{U} = \mathbf{U}^T\mathbf{I}\mathbf{U} = \mathbf{U}\mathbf{U} = \mathbf{U}^2
+\end{equation}
+where we used $(\mathbf{A}\mathbf{B})^T = \mathbf{B}^T\mathbf{A}^T$, $\mathbf{R}^T\mathbf{R} = \mathbf{I}$, and $\mathbf{U}^T = \mathbf{U}$ (since $\mathbf{U}$ is symmetric).
+
+Since $\mathbf{U}$ uniquely determines $\mathbf{C}$ (and vice versa, through $\mathbf{U} = \mathbf{C}^{1/2}$), we can write:
+\begin{equation}
+    \boxed{\Psi(\mathbf{F}(\mathbf{X}), \mathbf{X}) = \Psi(\mathbf{C}(\mathbf{X}), \mathbf{X})}
+    \label{eq:6.6}
+\end{equation}
+
+\subsubsection{Derivation: $\mathbf{S}$ from the Potential $\Psi(\mathbf{C})$}
+
+\textbf{Step 1: Recall $\frac{1}{2}\dot{\mathbf{C}} = \dot{\mathbf{E}}$}
+
+Since $\mathbf{E} = \frac{1}{2}(\mathbf{C} - \mathbf{I})$, taking the time derivative component by component:
+\begin{equation}
+    \dot{E}_{IJ} = \frac{d}{dt}\left[\frac{1}{2}(C_{IJ} - \delta_{IJ})\right] = \frac{1}{2}\dot{C}_{IJ} - \underbrace{\frac{1}{2}\dot{\delta}_{IJ}}_{=0} = \frac{1}{2}\dot{C}_{IJ}
+\end{equation}
+since $\delta_{IJ}$ is constant in time. In tensor notation: $\dot{\mathbf{E}} = \frac{1}{2}\dot{\mathbf{C}}$.
+
+\textbf{Step 2: Identify work conjugacy}
+
+Recall from Chapter 5 (Equation 5.33) that $\mathbf{S}$ is work conjugate to $\dot{\mathbf{E}}$: $\dot{\Psi} = \mathbf{S} : \dot{\mathbf{E}}$. Using $\dot{\mathbf{E}} = \frac{1}{2}\dot{\mathbf{C}}$:
+\begin{equation}
+    \dot{\Psi} = \mathbf{S} : \dot{\mathbf{E}} = \sum_{I,J=1}^{3} S_{IJ} \dot{E}_{IJ} = \sum_{I,J=1}^{3} S_{IJ} \cdot \frac{1}{2}\dot{C}_{IJ} = \frac{1}{2}\mathbf{S} : \dot{\mathbf{C}}
+\end{equation}
+
+\textbf{Step 3: Chain rule with $\Psi = \Psi(\mathbf{C})$}
+
+Since $\Psi$ depends on the 9 components of $\mathbf{C}$:
+\begin{equation}
+    \dot{\Psi} = \sum_{I,J=1}^{3} \frac{\partial \Psi}{\partial C_{IJ}} \dot{C}_{IJ} = \frac{\partial \Psi}{\partial \mathbf{C}} : \dot{\mathbf{C}}
+\end{equation}
+
+To express this in terms of $\dot{\mathbf{E}}$, substitute $\dot{C}_{IJ} = 2\dot{E}_{IJ}$:
+\begin{equation}
+    \dot{\Psi} = \sum_{I,J=1}^{3} \frac{\partial \Psi}{\partial C_{IJ}} \cdot 2\dot{E}_{IJ} = 2\frac{\partial \Psi}{\partial \mathbf{C}} : \dot{\mathbf{E}}
+\end{equation}
+
+\textbf{Step 4: Compare and identify}
+
+From Step 2: $\dot{\Psi} = \mathbf{S} : \dot{\mathbf{E}}$. From Step 3: $\dot{\Psi} = 2\frac{\partial \Psi}{\partial \mathbf{C}} : \dot{\mathbf{E}}$. Therefore:
+\begin{equation}
+    \sum_{I,J=1}^{3} S_{IJ} \dot{E}_{IJ} = \sum_{I,J=1}^{3} 2\frac{\partial \Psi}{\partial C_{IJ}} \dot{E}_{IJ} \quad \text{for all } \dot{E}_{IJ}
+\end{equation}
+
+Since $\dot{E}_{IJ}$ is arbitrary (any symmetric tensor), we choose specific $\dot{E}_{IJ}$ to extract each component. For instance, choosing $\dot{E}_{KL} = \delta_{KI}\delta_{LJ}$ (non-zero only for a single pair $(I,J)$) yields $S_{IJ} = 2\frac{\partial \Psi}{\partial C_{IJ}}$.
+
+\begin{equation}
+    \boxed{\mathbf{S}(\mathbf{C}(\mathbf{X}), \mathbf{X}) = 2\frac{\partial \Psi}{\partial \mathbf{C}} = \frac{\partial \Psi}{\partial \mathbf{E}}}
+    \label{eq:6.7}
+\end{equation}
+
+\begin{remark}{Why the Factor of 2: Detailed Index Derivation}{factor2}
+The factor of 2 arises because $\mathbf{E} = \frac{1}{2}(\mathbf{C} - \mathbf{I})$, hence $C_{IJ} = 2E_{IJ} + \delta_{IJ}$. By the chain rule:
+\begin{align}
+    \frac{\partial \Psi}{\partial E_{IJ}} &= \sum_{K,L=1}^{3} \frac{\partial \Psi}{\partial C_{KL}} \frac{\partial C_{KL}}{\partial E_{IJ}}
+\end{align}
+Now compute $\frac{\partial C_{KL}}{\partial E_{IJ}}$:
+\begin{equation}
+    \frac{\partial C_{KL}}{\partial E_{IJ}} = \frac{\partial}{\partial E_{IJ}}(2E_{KL} + \delta_{KL}) = 2\delta_{KI}\delta_{LJ}
+\end{equation}
+Substituting:
+\begin{equation}
+    \frac{\partial \Psi}{\partial E_{IJ}} = \sum_{K,L=1}^{3} \frac{\partial \Psi}{\partial C_{KL}} \cdot 2\delta_{KI}\delta_{LJ} = 2\frac{\partial \Psi}{\partial C_{IJ}}
+\end{equation}
+Therefore $S_{IJ} = 2\frac{\partial \Psi}{\partial C_{IJ}} = \frac{\partial \Psi}{\partial E_{IJ}}$. $\square$
+\end{remark}
+
+\newpage
+%======================================================================
+\section{Elasticity Tensor (Section 6.3)}
+%======================================================================
+
+%----------------------------------------------------------------------
+\subsection{The Material or Lagrangian Elasticity Tensor (Section 6.3.1)}
+%----------------------------------------------------------------------
+
+The relationship between $\mathbf{S}$ and $\mathbf{C}$ (or $\mathbf{E}$), given by Equation~\eqref{eq:6.7}, will invariably be \textbf{nonlinear}. Within the framework of a potential Newton--Raphson solution process, this relationship will need to be \textbf{linearized} with respect to an increment $\mathbf{u}$ in the current configuration.
+
+\subsubsection{Linearization via Directional Derivative}
+
+Using the chain rule, a linear relationship between the directional derivative of $\mathbf{S}$ and the linearized strain $D\mathbf{E}[\mathbf{u}]$ can be obtained.
+
+\textbf{Step 1:} The directional derivative of $S_{IJ}$ in the direction $\mathbf{u}$:
+\begin{equation}
+    DS_{IJ}[\mathbf{u}] = \left.\frac{d}{d\epsilon}\right|_{\epsilon=0} S_{IJ}(E_{KL}[\bm{\varphi} + \epsilon \mathbf{u}])
+    \label{eq:6.8a}
+\end{equation}
+
+\textbf{Step 2:} Applying the chain rule:
+\begin{equation}
+    DS_{IJ}[\mathbf{u}] = \sum_{K,L=1}^{3} \frac{\partial S_{IJ}}{\partial E_{KL}} \underbrace{\left.\frac{d}{d\epsilon}\right|_{\epsilon=0} E_{KL}[\bm{\varphi} + \epsilon \mathbf{u}]}_{= DE_{KL}[\mathbf{u}]}
+    \label{eq:6.8b}
+\end{equation}
+
+\textbf{Step 3:} In compact tensor notation:
+\begin{equation}
+    \boxed{D\mathbf{S}[\mathbf{u}] = \mathcal{C} : D\mathbf{E}[\mathbf{u}]}
+    \label{eq:6.9}
+\end{equation}
+
+\subsubsection{Definition of the Material Elasticity Tensor}
+
+The symmetric fourth-order tensor $\mathcal{C}$, known as the \textbf{Lagrangian} or \textbf{material elasticity tensor}, is:
+\begin{equation}
+    \mathcal{C} = \sum_{I,J,K,L=1}^{3} \mathcal{C}_{IJKL} \, \mathbf{E}_I \otimes \mathbf{E}_J \otimes \mathbf{E}_K \otimes \mathbf{E}_L
+    \label{eq:6.10a}
+\end{equation}
+
+with components:
+\begin{equation}
+    \boxed{\mathcal{C}_{IJKL} = \frac{\partial S_{IJ}}{\partial E_{KL}} = 4\frac{\partial^2 \Psi}{\partial C_{IJ} \partial C_{KL}} = \mathcal{C}_{KLIJ}}
+    \label{eq:6.10b}
+\end{equation}
+
+\textbf{Derivation of the second equality:} Since $S_{IJ} = 2\frac{\partial \Psi}{\partial C_{IJ}}$ and $E_{KL} = \frac{1}{2}(C_{KL} - \delta_{KL})$:
+\begin{equation}
+    \frac{\partial S_{IJ}}{\partial E_{KL}} = \frac{\partial}{\partial E_{KL}}\left(2\frac{\partial \Psi}{\partial C_{IJ}}\right) = 2\frac{\partial^2 \Psi}{\partial C_{IJ} \partial E_{KL}} = 2 \cdot 2 \frac{\partial^2 \Psi}{\partial C_{IJ} \partial C_{KL}} = 4\frac{\partial^2 \Psi}{\partial C_{IJ} \partial C_{KL}}
+\end{equation}
+
+\textbf{Symmetry:} $\mathcal{C}_{IJKL} = \mathcal{C}_{KLIJ}$ follows from the equality of mixed partial derivatives (Schwarz's theorem):
+\begin{equation}
+    \frac{\partial^2 \Psi}{\partial C_{IJ} \partial C_{KL}} = \frac{\partial^2 \Psi}{\partial C_{KL} \partial C_{IJ}}
+\end{equation}
+
+In abbreviated notation:
+\begin{equation}
+    \boxed{\mathcal{C} = \frac{\partial \mathbf{S}}{\partial \mathbf{E}} = 2\frac{\partial \mathbf{S}}{\partial \mathbf{C}} = 4\frac{\partial^2 \Psi}{\partial \mathbf{C} \partial \mathbf{C}}}
+    \label{eq:6.11}
+\end{equation}
+
+%----------------------------------------------------------------------
+\subsection{Example: St.\ Venant--Kirchhoff Material}
+%----------------------------------------------------------------------
+
+\begin{example}{St.\ Venant--Kirchhoff Material}{stvenant}
+The simplest hyperelastic material is the \textbf{St.\ Venant--Kirchhoff model}, defined by:
+\begin{equation}
+    \Psi(\mathbf{E}) = \frac{1}{2}\lambda(\text{tr}\,\mathbf{E})^2 + \mu \mathbf{E} : \mathbf{E}
+\end{equation}
+where $\lambda$ and $\mu$ are material coefficients (Lam\'e parameters).
+
+\textbf{Step 1: Compute $\mathbf{S}$}
+
+In index notation: $\Psi = \frac{1}{2}\lambda E_{KK} E_{LL} + \mu E_{KL} E_{KL}$
+
+\begin{align}
+    S_{IJ} &= \frac{\partial \Psi}{\partial E_{IJ}} = \frac{1}{2}\lambda \frac{\partial}{\partial E_{IJ}}(E_{KK} E_{LL}) + \mu \frac{\partial}{\partial E_{IJ}}(E_{KL} E_{KL}) \\
+    &= \frac{1}{2}\lambda(\delta_{IK}\delta_{JK} E_{LL} + E_{KK} \delta_{IL}\delta_{JL}) + \mu \cdot 2 E_{IJ} \\
+    &= \frac{1}{2}\lambda(\delta_{IJ} E_{LL} + E_{KK} \delta_{IJ}) + 2\mu E_{IJ} \\
+    &= \lambda (\text{tr}\,\mathbf{E})\delta_{IJ} + 2\mu E_{IJ}
+\end{align}
+
+Therefore:
+\begin{equation}
+    \boxed{\mathbf{S} = \lambda(\text{tr}\,\mathbf{E})\mathbf{I} + 2\mu\mathbf{E}}
+\end{equation}
+
+\textbf{Step 2: Compute $\mathcal{C}_{IJKL}$}
+
+Recall $S_{IJ} = \lambda E_{MM}\delta_{IJ} + 2\mu E_{IJ}$. We differentiate term by term:
+
+\textbf{Term 1:} $\frac{\partial(\lambda E_{MM}\delta_{IJ})}{\partial E_{KL}}$:
+\begin{align}
+    \frac{\partial(E_{MM})}{\partial E_{KL}} &= \frac{\partial}{\partial E_{KL}}(E_{11} + E_{22} + E_{33}) = \delta_{KL}
+\end{align}
+(since $\frac{\partial E_{MM}}{\partial E_{KL}} = \delta_{MK}\delta_{ML} = \delta_{KL}$). Therefore this term gives $\lambda \delta_{IJ}\delta_{KL}$.
+
+\textbf{Term 2:} $\frac{\partial(2\mu E_{IJ})}{\partial E_{KL}} = 2\mu \frac{\partial E_{IJ}}{\partial E_{KL}}$.
+
+Here we must be careful: since $\mathbf{E}$ is \textbf{symmetric} ($E_{IJ} = E_{JI}$), the derivative $\frac{\partial E_{IJ}}{\partial E_{KL}}$ is \textit{not} simply $\delta_{IK}\delta_{JL}$. Instead, to preserve the symmetry of the elasticity tensor, we use the \textbf{symmetrized form}:
+\begin{equation}
+    \frac{\partial E_{IJ}}{\partial E_{KL}} = \frac{1}{2}(\delta_{IK}\delta_{JL} + \delta_{IL}\delta_{JK})
+\end{equation}
+
+\textbf{Why the symmetrized form?} If we treated $E_{IJ}$ as having 9 independent components, we would get $\delta_{IK}\delta_{JL}$. But since $E_{12} = E_{21}$, a change in $E_{KL}$ also changes $E_{LK}$. The symmetrized form accounts for this and ensures $\mathcal{C}_{IJKL} = \mathcal{C}_{IJLK}$.
+
+\textbf{Combining both terms:}
+\begin{equation}
+    \mathcal{C}_{IJKL} = \lambda \delta_{IJ}\delta_{KL} + 2\mu \cdot \frac{1}{2}(\delta_{IK}\delta_{JL} + \delta_{IL}\delta_{JK})
+\end{equation}
+
+\begin{equation}
+    \boxed{\mathcal{C}_{IJKL} = \lambda \delta_{IJ}\delta_{KL} + \mu(\delta_{IK}\delta_{JL} + \delta_{IL}\delta_{JK})}
+\end{equation}
+
+\textbf{Verification of symmetries:}
+\begin{itemize}
+    \item $\mathcal{C}_{IJKL} = \mathcal{C}_{JIKL}$: $\lambda\delta_{IJ}\delta_{KL} = \lambda\delta_{JI}\delta_{KL}$ \checkmark, and $\mu(\delta_{IK}\delta_{JL} + \delta_{IL}\delta_{JK}) = \mu(\delta_{JK}\delta_{IL} + \delta_{JL}\delta_{IK})$ \checkmark
+    \item $\mathcal{C}_{IJKL} = \mathcal{C}_{KLIJ}$: $\lambda\delta_{IJ}\delta_{KL} = \lambda\delta_{KL}\delta_{IJ}$ \checkmark, and $\mu(\delta_{IK}\delta_{JL} + \delta_{IL}\delta_{JK}) = \mu(\delta_{KI}\delta_{LJ} + \delta_{KJ}\delta_{LI})$ \checkmark
+\end{itemize}
+
+Note: These equations are analogous to linear elasticity, with $\mathbf{E}$ replacing the small strain $\bm{\varepsilon}$. However, this model has limited practical use beyond the small strain regime.
+\end{example}
+
+%----------------------------------------------------------------------
+\subsection{The Spatial or Eulerian Elasticity Tensor (Section 6.3.2)}
+%----------------------------------------------------------------------
+
+\subsubsection{From Material to Spatial: Rate Form and Push Forward}
+
+It would be tempting to find a spatial equivalent involving the linearized Cauchy stress and Almansi strain. However, the resulting expression is intractable. An easier route is to:
+
+\textbf{Step 1:} Interpret Equation~\eqref{eq:6.9} in a \textbf{rate form} by linearizing $\mathbf{S}$ and $\mathbf{E}$ in the direction of $\mathbf{v}$ (velocity):
+\begin{equation}
+    D\mathbf{S}[\mathbf{v}] = \dot{\mathbf{S}}, \qquad D\mathbf{E}[\mathbf{v}] = \dot{\mathbf{E}}
+\end{equation}
+
+This gives:
+\begin{equation}
+    \dot{\mathbf{S}} = \mathcal{C} : \dot{\mathbf{E}}
+    \label{eq:6.12}
+\end{equation}
+
+\textbf{Step 2:} Recall from Chapter 5 that the push forward of $\dot{\mathbf{S}}$ is the \textbf{Truesdell rate} of the Kirchhoff stress:
+\begin{equation}
+    \varphi_*[\dot{\mathbf{S}}] = \mathbf{F}\dot{\mathbf{S}}\mathbf{F}^T = \bm{\tau}^{\circ} = J\bm{\sigma}^{\circ}
+\end{equation}
+
+\textbf{Step 3:} Recall from Chapter 4 that the push forward of $\dot{\mathbf{E}}$ is $\mathbf{d}$ (rate of deformation):
+\begin{equation}
+    \varphi_*[\dot{\mathbf{E}}] = \mathbf{F}^{-T}\dot{\mathbf{E}}\mathbf{F}^{-1} \longleftrightarrow \dot{E}_{KL} = F_{kK}F_{lL}d_{kl}
+\end{equation}
+
+\textbf{Step 4:} Pushing forward Equation~\eqref{eq:6.12}:
+\begin{equation}
+    \boxed{\bm{\sigma}^{\circ} = \mathbf{c} : \mathbf{d}}
+    \label{eq:6.13}
+\end{equation}
+
+where $\mathbf{c}$ is the \textbf{Eulerian} or \textbf{spatial elasticity tensor}.
+
+\subsubsection{Definition of the Spatial Elasticity Tensor}
+
+$\mathbf{c}$ is defined as the \textbf{Piola push forward} of $\mathcal{C}$:
+\begin{equation}
+    \boxed{\mathbf{c} = J^{-1}\varphi_*[\mathcal{C}]; \quad c_{ijkl} = J^{-1} \sum_{I,J,K,L=1}^{3} F_{iI}F_{jJ}F_{kK}F_{lL}\,\mathcal{C}_{IJKL}}
+    \label{eq:6.14}
+\end{equation}
+
+\textbf{Detailed derivation of Equation~\eqref{eq:6.14}:}
+
+Starting from $\dot{\mathbf{S}} = \mathcal{C} : \dot{\mathbf{E}}$ in component form:
+\begin{equation}
+    \dot{S}_{IJ} = \mathcal{C}_{IJKL}\dot{E}_{KL}
+\end{equation}
+
+The Truesdell rate in components (from Section 5.5):
+\begin{equation}
+    \sigma^{\circ}_{ij} = J^{-1}\tau^{\circ}_{ij} = J^{-1}F_{iI}F_{jJ}\dot{S}_{IJ}
+\end{equation}
+
+Substituting $\dot{S}_{IJ} = \mathcal{C}_{IJKL}\dot{E}_{KL}$ and $\dot{E}_{KL} = F_{kK}F_{lL}d_{kl}$:
+\begin{align}
+    \sigma^{\circ}_{ij} &= J^{-1}F_{iI}F_{jJ}\mathcal{C}_{IJKL}F_{kK}F_{lL}d_{kl} \\
+    &= \underbrace{J^{-1}F_{iI}F_{jJ}F_{kK}F_{lL}\mathcal{C}_{IJKL}}_{c_{ijkl}} d_{kl}
+\end{align}
+
+Therefore $c_{ijkl} = J^{-1}F_{iI}F_{jJ}F_{kK}F_{lL}\mathcal{C}_{IJKL}$.
+
+\begin{remark}{Lie Derivative Interpretation}{lie}
+Using Equations (4.105) and (5.57), Equation~\eqref{eq:6.13} can be reinterpreted in terms of Lie derivatives:
+\begin{equation}
+    \mathcal{L}_{\varphi}[\bm{\tau}] = J\mathbf{c} : \mathcal{L}_{\varphi}[\mathbf{e}]
+    \label{eq:6.15}
+\end{equation}
+where $\mathcal{L}_{\varphi}$ denotes the Lie derivative.
+\end{remark}
+
+\begin{remark}{Rate Constitutive Equations -- Caution}{rate_caution}
+Often, Equation~\eqref{eq:6.13} is used with convenient coefficients in $\mathbf{c}$ as the fundamental constitutive equation. However, if $\mathbf{c}$ is not derived from a potential $\Psi$, this approach:
+\begin{itemize}
+    \item Does \textit{not} guarantee hyperelastic behavior
+    \item Stresses cannot be obtained directly from an elastic potential
+    \item The rate equation must be integrated in time
+    \item Can cause substantial difficulties due to objectivity problems over finite time increments
+\end{itemize}
+\end{remark}
+
+The following commutative diagram summarizes the \textbf{Material $\longleftrightarrow$ Spatial} push-forward framework derived in this section:
+\begin{center}
+\begin{tikzcd}[row sep=huge, column sep=8em]
+|[draw, fill=blue!5]| \dot{\mathbf{S}}
+  \ar[r, "\varphi_*{[\dot{\mathbf{S}}]}=\mathbf{F}\dot{\mathbf{S}}\mathbf{F}^T"]
+& |[draw, fill=red!5]| \bm{\sigma}^{\circ}
+\\
+|[draw, fill=blue!5]| \dot{\mathbf{E}}
+  \ar[u, "\dot{\mathbf{S}}=\mathcal{C}:\dot{\mathbf{E}}"']
+  \ar[r, "\dot{E}_{KL}=F_{kK}F_{lL}\,d_{kl}"']
+& |[draw, fill=red!5]| \mathbf{d}
+  \ar[u, "\bm{\sigma}^{\circ}=\mathbf{c}:\mathbf{d}"]
+\\
+|[draw, fill=blue!5]| \mathcal{C}
+  \ar[uu, dashed, bend right=15, "\textrm{from }\Psi"']
+  \ar[r, "c_{ijkl}=J^{-1}F_{iI}F_{jJ}F_{kK}F_{lL}\,\mathcal{C}_{IJKL}"']
+& |[draw, fill=red!5]| \mathbf{c}
+  \ar[uu, dashed, bend left=15, "\textrm{from }\Psi"]
+\end{tikzcd}
+\end{center}
+
+\newpage
+%======================================================================
+\section{Isotropic Hyperelasticity (Section 6.4)}
+
+\begin{tcolorbox}[colback=teal!5, colframe=teal!60!black, title=\textbf{Why Isotropy? --- Most Engineering Materials Have No Preferred Direction}, breakable]
+\textbf{The physical meaning:} An \textbf{isotropic} material responds the same way regardless of the direction of loading. Metals, rubbers, and most polymers are (approximately) isotropic --- they have no ``grain'' or preferred fiber direction.
+
+\textbf{What isotropy means mathematically:}
+\[
+\Psi(\mathbf{Q}\mathbf{C}\mathbf{Q}^T) = \Psi(\mathbf{C}) \quad \text{for all orthogonal } \mathbf{Q}
+\]
+If you rotate the material coordinate system, the energy doesn't change. The \textbf{representation theorem} for isotropic scalar functions then tells us that $\Psi$ can only depend on $\mathbf{C}$ through its \textbf{three invariants}:
+\[
+\Psi(\mathbf{C}) = \Psi(I_C, II_C, III_C)
+\]
+\textbf{Why invariants?} The invariants of a tensor are the quantities that do \textbf{not change} under rotation of the coordinate system. They encode the ``essential information'' about $\mathbf{C}$ --- the stretches --- without reference to any particular direction.
+
+\textbf{Physical meaning of invariants:}
+\begin{itemize}
+    \item $I_C = \text{tr}\,\mathbf{C} = \lambda_1^2 + \lambda_2^2 + \lambda_3^2$: total ``squared stretch'' (related to length changes)
+    \item $II_C = \text{tr}(\mathbf{C}^2)$: related to area changes
+    \item $III_C = \det\mathbf{C} = J^2$: volume change squared
+\end{itemize}
+\end{tcolorbox}
+%======================================================================
+
+The following commutative diagram illustrates the \textbf{isotropic specialization}: how the general hyperelastic framework simplifies when the material is isotropic, and the two paths (material and spatial) to compute stresses:
+\begin{center}
+\begin{tikzcd}[row sep=huge, column sep=4em]
+\Psi(\mathbf{C})
+  \ar[r, Rightarrow, "\textrm{isotropy}"]
+  \ar[d, "2\partial/\partial\mathbf{C}"']
+& \Psi(I_C,\, II_C,\, III_C)
+  \ar[d, "\partial/\partial I_C\textrm{, etc.}"]
+\\
+\mathbf{S} = 2\dfrac{\partial\Psi}{\partial\mathbf{C}}
+  \ar[r, "\textrm{chain rule}"]
+  \ar[d, "\textrm{push fwd}"']
+& \mathbf{S} = 2\Psi_I\mathbf{I} + 4\Psi_{II}\mathbf{C} + 2J^2\Psi_{III}\mathbf{C}^{-1}
+  \ar[d, "\textrm{push fwd}"]
+\\
+\bm{\sigma} = J^{-1}\mathbf{F}\mathbf{S}\mathbf{F}^T
+  \ar[r, "\mathbf{F}(\cdot)\mathbf{F}^T"']
+& \bm{\sigma} = 2J^{-1}\Psi_I\mathbf{b} + 4J^{-1}\Psi_{II}\mathbf{b}^2 + 2J\Psi_{III}\mathbf{I}
+\end{tikzcd}
+\end{center}
+\begin{center}
+\textit{\small Key identity: $I_b = I_C$, $\;II_b = II_C$, $\;III_b = III_C$}
+\end{center}
+
+%----------------------------------------------------------------------
+\subsection{Material Description (Section 6.4.1)}
+%----------------------------------------------------------------------
+
+We now restrict the hyperelastic equations to the common and important \textbf{isotropic} case. Isotropy requires the constitutive behavior to be identical in any material direction.
+
+\subsubsection{Isotropy Implies Dependence on Invariants Only}
+
+\textbf{Step 1:} For an isotropic material, $\Psi$ must be invariant under any change of material coordinate system. If material axes are rotated by an orthogonal tensor $\mathbf{Q}$ (with $\mathbf{Q}^T\mathbf{Q} = \mathbf{I}$), the right Cauchy--Green tensor transforms as:
+\begin{equation}
+    \tilde{\mathbf{C}} = \mathbf{Q}\mathbf{C}\mathbf{Q}^T
+\end{equation}
+Isotropy requires: $\Psi(\tilde{\mathbf{C}}) = \Psi(\mathbf{Q}\mathbf{C}\mathbf{Q}^T) = \Psi(\mathbf{C})$ for all orthogonal $\mathbf{Q}$.
+
+\textbf{Step 2:} A theorem in algebra (the representation theorem for isotropic scalar functions) states that a scalar-valued function of a symmetric tensor is isotropic if and only if it depends on the tensor only through its \textbf{principal invariants}. Therefore:
+\begin{equation}
+    \boxed{\Psi(\mathbf{C}(\mathbf{X}), \mathbf{X}) = \Psi(I_C, II_C, III_C, \mathbf{X})}
+    \label{eq:6.16}
+\end{equation}
+
+where the invariants of $\mathbf{C}$ are defined as:
+\begin{align}
+    I_C &= \text{tr}\,\mathbf{C} = \mathbf{C} : \mathbf{I} \label{eq:6.17a}\\
+    II_C &= \text{tr}(\mathbf{C}\mathbf{C}) = \mathbf{C} : \mathbf{C} \label{eq:6.17b}\\
+    III_C &= \det \mathbf{C} = J^2 \label{eq:6.17c}
+\end{align}
+
+\begin{remark}{Note on Invariant Definitions}{invariant_note}
+These are sometimes called the \textit{principal invariants} in some texts. Note that $II_C$ here is $\text{tr}(\mathbf{C}^2)$, not $\frac{1}{2}[(\text{tr}\,\mathbf{C})^2 - \text{tr}(\mathbf{C}^2)]$ which is an alternative definition used in some books. Also, $III_C = \det\mathbf{C} = (\det\mathbf{F})^2 = J^2$.
+\end{remark}
+
+\subsubsection{Derivation of $\mathbf{S}$ for Isotropic Materials}
+
+\begin{tcolorbox}[colback=yellow!3, colframe=yellow!60!black, title=\textbf{What are we trying to do here?}, breakable]
+We know that $\mathbf{S} = 2\frac{\partial\Psi}{\partial\mathbf{C}}$ (from objectivity, Section 6.2). For an isotropic material, $\Psi = \Psi(I_C, II_C, III_C)$. We want to express $\mathbf{S}$ explicitly in terms of $\mathbf{I}$, $\mathbf{C}$, and $\mathbf{C}^{-1}$.
+
+\textbf{Strategy:} Use the \textbf{chain rule} to decompose $\frac{\partial\Psi}{\partial\mathbf{C}}$ into derivatives of $\Psi$ with respect to each invariant, times the derivative of that invariant with respect to $\mathbf{C}$. Then compute each $\frac{\partial I_C}{\partial\mathbf{C}}$, $\frac{\partial II_C}{\partial\mathbf{C}}$, $\frac{\partial III_C}{\partial\mathbf{C}}$ individually using index notation.
+\end{tcolorbox}
+
+\textbf{Step 1 (Chain Rule):} Since $\Psi = \Psi(I_C, II_C, III_C)$ and each invariant is a function of $\mathbf{C}$, the chain rule gives:
+
+In \textbf{index notation}, for each component $(I,J)$:
+\begin{equation}
+    \frac{\partial\Psi}{\partial C_{IJ}} = \frac{\partial\Psi}{\partial I_C}\underbrace{\frac{\partial I_C}{\partial C_{IJ}}}_{\text{Step 2}} + \frac{\partial\Psi}{\partial II_C}\underbrace{\frac{\partial II_C}{\partial C_{IJ}}}_{\text{Step 3}} + \frac{\partial\Psi}{\partial III_C}\underbrace{\frac{\partial III_C}{\partial C_{IJ}}}_{\text{Step 4}}
+\end{equation}
+
+Multiplying both sides by 2 and using the shorthand $\Psi_I \equiv \frac{\partial\Psi}{\partial I_C}$ etc., the \textbf{symbolic} form is:
+\begin{equation}
+    \mathbf{S} = 2\frac{\partial\Psi}{\partial\mathbf{C}} = 2\Psi_I\frac{\partial I_C}{\partial\mathbf{C}} + 2\Psi_{II}\frac{\partial II_C}{\partial\mathbf{C}} + 2\Psi_{III}\frac{\partial III_C}{\partial\mathbf{C}}
+    \label{eq:6.18}
+\end{equation}
+
+Now we compute each derivative term by term.
+
+\textbf{Step 2: Derivative of $I_C = \text{tr}\,\mathbf{C}$ with respect to $\mathbf{C}$}
+
+By definition, $I_C = \text{tr}\,\mathbf{C} = C_{KK} = C_{11} + C_{22} + C_{33}$.
+
+In index notation:
+\begin{align}
+    \frac{\partial I_C}{\partial C_{IJ}} &= \frac{\partial}{\partial C_{IJ}}\left(\sum_{K=1}^{3}C_{KK}\right) = \frac{\partial C_{KK}}{\partial C_{IJ}}
+\end{align}
+
+Using Rule 3 ($\frac{\partial C_{KL}}{\partial C_{IJ}} = \delta_{KI}\delta_{LJ}$), set $K = L$:
+\begin{align}
+    \frac{\partial C_{KK}}{\partial C_{IJ}} = \delta_{KI}\delta_{KJ} = \delta_{IJ}
+\end{align}
+where in the last step, summing over the dummy index $K$: $\sum_K\delta_{KI}\delta_{KJ} = \delta_{IJ}$ (the substitution property of $\delta$).
+
+\textbf{Result:}
+\begin{equation}
+    \boxed{\frac{\partial I_C}{\partial C_{IJ}} = \delta_{IJ} \quad \Longleftrightarrow \quad \frac{\partial I_C}{\partial\mathbf{C}} = \mathbf{I}}
+    \label{eq:6.19a}
+\end{equation}
+
+\textbf{Step 3: Derivative of $II_C = \text{tr}(\mathbf{C}^2) = \mathbf{C}:\mathbf{C}$ with respect to $\mathbf{C}$}
+
+By definition, $II_C = C_{KL}C_{KL} = C_{11}^2 + C_{12}^2 + C_{13}^2 + C_{21}^2 + \cdots + C_{33}^2$.
+
+Using the \textbf{product rule}:
+\begin{align}
+    \frac{\partial(C_{KL}C_{KL})}{\partial C_{IJ}} &= \frac{\partial C_{KL}}{\partial C_{IJ}}\cdot C_{KL} + C_{KL}\cdot\frac{\partial C_{KL}}{\partial C_{IJ}}
+\end{align}
+
+Apply Rule 3 to each factor:
+\begin{align}
+    &= \delta_{KI}\delta_{LJ}\cdot C_{KL} + C_{KL}\cdot\delta_{KI}\delta_{LJ}
+\end{align}
+
+Now use the substitution property: $\delta_{KI}\delta_{LJ}C_{KL} = C_{IJ}$ (replace $K \to I$, $L \to J$):
+\begin{align}
+    &= C_{IJ} + C_{IJ} = 2C_{IJ}
+\end{align}
+
+\textbf{Result:}
+\begin{equation}
+    \boxed{\frac{\partial II_C}{\partial C_{IJ}} = 2C_{IJ} \quad \Longleftrightarrow \quad \frac{\partial II_C}{\partial\mathbf{C}} = 2\mathbf{C}}
+    \label{eq:6.19b}
+\end{equation}
+
+\textbf{Step 4: Derivative of $III_C = \det\mathbf{C}$ with respect to $\mathbf{C}$}
+
+This is the most involved step. We use the \textbf{Jacobi formula} for the derivative of a determinant.
+
+\textit{Starting point:} For any invertible matrix $\mathbf{A}$, recall the cofactor expansion:
+\begin{equation}
+    \det\mathbf{A} = \sum_{K=1}^{3}A_{IK}\,\text{cof}(A)_{IK} \quad \text{(no sum on }I\text{)}
+\end{equation}
+
+Since $\text{cof}(A)_{IK}$ does \textit{not} depend on $A_{IJ}$ when $K \neq J$:
+\begin{equation}
+    \frac{\partial(\det\mathbf{A})}{\partial A_{IJ}} = \text{cof}(A)_{IJ}
+\end{equation}
+
+Using $\text{cof}(\mathbf{A})^T = (\det\mathbf{A})\mathbf{A}^{-1}$, i.e., $\text{cof}(A)_{IJ} = (\det\mathbf{A})(A^{-1})_{JI}$:
+\begin{equation}
+    \frac{\partial(\det\mathbf{A})}{\partial A_{IJ}} = (\det\mathbf{A})(A^{-1})_{JI}
+\end{equation}
+
+For \textbf{symmetric} $\mathbf{C}$ ($(C^{-1})_{JI} = (C^{-1})_{IJ}$), and $\det\mathbf{C} = J^2$:
+\begin{equation}
+    \frac{\partial(\det\mathbf{C})}{\partial C_{IJ}} = J^2(C^{-1})_{IJ}
+\end{equation}
+
+We verify using the directional derivative (Eq.\ 2.119). Writing $D(III_C)[\Delta\mathbf{C}] = \frac{\partial III_C}{\partial C_{IJ}}\Delta C_{IJ}$ and also $D(\det\mathbf{C})[\Delta\mathbf{C}] = (\det\mathbf{C})(\mathbf{C}^{-1}:\Delta\mathbf{C}) = J^2(C^{-1})_{IJ}\Delta C_{IJ}$, since both hold for arbitrary $\Delta\mathbf{C}$:
+
+\textbf{Result:}
+\begin{equation}
+    \boxed{\frac{\partial III_C}{\partial C_{IJ}} = J^2(C^{-1})_{IJ} \quad \Longleftrightarrow \quad \frac{\partial III_C}{\partial\mathbf{C}} = J^2\mathbf{C}^{-1}}
+    \label{eq:6.22}
+\end{equation}
+
+\textbf{Step 5 (Assembly):} Substituting Steps 2--4 into Step 1:
+\begin{align}
+    S_{IJ} &= 2\frac{\partial\Psi}{\partial C_{IJ}} = 2\Psi_I\cdot\delta_{IJ} + 2\Psi_{II}\cdot 2C_{IJ} + 2\Psi_{III}\cdot J^2(C^{-1})_{IJ} \nonumber\\
+    &= 2\Psi_I\,\delta_{IJ} + 4\Psi_{II}\,C_{IJ} + 2J^2\Psi_{III}\,(C^{-1})_{IJ}
+\end{align}
+
+In symbolic (tensor) notation:
+\begin{equation}
+    \boxed{\mathbf{S} = 2\Psi_I\mathbf{I} + 4\Psi_{II}\mathbf{C} + 2J^2\Psi_{III}\mathbf{C}^{-1}}
+    \label{eq:6.23}
+\end{equation}
+
+where $\Psi_I = \frac{\partial\Psi}{\partial I_C}$, $\Psi_{II} = \frac{\partial\Psi}{\partial II_C}$, $\Psi_{III} = \frac{\partial\Psi}{\partial III_C}$.
+
+\begin{remark}{Verification: Material Elasticity Tensor for Isotropic Materials (Remark 6.1)}{isotropic_C}
+The material elasticity tensor $\mathcal{C}$ can also be derived for isotropic materials by differentiating $\mathbf{S}$ from Equation~\eqref{eq:6.23} with respect to $\mathbf{C}$ (or $\mathbf{E}$). Writing $\mathbf{S} = 2\Psi_I\mathbf{I} + 4\Psi_{II}\mathbf{C} + 2J^2\Psi_{III}\mathbf{C}^{-1}$, we have $\mathcal{C}_{IJKL} = \frac{\partial S_{IJ}}{\partial E_{KL}}$.
+
+\textbf{Differentiating term by term:}
+
+\textbf{Term 1:} $\frac{\partial(2\Psi_I\delta_{IJ})}{\partial E_{KL}}$. Since $\Psi_I$ depends on $\mathbf{C}$ through the invariants, and $E_{KL} = \frac{1}{2}(C_{KL} - \delta_{KL})$:
+\begin{equation}
+    \frac{\partial \Psi_I}{\partial E_{KL}} = 2\frac{\partial \Psi_I}{\partial C_{KL}} = 2\left(\Psi_{I,I}\frac{\partial I_C}{\partial C_{KL}} + \Psi_{I,II}\frac{\partial II_C}{\partial C_{KL}} + \Psi_{I,III}\frac{\partial III_C}{\partial C_{KL}}\right)
+\end{equation}
+where $\Psi_{I,I} = \frac{\partial^2\Psi}{\partial I_C^2}$, etc. This generates terms involving $\delta_{IJ}\delta_{KL}$, $\delta_{IJ}C_{KL}$, $\delta_{IJ}(C^{-1})_{KL}$, etc.
+
+\textbf{Term 2:} $\frac{\partial(4\Psi_{II}C_{IJ})}{\partial E_{KL}}$ uses the product rule, generating mixed terms.
+
+\textbf{Term 3:} $\frac{\partial(2J^2\Psi_{III}(C^{-1})_{IJ})}{\partial E_{KL}}$ requires $\frac{\partial(C^{-1})_{IJ}}{\partial C_{KL}} = -\frac{1}{2}\left[(C^{-1})_{IK}(C^{-1})_{JL} + (C^{-1})_{IL}(C^{-1})_{JK}\right]$.
+
+The complete result is:
+\begin{align}
+    \mathcal{C}_{IJKL} &= 4\Psi_{I,I}\delta_{IJ}\delta_{KL} + 8\Psi_{I,II}\delta_{IJ}C_{KL} + 4J^2\Psi_{I,III}\delta_{IJ}(C^{-1})_{KL} \nonumber\\
+    &\quad + 8\Psi_{II,I}C_{IJ}\delta_{KL} + 16\Psi_{II,II}C_{IJ}C_{KL} + 8J^2\Psi_{II,III}C_{IJ}(C^{-1})_{KL} \nonumber\\
+    &\quad + 4\Psi_{II}(\delta_{IK}\delta_{JL} + \delta_{IL}\delta_{JK}) \nonumber\\
+    &\quad + 4J^2\Psi_{III,I}(C^{-1})_{IJ}\delta_{KL} + 8J^2\Psi_{III,II}(C^{-1})_{IJ}C_{KL} \nonumber\\
+    &\quad + 4J^2(J^2\Psi_{III,III} + \Psi_{III})(C^{-1})_{IJ}(C^{-1})_{KL} \nonumber\\
+    &\quad - 4J^2\Psi_{III}\frac{1}{2}\left[(C^{-1})_{IK}(C^{-1})_{JL} + (C^{-1})_{IL}(C^{-1})_{JK}\right]
+\end{align}
+
+This can be written compactly using the tensor products $\mathbf{I}\otimes\mathbf{I}$, $\mathbf{I}\otimes\mathbf{C}$, $\mathbf{C}\otimes\mathbf{C}$, $\mathbf{C}^{-1}\otimes\mathbf{C}^{-1}$, and a ``symmetrized outer product'' of $\mathbf{C}^{-1}$.
+\end{remark}
+
+\newpage
+%----------------------------------------------------------------------
+\subsection{Spatial Description (Section 6.4.2)}
+%----------------------------------------------------------------------
+
+\begin{tcolorbox}[colback=yellow!3, colframe=yellow!60!black, title=\textbf{What are we doing in this section?}, breakable]
+In Section 6.4.1, we obtained the second Piola--Kirchhoff stress $\mathbf{S}$ for isotropic materials in the \textbf{material} description. Now we want the \textbf{Cauchy stress} $\bm{\sigma}$ in terms of spatial (current-configuration) quantities, primarily the \textbf{left Cauchy--Green tensor} $\mathbf{b} = \mathbf{F}\mathbf{F}^T$. 
+
+\textbf{The key insight:} The invariants of $\mathbf{b}$ are identical to those of $\mathbf{C}$! This means we can express everything in spatial terms without introducing new material functions.
+\end{tcolorbox}
+
+\subsubsection{Push-Forward: From \texorpdfstring{$\mathbf{S}$}{S} to \texorpdfstring{$\bm{\sigma}$}{sigma}}
+
+Recall the Cauchy stress is obtained from the second Piola--Kirchhoff stress via the push-forward (Chapter 5):
+\begin{equation}
+    \bm{\sigma} = J^{-1}\mathbf{F}\mathbf{S}\mathbf{F}^T \quad \Longleftrightarrow \quad \sigma_{ij} = J^{-1}F_{iI}S_{IJ}F_{jJ}
+    \label{eq:6.24}
+\end{equation}
+
+\subsubsection{Key Identity: Invariants of \texorpdfstring{$\mathbf{b}$}{b} and \texorpdfstring{$\mathbf{C}$}{C} are Identical}
+
+\textbf{Claim:} $I_b = I_C$, $\;II_b = II_C$, $\;III_b = III_C$.
+
+\textbf{Proof for $I_b = I_C$:}
+
+$I_b = \text{tr}\,\mathbf{b} = b_{kk} = F_{kM}F_{kM}$ \quad and \quad $I_C = \text{tr}\,\mathbf{C} = C_{MM} = F_{kM}F_{kM}$
+
+Both expressions are $\sum_{k,M}F_{kM}F_{kM}$ (the Frobenius norm squared of $\mathbf{F}$), so $I_b = I_C$. $\square$
+
+\textbf{Proof for $II_b = II_C$:}
+
+$II_b = \text{tr}(\mathbf{b}^2) = b_{kl}b_{kl}$. Now $b_{kl} = F_{kM}F_{lM}$, so:
+\begin{equation}
+    b_{kl}b_{kl} = (F_{kM}F_{lM})(F_{kN}F_{lN}) = (F_{kM}F_{kN})(F_{lM}F_{lN}) = C_{MN}C_{MN} = II_C \quad \square
+\end{equation}
+
+\textbf{Proof for $III_b = III_C$:}
+
+$III_b = \det\mathbf{b} = \det(\mathbf{F}\mathbf{F}^T) = (\det\mathbf{F})(\det\mathbf{F}^T) = J^2$, and $III_C = \det\mathbf{C} = \det(\mathbf{F}^T\mathbf{F}) = J^2$. $\square$
+
+\begin{remark}{Significance of Invariant Identity (Remark 6.2)}{invariant_identity}
+This identity $I_b = I_C$, $II_b = II_C$, $III_b = III_C$ is what makes the spatial description of isotropic hyperelasticity elegant. Because the strain energy $\Psi(I_C, II_C, III_C) = \Psi(I_b, II_b, III_b)$, all material functions $\Psi_I$, $\Psi_{II}$, $\Psi_{III}$ can be evaluated using either material or spatial invariants. This is a consequence of $\mathbf{b}$ and $\mathbf{C}$ sharing the same eigenvalues $\lambda_\alpha^2$.
+\end{remark}
+
+\subsubsection{Derivation of Cauchy Stress for Isotropic Materials}
+
+Starting from $\mathbf{S} = 2\Psi_I\mathbf{I} + 4\Psi_{II}\mathbf{C} + 2J^2\Psi_{III}\mathbf{C}^{-1}$   (Equation~\eqref{eq:6.23}), we push forward each term using $\bm{\sigma} = J^{-1}\mathbf{F}\mathbf{S}\mathbf{F}^T$.
+
+\textbf{Term 1: Push-forward of $2\Psi_I\mathbf{I}$}
+
+In index notation:
+\begin{equation}
+    J^{-1}F_{iI}(2\Psi_I\delta_{IJ})F_{jJ} = 2J^{-1}\Psi_I F_{iI}F_{jI} = 2J^{-1}\Psi_I\, b_{ij}
+\end{equation}
+since $F_{iI}F_{jI} = b_{ij}$ (definition of $\mathbf{b}$). In tensor notation: $\longrightarrow \; 2J^{-1}\Psi_I\,\mathbf{b}$.
+
+\textbf{Term 2: Push-forward of $4\Psi_{II}\mathbf{C}$}
+
+In index notation:
+\begin{equation}
+    J^{-1}F_{iI}(4\Psi_{II}C_{IJ})F_{jJ} = 4J^{-1}\Psi_{II}F_{iI}(F_{kI}F_{kJ})F_{jJ} = 4J^{-1}\Psi_{II}(F_{iI}F_{kI})(F_{kJ}F_{jJ})
+\end{equation}
+where we used $C_{IJ} = F_{kI}F_{kJ}$ and rearranged. Recognizing $(F_{iI}F_{kI}) = b_{ik}$ and $(F_{kJ}F_{jJ}) = b_{kj}$:
+\begin{equation}
+    = 4J^{-1}\Psi_{II}\,b_{ik}b_{kj} = 4J^{-1}\Psi_{II}\,(\mathbf{b}^2)_{ij}
+\end{equation}
+In tensor notation: $\longrightarrow \; 4J^{-1}\Psi_{II}\,\mathbf{b}^2$.
+
+\textbf{Term 3: Push-forward of $2J^2\Psi_{III}\mathbf{C}^{-1}$}
+
+In index notation:
+\begin{equation}
+    J^{-1}F_{iI}(2J^2\Psi_{III}(C^{-1})_{IJ})F_{jJ} = 2J\Psi_{III}\underbrace{F_{iI}(C^{-1})_{IJ}F_{jJ}}_{= \delta_{ij}}
+\end{equation}
+
+\textbf{Why does $F_{iI}(C^{-1})_{IJ}F_{jJ} = \delta_{ij}$?}
+
+Recall $\mathbf{C}^{-1} = (\mathbf{F}^T\mathbf{F})^{-1} = \mathbf{F}^{-1}\mathbf{F}^{-T}$. So $(C^{-1})_{IJ} = (F^{-1})_{IK}(F^{-T})_{KJ} = (F^{-1})_{IK}(F^{-1})_{JK}$.
+
+Then:
+\begin{align}
+    F_{iI}(C^{-1})_{IJ}F_{jJ} &= F_{iI}(F^{-1})_{IK}(F^{-1})_{JK}F_{jJ} \\
+    &= \underbrace{(F_{iI}(F^{-1})_{IK})}_{=\delta_{ik}}\underbrace{((F^{-1})_{JK}F_{jJ})}_{=\delta_{jk} \text{ (reorder)}} \nonumber\\
+    &= \delta_{ik}\delta_{jk} = \delta_{ij} \quad \checkmark
+\end{align}
+
+Alternatively in tensor notation: $\mathbf{F}\mathbf{C}^{-1}\mathbf{F}^T = \mathbf{F}(\mathbf{F}^T\mathbf{F})^{-1}\mathbf{F}^T = \mathbf{F}\mathbf{F}^{-1}\mathbf{F}^{-T}\mathbf{F}^T = \mathbf{I}$.
+
+Therefore Term~3: $\longrightarrow \; 2J\Psi_{III}\,\mathbf{I}$.
+
+\textbf{Assembly:}
+\begin{equation}
+    \boxed{\bm{\sigma} = 2J^{-1}\Psi_I\,\mathbf{b} + 4J^{-1}\Psi_{II}\,\mathbf{b}^2 + 2J\Psi_{III}\,\mathbf{I}}
+    \label{eq:6.25}
+\end{equation}
+
+\begin{remark}{Kirchhoff Stress Version}{kirchhoff_spatial}
+Multiplying by $J$, the Kirchhoff stress is:
+\begin{equation}
+    \bm{\tau} = J\bm{\sigma} = 2\Psi_I\,\mathbf{b} + 4\Psi_{II}\,\mathbf{b}^2 + 2J^2\Psi_{III}\,\mathbf{I}
+\end{equation}
+This form is often more convenient in computational implementations because it avoids dividing by $J$.
+\end{remark}
+
+\begin{remark}{Alternative Form Using Cayley--Hamilton Theorem (Remark 6.3)}{cayley_hamilton}
+Using the Cayley--Hamilton theorem ($\mathbf{b}^3 - I_b\mathbf{b}^2 + \hat{II}_b\mathbf{b} - III_b\mathbf{I} = \mathbf{0}$, where $\hat{II}_b = \frac{1}{2}[I_b^2 - II_b]$), we can eliminate $\mathbf{b}^2$ and express the Cauchy stress alternatively as:
+\begin{equation}
+    \bm{\sigma} = \alpha_0\mathbf{I} + \alpha_1\mathbf{b} + \alpha_2\mathbf{b}^{-1}
+\end{equation}
+where the coefficients $\alpha_0$, $\alpha_1$, $\alpha_2$ are functions of the invariants and the derivatives of $\Psi$. This is a classical result in isotropic elasticity: \textbf{the Cauchy stress of an isotropic hyperelastic material is coaxial with $\mathbf{b}$} (they share the same eigenvectors).
+\end{remark}
+
+\subsubsection{Spatial Elasticity Tensor for Isotropic Materials}
+
+We need the spatial elasticity tensor $\mathbf{c}$ relating the Truesdell rate of Cauchy stress to the rate of deformation, $\bm{\sigma}^{\circ} = \mathbf{c} : \mathbf{d}$. This is obtained by pushing forward the material elasticity tensor $\mathcal{C}$ according to Equation~\eqref{eq:6.14}:
+\begin{equation}
+    c_{ijkl} = J^{-1}F_{iI}F_{jJ}F_{kK}F_{lL}\,\mathcal{C}_{IJKL}
+    \label{eq:6.26}
+\end{equation}
+
+For isotropic materials, the push-forward replaces each material tensor with its spatial counterpart:
+\begin{itemize}
+    \item $\delta_{IJ}\delta_{KL}$ pushes forward to $b_{ij}b_{kl}$, i.e., $\mathbf{I}\otimes\mathbf{I} \to \mathbf{b}\otimes\mathbf{b}$
+    \item $C_{IJ}C_{KL}$ pushes forward to $(b^2)_{ij}(b^2)_{kl}$, i.e., $\mathbf{C}\otimes\mathbf{C} \to \mathbf{b}^2\otimes\mathbf{b}^2$
+    \item $(C^{-1})_{IJ}(C^{-1})_{KL}$ pushes forward to $\delta_{ij}\delta_{kl}$, i.e., $\mathbf{C}^{-1}\otimes\mathbf{C}^{-1} \to \mathbf{I}\otimes\mathbf{I}$
+\end{itemize}
+
+The resulting general spatial elasticity tensor has the form:
+\begin{align}
+    c_{ijkl} &= J^{-1}\Big[4\Psi_{I,I}\,b_{ij}b_{kl} + 8\Psi_{I,II}\,b_{ij}(b^2)_{kl} + 4J^2\Psi_{I,III}\,b_{ij}\delta_{kl} \nonumber\\
+    &\quad + 8\Psi_{II,I}\,(b^2)_{ij}b_{kl} + 16\Psi_{II,II}\,(b^2)_{ij}(b^2)_{kl} + 8J^2\Psi_{II,III}\,(b^2)_{ij}\delta_{kl} \nonumber\\
+    &\quad + 4\Psi_{II}\,(b_{ik}b_{jl} + b_{il}b_{jk}) \nonumber\\
+    &\quad + 4J^2\Psi_{III,I}\,\delta_{ij}b_{kl} + 8J^2\Psi_{III,II}\,\delta_{ij}(b^2)_{kl} \nonumber\\
+    &\quad + 4J^2(J^2\Psi_{III,III} + \Psi_{III})\,\delta_{ij}\delta_{kl} \nonumber\\
+    &\quad - 4J^2\Psi_{III}\,\frac{1}{2}(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk})\Big]
+    \label{eq:6.27}
+\end{align}
+
+\begin{example}{Mooney--Rivlin Material}{mooney_rivlin}
+The Mooney--Rivlin strain energy function is:
+\begin{equation}
+    \Psi = \frac{\mu_1}{2}(I_C - 3) + \frac{\mu_2}{2}(II_C - 3)
+\end{equation}
+where $\mu_1 > 0$ and $\mu_2 \geq 0$ are material constants.
+
+\textbf{Derivatives:}
+$\Psi_I = \frac{\mu_1}{2}$, \quad $\Psi_{II} = \frac{\mu_2}{2}$, \quad $\Psi_{III} = 0$.
+
+All second derivatives vanish: $\Psi_{I,I} = \Psi_{I,II} = \Psi_{II,II} = \cdots = 0$.
+
+\textbf{Second Piola--Kirchhoff stress:}
+\begin{equation}
+    \mathbf{S} = 2\cdot\frac{\mu_1}{2}\mathbf{I} + 4\cdot\frac{\mu_2}{2}\mathbf{C} = \mu_1\mathbf{I} + 2\mu_2\mathbf{C}
+\end{equation}
+
+\textbf{Cauchy stress (using Equation~\eqref{eq:6.25}):}
+\begin{equation}
+    \bm{\sigma} = \frac{\mu_1}{J}\mathbf{b} + \frac{2\mu_2}{J}\mathbf{b}^2
+\end{equation}
+
+\textbf{Note:} The pure Mooney--Rivlin model as stated is only for incompressible materials ($J = 1$). For compressible behavior, a volumetric term $U(J)$ must be added (see Section 6.5).
+\end{example}
+
+\newpage
+%----------------------------------------------------------------------
+\subsection{Compressible Neo-Hookean Material (Section 6.4.3)}
+%----------------------------------------------------------------------
+
+\begin{tcolorbox}[colback=teal!3, colframe=teal!60!black, title=\textbf{The Neo-Hookean Model --- The Workhorse of Nonlinear Elasticity}, breakable]
+The \textbf{compressible Neo-Hookean model} is arguably the most important hyperelastic material model. It is:
+\begin{enumerate}
+    \item \textbf{Simple enough} to be analytically tractable and illustrate all the key concepts.
+    \item \textbf{Rich enough} to capture the essential nonlinear behavior (large rotations, moderate stretches).
+    \item \textbf{Reduces to linear elasticity} for small strains, with the correct Lam\'{e} parameters.
+    \item The \textbf{starting point} for most computational implementations.
+\end{enumerate}
+
+The model is defined by a strain energy function that combines an isochoric (volume-preserving) deformation term with a volumetric term.
+\end{tcolorbox}
+
+\subsubsection{Definition of the Strain Energy Function}
+
+The compressible Neo-Hookean strain energy function (per unit undeformed volume) is:
+\begin{equation}
+    \boxed{\Psi = \frac{\mu}{2}(I_C - 3) - \mu\ln J + \frac{\lambda}{2}(\ln J)^2}
+    \label{eq:6.29}
+\end{equation}
+
+where:
+\begin{itemize}
+    \item $\mu$ and $\lambda$ are the \textbf{Lam\'{e} parameters} (material constants, with dimensions of stress)
+    \item $I_C = \text{tr}\,\mathbf{C} = C_{KK}$ is the first invariant
+    \item $J = \det\mathbf{F} = \sqrt{III_C}$ is the volume ratio
+    \item $\ln J = \frac{1}{2}\ln III_C$ is the logarithmic volumetric strain
+\end{itemize}
+
+\begin{remark}{Physical Interpretation of Each Term}{neo_hookean_terms}
+\begin{itemize}
+    \item $\frac{\mu}{2}(I_C - 3)$: Penalizes \textbf{distortional} (shape-changing) deformation. At $\mathbf{F} = \mathbf{I}$: $I_C = 3$, so this term vanishes.
+    \item $-\mu\ln J$: A \textbf{correction term} that ensures the stress vanishes in the undeformed state. Without it, $\Psi_I = \frac{\mu}{2} \neq 0$ would give nonzero stress at $\mathbf{C} = \mathbf{I}$.
+    \item $\frac{\lambda}{2}(\ln J)^2$: Penalizes \textbf{volumetric} deformation. The logarithmic form $\ln J$ is natural because it is additive for successive deformations and symmetric in tension/compression.
+\end{itemize}
+\end{remark}
+
+\subsubsection{Expressing \texorpdfstring{$\Psi$}{Psi} in Terms of Invariants}
+
+To use the general isotropic formula, we need to identify $\Psi(I_C, II_C, III_C)$. Since $J = \sqrt{III_C}$ and $\ln J = \frac{1}{2}\ln III_C$:
+\begin{equation}
+    \Psi(I_C, III_C) = \frac{\mu}{2}(I_C - 3) - \frac{\mu}{2}\ln III_C + \frac{\lambda}{8}(\ln III_C)^2
+\end{equation}
+
+Note: $\Psi$ does \textit{not} depend on $II_C$ for the Neo-Hookean model, hence $\Psi_{II} = 0$.
+
+\subsubsection{Derivation of the Second Piola--Kirchhoff Stress \texorpdfstring{$\mathbf{S}$}{S}}
+
+\textbf{Method 1: Using the general isotropic formula (Equation~\eqref{eq:6.23}).}
+
+Compute the partial derivatives:
+\begin{align}
+    \Psi_I &= \frac{\partial\Psi}{\partial I_C} = \frac{\mu}{2} \\
+    \Psi_{II} &= \frac{\partial\Psi}{\partial II_C} = 0 \\
+    \Psi_{III} &= \frac{\partial\Psi}{\partial III_C} = -\frac{\mu}{2}\cdot\frac{1}{III_C} + \frac{\lambda}{8}\cdot\frac{2\ln III_C}{III_C} = \frac{1}{III_C}\left(-\frac{\mu}{2} + \frac{\lambda}{4}\ln III_C\right)
+\end{align}
+
+Since $III_C = J^2$ and $\ln III_C = 2\ln J$:
+\begin{equation}
+    \Psi_{III} = \frac{1}{J^2}\left(-\frac{\mu}{2} + \frac{\lambda}{2}\ln J\right) = \frac{\lambda\ln J - \mu}{2J^2}
+\end{equation}
+
+Substituting into $\mathbf{S} = 2\Psi_I\mathbf{I} + 4\Psi_{II}\mathbf{C} + 2J^2\Psi_{III}\mathbf{C}^{-1}$:
+\begin{align}
+    \mathbf{S} &= 2\cdot\frac{\mu}{2}\mathbf{I} + 4\cdot 0 \cdot\mathbf{C} + 2J^2\cdot\frac{\lambda\ln J - \mu}{2J^2}\mathbf{C}^{-1} \nonumber\\
+    &= \mu\mathbf{I} + (\lambda\ln J - \mu)\mathbf{C}^{-1}
+\end{align}
+
+\begin{equation}
+    \boxed{\mathbf{S} = \mu\mathbf{I} + (\lambda\ln J - \mu)\mathbf{C}^{-1}}
+    \label{eq:6.30}
+\end{equation}
+
+\textbf{Method 2: Direct differentiation with index notation.}
+
+Writing $\Psi = \frac{\mu}{2}C_{KK} - \frac{3\mu}{2} - \mu\ln J + \frac{\lambda}{2}(\ln J)^2$ and differentiating:
+
+\textbf{Term 1:} $\frac{\partial}{\partial C_{IJ}}\left(\frac{\mu}{2}C_{KK}\right) = \frac{\mu}{2}\delta_{IJ}$
+
+\textbf{Term 2:} For $-\mu\ln J = -\frac{\mu}{2}\ln(\det\mathbf{C})$:
+\begin{equation}
+    \frac{\partial(\ln J)}{\partial C_{IJ}} = \frac{1}{2}\frac{\partial(\ln\det\mathbf{C})}{\partial C_{IJ}} = \frac{1}{2}(C^{-1})_{IJ}
+\end{equation}
+
+\textit{Proof:} $\frac{\partial(\ln\det\mathbf{C})}{\partial C_{IJ}} = \frac{1}{\det\mathbf{C}}\frac{\partial(\det\mathbf{C})}{\partial C_{IJ}} = \frac{1}{\det\mathbf{C}}\cdot(\det\mathbf{C})(C^{-1})_{IJ} = (C^{-1})_{IJ}$.
+
+So: $\frac{\partial(-\mu\ln J)}{\partial C_{IJ}} = -\frac{\mu}{2}(C^{-1})_{IJ}$
+
+\textbf{Term 3:} $\frac{\partial}{\partial C_{IJ}}\left(\frac{\lambda}{2}(\ln J)^2\right):$
+\begin{equation}
+    = \frac{\lambda}{2}\cdot 2(\ln J)\cdot\frac{\partial(\ln J)}{\partial C_{IJ}} = \lambda\ln J\cdot\frac{1}{2}(C^{-1})_{IJ} = \frac{\lambda}{2}\ln J\,(C^{-1})_{IJ}
+\end{equation}
+
+\textbf{Combining} (and multiplying by 2 to get $S_{IJ} = 2\frac{\partial\Psi}{\partial C_{IJ}}$):
+\begin{align}
+    S_{IJ} &= 2\left[\frac{\mu}{2}\delta_{IJ} - \frac{\mu}{2}(C^{-1})_{IJ} + \frac{\lambda}{2}(\ln J)(C^{-1})_{IJ}\right] \nonumber\\
+    &= \mu\delta_{IJ} + (\lambda\ln J - \mu)(C^{-1})_{IJ} \quad \checkmark
+\end{align}
+
+\textbf{Verification at $\mathbf{F} = \mathbf{I}$:} When $\mathbf{F} = \mathbf{I}$, we have $\mathbf{C} = \mathbf{I}$, $J = 1$, $\ln J = 0$, so:
+\begin{equation}
+    \mathbf{S}\big|_{\mathbf{F}=\mathbf{I}} = \mu\mathbf{I} + (0 - \mu)\mathbf{I} = \mu\mathbf{I} - \mu\mathbf{I} = \mathbf{0} \quad \checkmark
+\end{equation}
+The stress vanishes in the undeformed configuration, as required.
+
+\subsubsection{Derivation of the Cauchy Stress \texorpdfstring{$\bm{\sigma}$}{sigma}}
+
+Using $\bm{\sigma} = J^{-1}\mathbf{F}\mathbf{S}\mathbf{F}^T$ with $\mathbf{S}$ from Equation~\eqref{eq:6.30}:
+
+\textbf{Term 1:} $J^{-1}\mathbf{F}(\mu\mathbf{I})\mathbf{F}^T = \mu J^{-1}\mathbf{F}\mathbf{F}^T = \mu J^{-1}\mathbf{b}$
+
+In index notation: $J^{-1}F_{iI}(\mu\delta_{IJ})F_{jJ} = \mu J^{-1}F_{iI}F_{jI} = \mu J^{-1}b_{ij}$
+
+\textbf{Term 2:} $J^{-1}\mathbf{F}\big[(\lambda\ln J - \mu)\mathbf{C}^{-1}\big]\mathbf{F}^T = (\lambda\ln J - \mu)J^{-1}\underbrace{\mathbf{F}\mathbf{C}^{-1}\mathbf{F}^T}_{=\mathbf{I}}\, = (\lambda\ln J - \mu)J^{-1}\mathbf{I}$
+
+\textbf{Result:}
+\begin{equation}
+    \boxed{\bm{\sigma} = \frac{\mu}{J}(\mathbf{b} - \mathbf{I}) + \frac{\lambda}{J}\ln J\;\mathbf{I} = \frac{\mu}{J}\mathbf{b} + \frac{1}{J}(\lambda\ln J - \mu)\mathbf{I}}
+    \label{eq:6.31}
+\end{equation}
+
+\begin{remark}{Verification: Reduces to Linear Elasticity}{reduces_linear}
+For small strains, $\mathbf{F} = \mathbf{I} + \nabla\mathbf{u}$, where $\nabla\mathbf{u}$ is small. Then:
+\begin{itemize}
+    \item $\mathbf{b} = \mathbf{F}\mathbf{F}^T \approx \mathbf{I} + \nabla\mathbf{u} + (\nabla\mathbf{u})^T = \mathbf{I} + 2\bm{\varepsilon}$
+    \item $J \approx 1 + \text{tr}\,\bm{\varepsilon}$, $\ln J \approx \text{tr}\,\bm{\varepsilon}$, $J^{-1} \approx 1$
+\end{itemize}
+Substituting:
+\begin{equation}
+    \bm{\sigma} \approx \mu(\mathbf{I} + 2\bm{\varepsilon} - \mathbf{I}) + \lambda(\text{tr}\,\bm{\varepsilon})\mathbf{I} = 2\mu\bm{\varepsilon} + \lambda(\text{tr}\,\bm{\varepsilon})\mathbf{I}
+\end{equation}
+This is exactly the {\bfseries linear elastic (Hooke's law)} constitutive equation! The Lam\'{e} parameters $\mu$ and $\lambda$ have their usual meaning.
+\end{remark}
+
+\subsubsection{Derivation of the Material Elasticity Tensor \texorpdfstring{$\mathcal{C}$}{C}}
+
+We compute $\mathcal{C}_{IJKL} = \frac{\partial S_{IJ}}{\partial E_{KL}} = 2\frac{\partial S_{IJ}}{\partial C_{KL}}$ from $S_{IJ} = \mu\delta_{IJ} + (\lambda\ln J - \mu)(C^{-1})_{IJ}$.
+
+\textbf{Term 1:} $\frac{\partial(\mu\delta_{IJ})}{\partial C_{KL}} = 0$ \quad (constant)
+
+\textbf{Term 2:} Apply the product rule to $(\lambda\ln J - \mu)(C^{-1})_{IJ}$:
+\begin{equation}
+    \frac{\partial[(\lambda\ln J - \mu)(C^{-1})_{IJ}]}{\partial C_{KL}} = \frac{\partial(\lambda\ln J - \mu)}{\partial C_{KL}}\cdot(C^{-1})_{IJ} + (\lambda\ln J - \mu)\cdot\frac{\partial(C^{-1})_{IJ}}{\partial C_{KL}}
+\end{equation}
+
+\textbf{Sub-term 2a:} $\frac{\partial(\lambda\ln J)}{\partial C_{KL}} = \frac{\lambda}{2}(C^{-1})_{KL}$
+
+So: $\frac{\lambda}{2}(C^{-1})_{KL}\cdot(C^{-1})_{IJ} = \frac{\lambda}{2}(C^{-1})_{IJ}(C^{-1})_{KL}$
+
+\textbf{Sub-term 2b:} $\frac{\partial(C^{-1})_{IJ}}{\partial C_{KL}}$
+
+For any invertible matrix $\mathbf{A}$, the derivative of $\mathbf{A}^{-1}$ with respect to $\mathbf{A}$ is:
+\begin{equation}
+    \frac{\partial(A^{-1})_{IJ}}{\partial A_{KL}} = -(A^{-1})_{IK}(A^{-1})_{LJ}
+    \label{eq:inv_deriv}
+\end{equation}
+
+\textit{Proof:} Start from $A_{IM}(A^{-1})_{MJ} = \delta_{IJ}$. Differentiate both sides with respect to $A_{KL}$:
+\begin{equation}
+    \delta_{IK}\delta_{ML}(A^{-1})_{MJ} + A_{IM}\frac{\partial(A^{-1})_{MJ}}{\partial A_{KL}} = 0
+\end{equation}
+\begin{equation}
+    (A^{-1})_{LJ}\delta_{IK} + A_{IM}\frac{\partial(A^{-1})_{MJ}}{\partial A_{KL}} = 0
+\end{equation}
+Multiply by $(A^{-1})_{NI}$:
+\begin{equation}
+    (A^{-1})_{NK}(A^{-1})_{LJ} + \delta_{NM}\frac{\partial(A^{-1})_{MJ}}{\partial A_{KL}} = 0
+\end{equation}
+\begin{equation}
+    \frac{\partial(A^{-1})_{NJ}}{\partial A_{KL}} = -(A^{-1})_{NK}(A^{-1})_{LJ} \quad \square
+\end{equation}
+
+For \textbf{symmetric} $\mathbf{C}$ ($(C^{-1})_{LJ} = (C^{-1})_{JL}$), and accounting for the symmetry of $C_{KL} = C_{LK}$:
+\begin{equation}
+    \frac{\partial(C^{-1})_{IJ}}{\partial C_{KL}} = -\frac{1}{2}\left[(C^{-1})_{IK}(C^{-1})_{JL} + (C^{-1})_{IL}(C^{-1})_{JK}\right]
+    \label{eq:inv_deriv_sym}
+\end{equation}
+
+The symmetrized form ensures $\mathcal{C}_{IJKL} = \mathcal{C}_{IJLK}$.
+
+\textbf{Combining:} $2\frac{\partial S_{IJ}}{\partial C_{KL}}$ gives:
+\begin{equation}
+    \mathcal{C}_{IJKL} = \lambda(C^{-1})_{IJ}(C^{-1})_{KL} - (\lambda\ln J - \mu)\left[(C^{-1})_{IK}(C^{-1})_{JL} + (C^{-1})_{IL}(C^{-1})_{JK}\right]
+\end{equation}
+
+In tensor notation:
+\begin{equation}
+    \boxed{\mathcal{C} = \lambda\,\mathbf{C}^{-1}\otimes\mathbf{C}^{-1} - 2(\lambda\ln J - \mu)\,\mathbf{C}^{-1}\odot\mathbf{C}^{-1}}
+    \label{eq:6.32}
+\end{equation}
+
+where $(\mathbf{C}^{-1}\odot\mathbf{C}^{-1})_{IJKL} = \frac{1}{2}[(C^{-1})_{IK}(C^{-1})_{JL} + (C^{-1})_{IL}(C^{-1})_{JK}]$ denotes the symmetrized tensor product.
+
+\begin{remark}{Verification at $\mathbf{F} = \mathbf{I}$}{C_at_identity}
+At $\mathbf{F} = \mathbf{I}$: $\mathbf{C}^{-1} = \mathbf{I}$, $J = 1$, $\ln J = 0$. So:
+\begin{equation}
+    \mathcal{C}_{IJKL}\big|_{\mathbf{F}=\mathbf{I}} = \lambda\delta_{IJ}\delta_{KL} + \mu(\delta_{IK}\delta_{JL} + \delta_{IL}\delta_{JK})
+\end{equation}
+This coincides with the \textbf{St.\ Venant--Kirchhoff elasticity tensor}, which in turn equals the classical linear elastic stiffness tensor. $\checkmark$
+\end{remark}
+
+\subsubsection{Derivation of the Spatial Elasticity Tensor \texorpdfstring{$\mathbf{c}$}{c}}
+
+Using the push-forward $c_{ijkl} = J^{-1}F_{iI}F_{jJ}F_{kK}F_{lL}\,\mathcal{C}_{IJKL}$:
+
+\textbf{Term 1:} Push-forward of $\lambda(C^{-1})_{IJ}(C^{-1})_{KL}$:
+\begin{align}
+    J^{-1}F_{iI}F_{jJ}\lambda(C^{-1})_{IJ}\cdot F_{kK}F_{lL}(C^{-1})_{KL} &= \frac{\lambda}{J}\underbrace{F_{iI}(C^{-1})_{IJ}F_{jJ}}_{=\delta_{ij}}\underbrace{F_{kK}(C^{-1})_{KL}F_{lL}}_{=\delta_{kl}} \nonumber\\
+    &= \frac{\lambda}{J}\delta_{ij}\delta_{kl}
+\end{align}
+
+\textbf{Term 2:} Push-forward of $-2(\lambda\ln J - \mu)\frac{1}{2}[(C^{-1})_{IK}(C^{-1})_{JL} + (C^{-1})_{IL}(C^{-1})_{JK}]$:
+
+For the first part:
+\begin{align}
+    J^{-1}F_{iI}F_{jJ}F_{kK}F_{lL}(C^{-1})_{IK}(C^{-1})_{JL} &= J^{-1}\underbrace{F_{iI}(C^{-1})_{IK}F_{kK}}_{=\delta_{ik}}\underbrace{F_{jJ}(C^{-1})_{JL}F_{lL}}_{=\delta_{jl}} \nonumber\\
+    &= J^{-1}\delta_{ik}\delta_{jl}
+\end{align}
+
+Similarly, the second part gives $J^{-1}\delta_{il}\delta_{jk}$.
+
+Combining with the factor $-(\lambda\ln J - \mu)$:
+\begin{equation}
+    -\frac{\lambda\ln J - \mu}{J}(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk})
+\end{equation}
+
+\textbf{Complete spatial elasticity tensor:}
+\begin{equation}
+    \boxed{c_{ijkl} = \frac{\lambda}{J}\delta_{ij}\delta_{kl} - \frac{\lambda\ln J - \mu}{J}(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk})}
+    \label{eq:6.33}
+\end{equation}
+
+In symbolic notation:
+\begin{equation}
+    \boxed{\mathbf{c} = \frac{\lambda}{J}\mathbf{I}\otimes\mathbf{I} + \frac{2(\mu - \lambda\ln J)}{J}\,\mathbf{i}}
+    \label{eq:6.34}
+\end{equation}
+where $\mathbf{i}$ is the fourth-order symmetric identity tensor with components $i_{ijkl} = \frac{1}{2}(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk})$.
+
+\begin{remark}{Verification at $\mathbf{F} = \mathbf{I}$}{c_at_identity}
+At $\mathbf{F} = \mathbf{I}$, $J = 1$, $\ln J = 0$:
+\begin{equation}
+    c_{ijkl}\big|_{\mathbf{F}=\mathbf{I}} = \lambda\delta_{ij}\delta_{kl} + \mu(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk})
+\end{equation}
+This is the \textbf{classical isotropic linear elastic stiffness tensor}, confirming consistency with Hooke's law. $\checkmark$
+\end{remark}
+
+\begin{example}{Simple Tension/Compression of Neo-Hookean Material (Example 6.1)}{neohookean_tension}
+Consider a Neo-Hookean block subjected to \textbf{uniaxial stress} $\sigma_{11} = \sigma$, $\sigma_{22} = \sigma_{33} = 0$ with principal stretches $\lambda_1 = \lambda$ and $\lambda_2 = \lambda_3$ (by symmetry).
+
+\textbf{Step 1: Deformation gradient and left Cauchy--Green tensor.}
+
+For uniaxial deformation along direction 1:
+\begin{equation}
+    \mathbf{F} = \text{diag}(\lambda_1, \lambda_2, \lambda_3), \quad \mathbf{b} = \text{diag}(\lambda_1^2, \lambda_2^2, \lambda_3^2)
+\end{equation}
+
+\textbf{Step 2: Use $\sigma_{22} = 0$ to find $\lambda_2$.}
+
+From Equation~\eqref{eq:6.31}, the Cauchy stress components are:
+\begin{equation}
+    \sigma_{\alpha\alpha} = \frac{\mu}{J}\lambda_\alpha^2 + \frac{1}{J}(\lambda\ln J - \mu) \quad (\text{no sum on }\alpha)
+\end{equation}
+
+Setting $\sigma_{22} = 0$:
+\begin{equation}
+    \frac{\mu}{J}\lambda_2^2 + \frac{1}{J}(\lambda\ln J - \mu) = 0 \implies \mu\lambda_2^2 = \mu - \lambda\ln J
+    \label{eq:ex_neo1}
+\end{equation}
+
+\textbf{Step 3: Use the symmetry condition.}
+
+With $\lambda_2 = \lambda_3$ and $J = \lambda_1\lambda_2^2$:
+\begin{equation}
+    \ln J = \ln\lambda_1 + 2\ln\lambda_2
+\end{equation}
+
+From Equation~\eqref{eq:ex_neo1}: $\lambda_2^2 = 1 - \frac{\lambda}{\mu}(\ln\lambda_1 + 2\ln\lambda_2)$
+
+This is a nonlinear equation for $\lambda_2$ given $\lambda_1$, which must be solved iteratively in general.
+
+\textbf{Step 4: Small strain limit.}
+
+Setting $\lambda_1 = 1 + \varepsilon$ with $\varepsilon \ll 1$: $\lambda_2 \approx 1 - \nu\varepsilon$ where $\nu = \frac{\lambda}{2(\lambda + \mu)}$ is Poisson's ratio, and $\sigma \approx E\varepsilon$ where $E = \frac{\mu(3\lambda + 2\mu)}{\lambda + \mu}$ is Young's modulus. This confirms the expected linear elastic limit.
+\end{example}
+
+\begin{example}{Simple Shear of Neo-Hookean Material (Example 6.2)}{neohookean_shear}
+Consider the \textbf{simple shear} deformation: $x_1 = X_1 + \gamma X_2$, $x_2 = X_2$, $x_3 = X_3$, where $\gamma$ is the shear strain.
+
+\textbf{Step 1: Deformation gradient.}
+\begin{equation}
+    \mathbf{F} = \begin{pmatrix} 1 & \gamma & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}, \quad J = \det\mathbf{F} = 1
+\end{equation}
+Simple shear is \textbf{isochoric} --- volume-preserving.
+
+\textbf{Step 2: Left Cauchy--Green tensor.}
+\begin{equation}
+    \mathbf{b} = \mathbf{F}\mathbf{F}^T = \begin{pmatrix} 1+\gamma^2 & \gamma & 0 \\ \gamma & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+\end{equation}
+
+\textbf{Step 3: Cauchy stress from Equation~\eqref{eq:6.31} with $J = 1$, $\ln J = 0$:}
+\begin{equation}
+    \bm{\sigma} = \mu(\mathbf{b} - \mathbf{I}) = \mu\begin{pmatrix} \gamma^2 & \gamma & 0 \\ \gamma & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}
+\end{equation}
+
+\textbf{Key observations:}
+\begin{itemize}
+    \item The shear stress is $\sigma_{12} = \mu\gamma$ --- \textbf{linear in $\gamma$}, just like linear elasticity.
+    \item There is a \textbf{normal stress} $\sigma_{11} = \mu\gamma^2$ even though the deformation is ``pure shear.'' This is the \textbf{Poynting effect} --- a purely nonlinear phenomenon absent in linear elasticity. It means that to maintain simple shear, normal tractions must be applied.
+    \item $\sigma_{22} = \sigma_{33} = 0$, so the $\sigma_{11}$ normal stress is a pure tensile effect in the shear direction.
+\end{itemize}
+\end{example}
+
+\newpage
+%======================================================================
+\section{Incompressible and Nearly Incompressible Materials (Section 6.5)}
+%======================================================================
+
+\begin{tcolorbox}[colback=cyan!5, colframe=cyan!60!black, title=\textbf{Why Incompressibility? --- Rubber and Biological Tissues Barely Change Volume}, breakable]
+\textbf{Physical motivation:} Many materials --- rubber, soft biological tissues, metals undergoing plastic flow --- deform with little or no volume change ($J \approx 1$). The bulk modulus is typically $10^3$--$10^4$ times larger than the shear modulus.
+
+\textbf{The solution --- Deviatoric/Volumetric Split:}
+$\Psi(\mathbf{C}) = \hat{\Psi}(\mathbf{C}) + U(J)$
+separates shape change from volume change, enabling proper numerical treatment.
+\end{tcolorbox}
+
+%----------------------------------------------------------------------
+\subsection{Incompressible Elasticity (Section 6.5.1)}
+%----------------------------------------------------------------------
+
+For incompressible materials ($J = 1$, $\dot{J} = 0$), the constraint $\mathbf{C}^{-1}:\dot{\mathbf{C}} = 0$ means $\dot{\mathbf{C}}$ is not arbitrary. By Lagrange multiplier theory:
+\begin{equation}
+    \boxed{\mathbf{S} = 2\frac{\partial\hat{\Psi}(\mathbf{C})}{\partial\mathbf{C}} + pJ\mathbf{C}^{-1}}
+    \label{eq:6.50}
+\end{equation}
+where $p$ is the hydrostatic pressure (Lagrange multiplier), and $\hat{\Psi}(\mathbf{C}) = \Psi(III_C^{-1/3}\mathbf{C})$ is the distortional energy (homogeneous of order 0 in $\mathbf{C}$).
+
+%----------------------------------------------------------------------
+\subsection{Incompressible Neo-Hookean Material (Section 6.5.2)}
+%----------------------------------------------------------------------
+
+With $\hat{\Psi}(\mathbf{C}) = \frac{1}{2}\mu(\text{tr}\,\hat{\mathbf{C}} - 3)$ where $\hat{\mathbf{C}} = III_C^{-1/3}\mathbf{C}$:
+\begin{equation}
+    \mathbf{S} = \mu\,III_C^{-1/3}\left(\mathbf{I} - \frac{1}{3}I_C\mathbf{C}^{-1}\right) + pJ\mathbf{C}^{-1}
+    \label{eq:6.54}
+\end{equation}
+
+Cauchy stress:
+\begin{equation}
+    \boxed{\bm{\sigma} = \bm{\sigma}' + p\mathbf{I}; \qquad \bm{\sigma}' = \mu J^{-5/3}\left(\mathbf{b} - \frac{1}{3}I_b\mathbf{I}\right)}
+    \label{eq:6.55}
+\end{equation}
+
+Elasticity tensors:
+\begin{align}
+    \hat{\mathbf{c}} &= 2\mu J^{-5/3}\left[\frac{1}{3}I_b\mathbf{i} - \frac{1}{3}\mathbf{b}\otimes\mathbf{I} - \frac{1}{3}\mathbf{I}\otimes\mathbf{b} + \frac{1}{9}I_b\mathbf{I}\otimes\mathbf{I}\right] \label{eq:6.59a}\\
+    \mathbf{c}_p &= p\left[\mathbf{I}\otimes\mathbf{I} - 2\mathbf{i}\right] \label{eq:6.59b}
+\end{align}
+
+%----------------------------------------------------------------------
+\subsection{Nearly Incompressible Materials (Section 6.5.3)}
+%----------------------------------------------------------------------
+
+Adding a volumetric penalty: $\Psi(\mathbf{C}) = \hat{\Psi}(\mathbf{C}) + U(J)$, with $U(J) = \frac{1}{2}\kappa(J-1)^2$:
+\begin{equation}
+    p = \frac{dU}{dJ} = \kappa(J-1)
+    \label{eq:6.64}
+\end{equation}
+
+Complete spatial elasticity tensor: $\mathbf{c} = \hat{\mathbf{c}} + \mathbf{c}_p + \mathbf{c}_\kappa$ where $\mathbf{c}_\kappa = \kappa J\,\mathbf{I}\otimes\mathbf{I}$.
+
+\begin{remark}{Initial Elasticity Tensor (Remark 6.3)}{initial_c}
+At $\mathbf{F} = \mathbf{I}$, $J = 1$, $p = 0$:
+$\mathbf{c} = (\kappa - \frac{2}{3}\mu)\mathbf{I}\otimes\mathbf{I} + 2\mu\mathbf{i}$, coinciding with $\lambda = \kappa - \frac{2}{3}\mu$.
+\end{remark}
+
+\newpage
+%======================================================================
+\section{Isotropic Elasticity in Principal Directions (Section 6.6)}
+%======================================================================
+
+\begin{tcolorbox}[colback=yellow!5, colframe=yellow!70!black, title=\textbf{Why Principal Directions? --- From Tensors to Scalars}, breakable]
+For isotropic materials, the principal directions of stress coincide with those of strain. The full tensor relationship reduces to \textbf{three scalar equations} relating principal stresses to principal stretches. This is natural for experiments and connects directly to linear elasticity.
+\end{tcolorbox}
+
+%----------------------------------------------------------------------
+\subsection{Material Description (Section 6.6.1)}
+%----------------------------------------------------------------------
+
+Using spectral decomposition $\mathbf{C} = \sum_\alpha\lambda_\alpha^2\mathbf{N}_\alpha\otimes\mathbf{N}_\alpha$:
+\begin{equation}
+    \boxed{\mathbf{S} = \sum_{\alpha=1}^{3}S_{\alpha\alpha}\,\mathbf{N}_\alpha\otimes\mathbf{N}_\alpha; \qquad S_{\alpha\alpha} = 2\frac{\partial\Psi}{\partial\lambda_\alpha^2}}
+    \label{eq:6.77}
+\end{equation}
+
+%----------------------------------------------------------------------
+\subsection{Spatial Description (Section 6.6.2)}
+%----------------------------------------------------------------------
+
+Using $\mathbf{F}\mathbf{N}_\alpha = \lambda_\alpha\mathbf{n}_\alpha$:
+\begin{equation}
+    \boxed{\sigma_{\alpha\alpha} = \frac{\lambda_\alpha}{J}\frac{\partial\Psi}{\partial\lambda_\alpha} = \frac{1}{J}\frac{\partial\Psi}{\partial\ln\lambda_\alpha}}
+    \label{eq:6.79}
+\end{equation}
+
+%----------------------------------------------------------------------
+\subsection{Elasticity Tensors (Sections 6.6.3--6.6.4)}
+%----------------------------------------------------------------------
+
+Material elasticity tensor in principal directions:
+\begin{equation}
+    \mathcal{C} = \sum_{\alpha,\beta}4\frac{\partial^2\Psi}{\partial\lambda_\alpha^2\partial\lambda_\beta^2}\mathbb{N}_{\alpha\alpha\beta\beta} + \sum_{\alpha\neq\beta}\frac{S_{\alpha\alpha} - S_{\beta\beta}}{\lambda_\alpha^2 - \lambda_\beta^2}(\mathbb{N}_{\alpha\beta\alpha\beta} + \mathbb{N}_{\alpha\beta\beta\alpha})
+    \label{eq:6.86}
+\end{equation}
+
+For equal stretches ($\lambda_\alpha = \lambda_\beta$), use L'H\^{o}pital's rule.
+
+%----------------------------------------------------------------------
+\subsection{Stretch-Based Material (Section 6.6.5)}
+%----------------------------------------------------------------------
+
+\begin{equation}
+    \Psi = \mu\sum_\alpha(\ln\lambda_\alpha)^2 + \frac{\lambda}{2}(\ln J)^2; \qquad \sigma_{\alpha\alpha} = \frac{2\mu}{J}\ln\lambda_\alpha + \frac{\lambda}{J}\ln J
+    \label{eq:6.92_94}
+\end{equation}
+
+This is the exact finite-strain generalization of $\sigma = \lambda\,\text{tr}\,\bm{\varepsilon} + 2\mu\varepsilon$.
+
+%----------------------------------------------------------------------
+\subsection{Plane Strain, Plane Stress, Uniaxial (Sections 6.6.7--6.6.8)}
+%----------------------------------------------------------------------
+
+\textbf{Plane strain} ($\lambda_3 = 1$): $\Psi(\lambda_1,\lambda_2) = \mu[(\ln\lambda_1)^2+(\ln\lambda_2)^2] + \frac{\lambda}{2}(\ln j)^2$.
+
+\textbf{Plane stress} ($\sigma_{33} = 0$): $\ln\lambda_3 = -\frac{\lambda}{\lambda+2\mu}\ln j$, effective $\bar{\lambda} = \frac{2\mu\lambda}{\lambda+2\mu}$.
+
+\textbf{Uniaxial rod}: $\sigma_{11} = \frac{E}{J}\ln\lambda_1$, $E = \frac{\mu(2\mu+3\lambda)}{\lambda+\mu}$, $J = \lambda_1^{1-2\nu}$.
+
+\newpage
+%======================================================================
+\section{Summary of Key Results}
+%======================================================================
+
+\begin{tcolorbox}[colback=blue!5, colframe=blue!75!black, title=Summary: Hyperelasticity Framework]
+
+\textbf{1. General Hyperelasticity:}
+\begin{align}
+    \mathbf{P} &= \frac{\partial\Psi}{\partial\mathbf{F}}, \qquad \mathbf{S} = 2\frac{\partial\Psi}{\partial\mathbf{C}} = \frac{\partial\Psi}{\partial\mathbf{E}}
+\end{align}
+
+\textbf{2. Elasticity Tensors:}
+\begin{align}
+    \text{Material:} \quad \mathcal{C} &= 4\frac{\partial^2\Psi}{\partial\mathbf{C}\partial\mathbf{C}}, \quad D\mathbf{S}[\mathbf{u}] = \mathcal{C} : D\mathbf{E}[\mathbf{u}] \\
+    \text{Spatial:} \quad c_{ijkl} &= J^{-1}F_{iI}F_{jJ}F_{kK}F_{lL}\mathcal{C}_{IJKL}
+\end{align}
+
+\textbf{3. Isotropic:} $\mathbf{S} = 2\Psi_I\mathbf{I} + 4\Psi_{II}\mathbf{C} + 2J^2\Psi_{III}\mathbf{C}^{-1}$
+
+\textbf{4. Neo-Hookean:} $\Psi = \frac{\mu}{2}(I_C-3) - \mu\ln J + \frac{\lambda}{2}(\ln J)^2$
+
+\textbf{5. Nearly Incompressible:} $\Psi = \hat{\Psi}(\mathbf{C}) + U(J)$, $p = dU/dJ$
+
+\textbf{6. Principal Directions:} $\sigma_{\alpha\alpha} = \frac{1}{J}\frac{\partial\Psi}{\partial\ln\lambda_\alpha}$
+\end{tcolorbox}
+
+\newpage
+%======================================================================
+\section*{Appendix: Detailed Proofs for the Compressible Neo-Hookean Model}
+\addcontentsline{toc}{section}{Appendix: Detailed Proofs for Neo-Hookean Model}
+%======================================================================
+
+\begin{tcolorbox}[colback=gray!5, colframe=gray!70!black, title=\textbf{Purpose of This Appendix}, breakable]
+This appendix provides \textbf{fully detailed, step-by-step proofs} for the key results of the compressible Neo-Hookean model (Section 6.4.3), using both \textbf{index (Einstein) notation} and \textbf{tensor notation}. We prove:
+\begin{enumerate}
+    \item The derivative of the inverse of a symmetric tensor: $\frac{\partial(C^{-1})_{IJ}}{\partial C_{KL}}$.
+    \item The derivation of $\mathbf{S}$ from $\Psi$ (Eq.~6.27 $\to$ 6.28).
+    \item The equivalence of $\mathbf{S}$ (Eq.~6.28) and $\bm{\sigma}$ (Eq.~6.29) via push-forward.
+    \item The material elasticity tensor $\mathcal{C}$ (Eq.~6.30).
+    \item The spatial elasticity tensor $\mathbf{c}$ (Eq.~6.38).
+\end{enumerate}
+\textbf{Convention:} We reference the \textit{book's} equation numbers (6.27--6.38) and our \textit{document's} internal labels in parallel.
+\end{tcolorbox}
+
+%----------------------------------------------------------------------
+\subsection*{A.1\quad Derivative of the Inverse of a Symmetric Tensor}
+\addcontentsline{toc}{subsection}{A.1 Derivative of the Inverse of a Symmetric Tensor}
+%----------------------------------------------------------------------
+
+This fundamental identity is needed in all subsequent proofs.
+
+\begin{tcolorbox}[colback=red!3, colframe=red!60!black, title=\textbf{Theorem: Derivative of Tensor Inverse}, breakable]
+\textbf{(a) General (non-symmetric) case:} For any invertible tensor $\mathbf{A}$ with components $A_{IJ}$:
+\begin{equation}
+    \boxed{\frac{\partial(A^{-1})_{PQ}}{\partial A_{MN}} = -(A^{-1})_{PM}(A^{-1})_{NQ}}
+    \label{eq:A_inv_gen}
+\end{equation}
+
+\textbf{(b) Symmetric case:} If $\mathbf{C}$ is symmetric ($C_{IJ} = C_{JI}$, hence $(C^{-1})_{IJ} = (C^{-1})_{JI}$):
+\begin{equation}
+    \boxed{\frac{\partial(C^{-1})_{IJ}}{\partial C_{MN}} = -\frac{1}{2}\left[(C^{-1})_{IM}(C^{-1})_{JN} + (C^{-1})_{IN}(C^{-1})_{JM}\right]}
+    \label{eq:A_inv_sym}
+\end{equation}
+\end{tcolorbox}
+
+\subsubsection*{Proof of (a): General Case}
+
+The defining property of the inverse is $A_{IR}(A^{-1})_{RJ} = \delta_{IJ}$. Differentiating both sides with respect to $A_{MN}$ using the product rule:
+\begin{equation}
+    \frac{\partial A_{IR}}{\partial A_{MN}}\cdot(A^{-1})_{RJ} + A_{IR}\cdot\frac{\partial(A^{-1})_{RJ}}{\partial A_{MN}} = 0
+\end{equation}
+
+Since the components of $\mathbf{A}$ are independent, $\frac{\partial A_{IR}}{\partial A_{MN}} = \delta_{IM}\delta_{RN}$. Substituting and contracting the dummy index $R$ via $\delta_{RN}$:
+\begin{equation}
+    \delta_{IM}(A^{-1})_{NJ} + A_{IR}\frac{\partial(A^{-1})_{RJ}}{\partial A_{MN}} = 0
+\end{equation}
+
+To isolate the unknown derivative, multiply both sides by $(A^{-1})_{PI}$ and sum over $I$. The second term becomes $(A^{-1})_{PI}A_{IR} = \delta_{PR}$, so $\delta_{PR}\frac{\partial(A^{-1})_{RJ}}{\partial A_{MN}} = \frac{\partial(A^{-1})_{PJ}}{\partial A_{MN}}$. The first term becomes $(A^{-1})_{PI}\delta_{IM} = (A^{-1})_{PM}$. Therefore:
+\begin{equation}
+    (A^{-1})_{PM}(A^{-1})_{NJ} + \frac{\partial(A^{-1})_{PJ}}{\partial A_{MN}} = 0
+\end{equation}
+\begin{equation}
+    \boxed{\frac{\partial(A^{-1})_{PJ}}{\partial A_{MN}} = -(A^{-1})_{PM}(A^{-1})_{NJ}} \qquad \square
+\end{equation}
+
+\begin{remark}{Index Structure Check}{index_check}
+On the left, the free indices are $P, J, M, N$. On the right: $(A^{-1})_{PM}$ carries $P, M$ and $(A^{-1})_{NJ}$ carries $N, J$. Total free indices: $P, J, M, N$ --- consistent. $\checkmark$
+\end{remark}
+
+\subsubsection*{Proof of (b): Symmetric Case}
+
+When $\mathbf{C}$ is symmetric ($C_{MN} = C_{NM}$), only 6 of the 9 components are independent. The non-symmetric formula gives $-(C^{-1})_{IM}(C^{-1})_{NJ}$, which is \textbf{not} symmetric in $(M, N)$.
+
+\textbf{Method 1 (Direct):} Start from $C_{IL}(C^{-1})_{LJ} = \delta_{IJ}$ and take the total differential:
+\begin{equation}
+    dC_{IL}\,(C^{-1})_{LJ} + C_{IL}\,d(C^{-1})_{LJ} = 0
+\end{equation}
+
+For symmetric $\mathbf{C}$, the increment is $dC_{IL} = \frac{1}{2}(\delta_{IM}\delta_{LN} + \delta_{IN}\delta_{LM})\,dC_{MN}$, which correctly captures that perturbing entry $(M,N)$ also perturbs $(N,M)$. Substituting and contracting $L$:
+\begin{equation}
+    \frac{1}{2}\Big[\delta_{IM}(C^{-1})_{NJ} + \delta_{IN}(C^{-1})_{MJ}\Big]dC_{MN} + C_{IL}\,d(C^{-1})_{LJ} = 0
+\end{equation}
+
+Multiplying by $(C^{-1})_{PI}$ and summing over $I$ (using $C_{IL}(C^{-1})_{PI} = \delta_{PL}$):
+\begin{equation}
+    \frac{1}{2}\Big[(C^{-1})_{PM}(C^{-1})_{NJ} + (C^{-1})_{PN}(C^{-1})_{MJ}\Big]dC_{MN} + d(C^{-1})_{PJ} = 0
+\end{equation}
+
+Since this holds for arbitrary symmetric $dC_{MN}$, renaming $P \to I$:
+\begin{equation}
+    \boxed{\frac{\partial(C^{-1})_{IJ}}{\partial C_{MN}} = -\frac{1}{2}\Big[(C^{-1})_{IM}(C^{-1})_{JN} + (C^{-1})_{IN}(C^{-1})_{JM}\Big]} \qquad \square
+\end{equation}
+
+\textbf{Method 2 (Averaging):} Symmetrize the non-symmetric result by averaging over the $(M, N)$ swap:
+\begin{align}
+    \frac{\partial(C^{-1})_{IJ}}{\partial C_{MN}} &= \frac{1}{2}\Big[-(C^{-1})_{IM}(C^{-1})_{NJ} - (C^{-1})_{IN}(C^{-1})_{MJ}\Big] \nonumber\\
+    &= -\frac{1}{2}\Big[(C^{-1})_{IM}(C^{-1})_{JN} + (C^{-1})_{IN}(C^{-1})_{JM}\Big] \quad \checkmark
+\end{align}
+where we used $(C^{-1})_{NJ} = (C^{-1})_{JN}$ (symmetry). $\square$
+
+\begin{remark}{Symmetry Verification}{sym_verify}
+\textbf{Check 1 ($M \leftrightarrow N$):} Swap gives $-\frac{1}{2}[(C^{-1})_{IN}(C^{-1})_{JM} + (C^{-1})_{IM}(C^{-1})_{JN}]$: same expression. $\checkmark$
+
+\textbf{Check 2 ($I \leftrightarrow J$):} Swap gives $-\frac{1}{2}[(C^{-1})_{JM}(C^{-1})_{IN} + (C^{-1})_{JN}(C^{-1})_{IM}]$: same. $\checkmark$
+
+\textbf{Check 3 ($\mathbf{C} = \mathbf{I}$):} $(C^{-1})_{AB} = \delta_{AB}$, giving $-\frac{1}{2}(\delta_{IM}\delta_{JN} + \delta_{IN}\delta_{JM}) = -\mathbb{I}^s_{IJMN}$. $\checkmark$
+\end{remark}
+
+\newpage
+%----------------------------------------------------------------------
+\subsection*{A.2\quad Proof of Eq.~6.28: Derivation of \texorpdfstring{$\mathbf{S}$}{S} from \texorpdfstring{$\Psi$}{Psi} (Eq.~6.27)}
+\addcontentsline{toc}{subsection}{A.2 Proof of Eq. 6.28: S from Psi}
+%----------------------------------------------------------------------
+
+\begin{tcolorbox}[colback=blue!3, colframe=blue!60!black, title=\textbf{Goal}, breakable]
+Given the compressible Neo-Hookean strain energy function (Eq.~6.27 of the book, Eq.~\eqref{eq:6.29} of this document):
+\begin{equation}
+    \Psi = \frac{\mu}{2}(I_C - 3) - \mu\ln J + \frac{\lambda}{2}(\ln J)^2
+    \tag{6.27}
+\end{equation}
+derive the second Piola--Kirchhoff stress $S_{IJ} = 2\frac{\partial\Psi}{\partial C_{IJ}}$ in full index notation.
+\end{tcolorbox}
+
+\textbf{Proof.} We write $\Psi$ entirely in terms of $C_{AB}$. Since $I_C = C_{KK}$ and $J = (\det\mathbf{C})^{1/2}$, hence $\ln J = \frac{1}{2}\ln\det\mathbf{C}$:
+\begin{equation}
+    \Psi = \frac{\mu}{2}(C_{KK} - 3) - \frac{\mu}{2}\ln\det\mathbf{C} + \frac{\lambda}{8}(\ln\det\mathbf{C})^2
+\end{equation}
+
+We compute $\frac{\partial\Psi}{\partial C_{IJ}}$ by differentiating each of the three contributions.
+
+\textbf{First contribution:} $\frac{\partial}{\partial C_{IJ}}\left[\frac{\mu}{2}C_{KK}\right]$. Since $C_{KK} = C_{11} + C_{22} + C_{33}$, the derivative is $\frac{\mu}{2}\frac{\partial C_{KK}}{\partial C_{IJ}} = \frac{\mu}{2}\delta_{KI}\delta_{KJ} = \frac{\mu}{2}\delta_{IJ}$.
+
+\textbf{Second contribution:} $\frac{\partial}{\partial C_{IJ}}\left[-\frac{\mu}{2}\ln\det\mathbf{C}\right]$. By the chain rule:
+\begin{equation}
+    \frac{\partial(\ln\det\mathbf{C})}{\partial C_{IJ}} = \frac{1}{\det\mathbf{C}}\cdot\frac{\partial(\det\mathbf{C})}{\partial C_{IJ}} = \frac{1}{\det\mathbf{C}}\cdot(\det\mathbf{C})(C^{-1})_{IJ} = (C^{-1})_{IJ}
+\end{equation}
+where Jacobi's formula $\frac{\partial(\det\mathbf{C})}{\partial C_{IJ}} = (\det\mathbf{C})(C^{-1})_{IJ}$ was used (proved in Section~6.4.1). Therefore this contribution is $-\frac{\mu}{2}(C^{-1})_{IJ}$.
+
+\textbf{Third contribution:} $\frac{\partial}{\partial C_{IJ}}\left[\frac{\lambda}{8}(\ln\det\mathbf{C})^2\right]$. Using the chain rule with $u = \ln\det\mathbf{C}$:
+\begin{equation}
+    \frac{\partial}{\partial C_{IJ}}\left[\frac{\lambda}{8}u^2\right] = \frac{\lambda}{8}\cdot 2u\cdot\frac{\partial u}{\partial C_{IJ}} = \frac{\lambda}{4}(\ln\det\mathbf{C})(C^{-1})_{IJ} = \frac{\lambda}{2}(\ln J)(C^{-1})_{IJ}
+\end{equation}
+where $\ln\det\mathbf{C} = 2\ln J$.
+
+\textbf{Assembly of $\frac{\partial\Psi}{\partial C_{IJ}}$:} Collecting all three contributions:
+\begin{equation}
+    \frac{\partial\Psi}{\partial C_{IJ}} = \frac{\mu}{2}\delta_{IJ} - \frac{\mu}{2}(C^{-1})_{IJ} + \frac{\lambda}{2}(\ln J)(C^{-1})_{IJ}
+\end{equation}
+
+\textbf{Multiplication by 2} to obtain $S_{IJ} = 2\frac{\partial\Psi}{\partial C_{IJ}}$:
+\begin{align}
+    S_{IJ} &= \mu\delta_{IJ} - \mu(C^{-1})_{IJ} + \lambda(\ln J)(C^{-1})_{IJ} \nonumber\\
+    &= \mu\delta_{IJ} + (\lambda\ln J - \mu)(C^{-1})_{IJ}
+\end{align}
+
+In tensor notation:
+\begin{equation}
+    \boxed{\mathbf{S} = \mu\mathbf{I} + (\lambda\ln J - \mu)\mathbf{C}^{-1} = \mu(\mathbf{I} - \mathbf{C}^{-1}) + \lambda(\ln J)\mathbf{C}^{-1}}
+    \tag{6.28}
+\end{equation}
+
+\textbf{Verification at $\mathbf{F} = \mathbf{I}$:} At identity, $\mathbf{C} = \mathbf{I}$, $\mathbf{C}^{-1} = \mathbf{I}$, $J = 1$, $\ln J = 0$, so $S_{IJ} = \mu\delta_{IJ} + (0 - \mu)\delta_{IJ} = 0$. The stress vanishes in the undeformed state. $\checkmark$ \hfill $\square$
+
+\newpage
+%----------------------------------------------------------------------
+\subsection*{A.3\quad Proof: Push-Forward of Eq.~6.28 Yields Eq.~6.29}
+\addcontentsline{toc}{subsection}{A.3 Proof: Push-Forward of Eq. 6.28 Yields Eq. 6.29}
+%----------------------------------------------------------------------
+
+\begin{tcolorbox}[colback=blue!3, colframe=blue!60!black, title=\textbf{Goal}, breakable]
+Show that applying the push-forward $\sigma_{ij} = J^{-1}F_{iI}S_{IJ}F_{jJ}$ to $S_{IJ} = \mu\delta_{IJ} + (\lambda\ln J - \mu)(C^{-1})_{IJ}$ yields the Cauchy stress $\sigma_{ij} = \frac{\mu}{J}(b_{ij} - \delta_{ij}) + \frac{\lambda}{J}(\ln J)\delta_{ij}$.
+\end{tcolorbox}
+
+\textbf{Proof.} Substituting $S_{IJ}$ into the push-forward formula and distributing:
+\begin{align}
+    \sigma_{ij} &= J^{-1}F_{iI}\Big[\mu\delta_{IJ} + (\lambda\ln J - \mu)(C^{-1})_{IJ}\Big]F_{jJ} \nonumber\\
+    &= \frac{\mu}{J}\,F_{iI}\delta_{IJ}F_{jJ} + \frac{\lambda\ln J - \mu}{J}\,F_{iI}(C^{-1})_{IJ}F_{jJ}
+    \label{eq:sigma_expand}
+\end{align}
+
+The first contraction evaluates to $F_{iI}\delta_{IJ}F_{jJ} = F_{iI}F_{jI} = b_{ij}$, where we used the Kronecker delta to set $J = I$ and recognized the definition of the left Cauchy--Green tensor $b_{ij} = F_{iK}F_{jK}$.
+
+The second contraction requires $F_{iI}(C^{-1})_{IJ}F_{jJ}$. Writing $\mathbf{C}^{-1} = \mathbf{F}^{-1}\mathbf{F}^{-T}$, i.e., $(C^{-1})_{IJ} = (F^{-1})_{IK}(F^{-1})_{JK}$:
+\begin{align}
+    F_{iI}(C^{-1})_{IJ}F_{jJ} &= F_{iI}(F^{-1})_{IK}(F^{-1})_{JK}F_{jJ} \nonumber\\
+    &= \underbrace{F_{iI}(F^{-1})_{IK}}_{\delta_{iK}}\;\underbrace{F_{jJ}(F^{-1})_{JK}}_{\delta_{jK} \text{ (since }(F^{-1})_{JK} = (F^{-T})_{KJ}\text{, giving }(F^{-T}F^T)_{Kj} = \delta_{Kj}\text{)}} \nonumber\\
+    &= \delta_{iK}\delta_{jK} = \delta_{ij}
+\end{align}
+
+Substituting both results back into Equation~\eqref{eq:sigma_expand}:
+\begin{align}
+    \sigma_{ij} &= \frac{\mu}{J}b_{ij} + \frac{\lambda\ln J - \mu}{J}\delta_{ij} = \frac{\mu}{J}b_{ij} - \frac{\mu}{J}\delta_{ij} + \frac{\lambda\ln J}{J}\delta_{ij} \nonumber\\
+    &= \frac{\mu}{J}(b_{ij} - \delta_{ij}) + \frac{\lambda}{J}(\ln J)\,\delta_{ij}
+\end{align}
+
+In tensor notation:
+\begin{equation}
+    \boxed{\bm{\sigma} = \frac{\mu}{J}(\mathbf{b} - \mathbf{I}) + \frac{\lambda}{J}(\ln J)\,\mathbf{I}}
+    \tag{6.29}
+\end{equation}
+This confirms Eq.~6.29 of the book. $\square$
+
+\subsubsection*{Structural Comparison of Eq.~6.28 and Eq.~6.29}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{c|c|c}
+ & \textbf{Material (Eq.~6.28)} & \textbf{Spatial (Eq.~6.29)} \\ \hline
+\textbf{Stress} & $\mathbf{S}$ (2nd Piola--Kirchhoff) & $\bm{\sigma}$ (Cauchy) \\
+\textbf{Deformation} & $\mathbf{C}^{-1}$ (material) & $\mathbf{b}$ (spatial) \\
+\textbf{``Distortional''} & $\mu(\mathbf{I} - \mathbf{C}^{-1})$ & $\frac{\mu}{J}(\mathbf{b} - \mathbf{I})$ \\
+\textbf{``Volumetric''} & $\lambda(\ln J)\mathbf{C}^{-1}$ & $\frac{\lambda}{J}(\ln J)\mathbf{I}$ \\
+\textbf{Key push-forwards} & $\mathbf{F}\mathbf{I}\mathbf{F}^T = \mathbf{b}$,\; $\mathbf{F}\mathbf{C}^{-1}\mathbf{F}^T = \mathbf{I}$ &
+\end{tabular}
+\end{center}
+
+\begin{remark}{Physical Interpretation}{phys_compare}
+In the \textbf{material} description, elasticity is measured by the deviation of $\mathbf{C}^{-1}$ from $\mathbf{I}$. In the \textbf{spatial} description, it is measured by the deviation of $\mathbf{b}$ from $\mathbf{I}$. The volumetric contributions have different kinematic carriers ($\mathbf{C}^{-1}$ vs.\ $\mathbf{I}$) because $\mathbf{F}\mathbf{C}^{-1}\mathbf{F}^T = \mathbf{I}$: the push-forward of $\mathbf{C}^{-1}$ is always $\mathbf{I}$.
+\end{remark}
+
+\newpage
+%----------------------------------------------------------------------
+\subsection*{A.4\quad Proof of Eq.~6.30: Material Elasticity Tensor \texorpdfstring{$\mathcal{C}$}{C}}
+\addcontentsline{toc}{subsection}{A.4 Proof of Eq. 6.30: Material Elasticity Tensor}
+%----------------------------------------------------------------------
+
+\begin{tcolorbox}[colback=blue!3, colframe=blue!60!black, title=\textbf{Goal}, breakable]
+Derive $\mathcal{C}_{IJKL} = 2\frac{\partial S_{IJ}}{\partial C_{KL}}$ from $S_{IJ} = \mu\delta_{IJ} + (\lambda\ln J - \mu)(C^{-1})_{IJ}$.
+\end{tcolorbox}
+
+\textbf{Proof.} Since $\mu\delta_{IJ}$ is constant in $C_{KL}$, we only need to differentiate $(\lambda\ln J - \mu)(C^{-1})_{IJ}$. Applying the product rule:
+\begin{equation}
+    \frac{\partial S_{IJ}}{\partial C_{KL}} = \frac{\partial(\lambda\ln J)}{\partial C_{KL}}\cdot(C^{-1})_{IJ} + (\lambda\ln J - \mu)\cdot\frac{\partial(C^{-1})_{IJ}}{\partial C_{KL}}
+    \label{eq:C_prod}
+\end{equation}
+
+\textbf{First factor.} Using $\frac{\partial(\ln J)}{\partial C_{KL}} = \frac{1}{2}(C^{-1})_{KL}$ (from Section A.2), we get $\frac{\partial(\lambda\ln J)}{\partial C_{KL}} = \frac{\lambda}{2}(C^{-1})_{KL}$.
+
+\textbf{Second factor.} From Section A.1: $\frac{\partial(C^{-1})_{IJ}}{\partial C_{KL}} = -\frac{1}{2}\big[(C^{-1})_{IK}(C^{-1})_{JL} + (C^{-1})_{IL}(C^{-1})_{JK}\big]$.
+
+Substituting both into Equation~\eqref{eq:C_prod}:
+\begin{align}
+    \frac{\partial S_{IJ}}{\partial C_{KL}} &= \frac{\lambda}{2}(C^{-1})_{KL}(C^{-1})_{IJ} - \frac{\lambda\ln J - \mu}{2}\Big[(C^{-1})_{IK}(C^{-1})_{JL} + (C^{-1})_{IL}(C^{-1})_{JK}\Big]
+\end{align}
+
+Multiplying by 2:
+\begin{equation}
+    \boxed{\mathcal{C}_{IJKL} = \lambda(C^{-1})_{IJ}(C^{-1})_{KL} - (\lambda\ln J - \mu)\Big[(C^{-1})_{IK}(C^{-1})_{JL} + (C^{-1})_{IL}(C^{-1})_{JK}\Big]}
+    \tag{6.30}
+    \label{eq:6.30_proof}
+\end{equation}
+
+In tensor notation, introducing $(\mathbf{A}\otimes\mathbf{B})_{IJKL} = A_{IJ}B_{KL}$ and $(\mathbf{A}\odot\mathbf{B})_{IJKL} = \frac{1}{2}(A_{IK}B_{JL} + A_{IL}B_{JK})$:
+\begin{equation}
+    \boxed{\mathcal{C} = \lambda\,\mathbf{C}^{-1}\otimes\mathbf{C}^{-1} + 2(\mu - \lambda\ln J)\,\mathbf{C}^{-1}\odot\mathbf{C}^{-1}}
+\end{equation}
+
+\textbf{Verification of symmetries.}
+
+\textit{Minor symmetry} $\mathcal{C}_{IJKL} = \mathcal{C}_{JIKL}$: follows because $(C^{-1})_{IJ} = (C^{-1})_{JI}$ in the first product, and $(C^{-1})_{IK}(C^{-1})_{JL} + (C^{-1})_{IL}(C^{-1})_{JK}$ maps to $(C^{-1})_{JK}(C^{-1})_{IL} + (C^{-1})_{JL}(C^{-1})_{IK}$ under $I \leftrightarrow J$, which is the same expression. $\checkmark$
+
+\textit{Major symmetry} $\mathcal{C}_{IJKL} = \mathcal{C}_{KLIJ}$: the outer product $(C^{-1})_{IJ}(C^{-1})_{KL}$ is obviously symmetric, and $(C^{-1})_{IK}(C^{-1})_{JL} + (C^{-1})_{IL}(C^{-1})_{JK}$ maps to $(C^{-1})_{KI}(C^{-1})_{LJ} + (C^{-1})_{KJ}(C^{-1})_{LI}$ under $(I,J)\leftrightarrow(K,L)$, which equals the original by symmetry of $\mathbf{C}^{-1}$. $\checkmark$
+
+\textit{At $\mathbf{C} = \mathbf{I}$} ($J = 1$, $\ln J = 0$): $\mathcal{C}_{IJKL} = \lambda\delta_{IJ}\delta_{KL} + \mu(\delta_{IK}\delta_{JL} + \delta_{IL}\delta_{JK})$, the classical isotropic stiffness. $\checkmark$ \hfill $\square$
+
+\newpage
+%----------------------------------------------------------------------
+\subsection*{A.5\quad Proof of Eq.~6.38: Spatial Elasticity Tensor \texorpdfstring{$\mathbf{c}$}{c}}
+\addcontentsline{toc}{subsection}{A.5 Proof of Eq. 6.38: Spatial Elasticity Tensor}
+%----------------------------------------------------------------------
+
+\begin{tcolorbox}[colback=blue!3, colframe=blue!60!black, title=\textbf{Goal}, breakable]
+Show that the Piola push-forward $c_{ijkl} = J^{-1}F_{iI}F_{jJ}F_{kK}F_{lL}\,\mathcal{C}_{IJKL}$ applied to Eq.~\eqref{eq:6.30_proof} yields:
+\begin{equation}
+    c_{ijkl} = \frac{\lambda}{J}\delta_{ij}\delta_{kl} + \frac{\mu - \lambda\ln J}{J}\Big(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk}\Big) \tag{6.38}
+\end{equation}
+\end{tcolorbox}
+
+\textbf{Proof.} The entire computation rests on a single identity, proved in Sections~6.4.2 and A.3:
+\begin{equation}
+    F_{iA}(C^{-1})_{AB}F_{jB} = \delta_{ij}
+    \label{eq:fund_id}
+\end{equation}
+which holds because $\mathbf{F}\mathbf{C}^{-1}\mathbf{F}^T = \mathbf{F}(\mathbf{F}^T\mathbf{F})^{-1}\mathbf{F}^T = \mathbf{I}$.
+
+Substituting $\mathcal{C}_{IJKL}$ from Eq.~\eqref{eq:6.30_proof} into the push-forward:
+\begin{align}
+    c_{ijkl} &= J^{-1}F_{iI}F_{jJ}F_{kK}F_{lL}\Big[\lambda(C^{-1})_{IJ}(C^{-1})_{KL} \nonumber\\
+    &\qquad\qquad - (\lambda\ln J - \mu)\big((C^{-1})_{IK}(C^{-1})_{JL} + (C^{-1})_{IL}(C^{-1})_{JK}\big)\Big]
+\end{align}
+
+Distributing the four deformation gradient factors into each product of $\mathbf{C}^{-1}$ components, and using the key identity~\eqref{eq:fund_id} to evaluate each contraction:
+
+\textbf{First product: $F_{iI}F_{jJ}(C^{-1})_{IJ}\cdot F_{kK}F_{lL}(C^{-1})_{KL}$.}
+
+The indices $I, J$ are connected by $(C^{-1})_{IJ}$ and contracted with $F_{iI}$, $F_{jJ}$, giving $\delta_{ij}$ by Eq.~\eqref{eq:fund_id}. Independently, indices $K, L$ are connected by $(C^{-1})_{KL}$ and contracted with $F_{kK}$, $F_{lL}$, giving $\delta_{kl}$. Result: $\delta_{ij}\delta_{kl}$.
+
+\textbf{Second product: $F_{iI}F_{kK}(C^{-1})_{IK}\cdot F_{jJ}F_{lL}(C^{-1})_{JL}$.}
+
+Now $(C^{-1})_{IK}$ connects $I$ to $K$: contracted with $F_{iI}$ and $F_{kK}$ gives $\delta_{ik}$. And $(C^{-1})_{JL}$ connects $J$ to $L$: contracted with $F_{jJ}$ and $F_{lL}$ gives $\delta_{jl}$. Result: $\delta_{ik}\delta_{jl}$.
+
+\textbf{Third product: $F_{iI}F_{lL}(C^{-1})_{IL}\cdot F_{jJ}F_{kK}(C^{-1})_{JK}$.}
+
+$(C^{-1})_{IL}$ connects $I$ to $L$, giving $\delta_{il}$. $(C^{-1})_{JK}$ connects $J$ to $K$, giving $\delta_{jk}$. Result: $\delta_{il}\delta_{jk}$.
+
+Collecting all three results with their prefactors:
+\begin{align}
+    c_{ijkl} &= \frac{\lambda}{J}\,\delta_{ij}\delta_{kl} - \frac{\lambda\ln J - \mu}{J}\Big(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk}\Big)
+\end{align}
+
+Writing $-(\lambda\ln J - \mu) = \mu - \lambda\ln J$:
+\begin{equation}
+    \boxed{c_{ijkl} = \frac{\lambda}{J}\,\delta_{ij}\delta_{kl} + \frac{\mu - \lambda\ln J}{J}\Big(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk}\Big)}
+    \tag{6.38}
+\end{equation}
+
+Equivalently, in tensor notation with $\mathbf{i}$ the fourth-order symmetric identity ($i_{ijkl} = \frac{1}{2}(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk})$):
+\begin{equation}
+    \boxed{\mathbf{c} = \frac{\lambda}{J}\,\mathbf{I}\otimes\mathbf{I} + \frac{2(\mu - \lambda\ln J)}{J}\,\mathbf{i}}
+\end{equation}
+
+\textbf{Verification at $\mathbf{F} = \mathbf{I}$} ($J = 1$, $\ln J = 0$): $c_{ijkl} = \lambda\delta_{ij}\delta_{kl} + \mu(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk})$, recovering the classical isotropic elasticity tensor. $\checkmark$
+
+\textbf{Symmetries:} $c_{ijkl} = c_{jikl}$ (minor, from $\delta_{ij} = \delta_{ji}$ and symmetry of the second bracket), and $c_{ijkl} = c_{klij}$ (major, since both $\delta_{ij}\delta_{kl}$ and $\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk}$ are invariant under $(i,j) \leftrightarrow (k,l)$). $\checkmark$ \hfill $\square$
+
+\begin{remark}{Physical Meaning of the Spatial Elasticity Tensor}{c_physical}
+The spatial elasticity tensor $\mathbf{c}$ has two contributions:
+\begin{itemize}
+    \item $\frac{\lambda}{J}\mathbf{I}\otimes\mathbf{I}$: \textbf{volumetric stiffness}, producing hydrostatic stress from volumetric strain rate: $(\mathbf{I}\otimes\mathbf{I}):\mathbf{d} = (\text{tr}\,\mathbf{d})\mathbf{I}$.
+    \item $\frac{2(\mu - \lambda\ln J)}{J}\mathbf{i}$: \textbf{shear stiffness} with effective modulus $\mu_{\text{eff}} = \frac{\mu - \lambda\ln J}{J}$, which decreases with volumetric expansion ($J > 1$).
+\end{itemize}
+\end{remark}
+
+\end{document}

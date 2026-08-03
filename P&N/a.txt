@@ -1,0 +1,1064 @@
+claude --resume ffd3ae65-0f91-4340-9e48-c06bc6951983
+
+
+
+
+
+
+
+
+
+
+% Kinematics is the geometry of motion,
+% producing the strain \& displacement relations $\varepsilon_{ij}(u_k)$.
+% Kinetics is the balance of linear and angular momentum, producing the
+% equation of motion $\partial_j\sigma_{ij} + f_i = \rho \dot v_i$ and the
+% symmetry $\sigma_{ij} = \sigma_{ji}$.
+% Constitutive theory is the material response, producing the stress--strain
+% relation $\sigma_{ij} = \sigma_{ij}(\varepsilon_{kl})$.
+% Solving a boundary value problem is putting all these together and solving
+% for the unknown fields $u_i$, $\varepsilon_{ij}$, $\sigma_{ij}$, etc.
+
+% The presentation here is following Bonet \& Wood~\cite{bonetwood}. We
+% work in $\mathbb{R}^3$ with a fixed Cartesian basis $\{\mathbf{e}_i\}$.
+% Capital indices $I,J,K,\dots$ refer to the material (initial) frame,
+% small indices $i,j,k,\dots$ to the spatial (current) frame, both ranging
+% over $\{1,2,3\}$. Einstein summation $a_i b_i \equiv \sum_i a_i b_i$ is
+% in force throughout, the Kronecker delta $\delta_{ij}$ and Levi--Civita
+% symbol $\epsilon_{ijk}$ are as in Section~\ref{sec:index}, and a comma
+% in subscripts denotes partial differentiation,
+% $f_{,i} \equiv \partial f / \partial x_i$,
+% $f_{,I} \equiv \partial f / \partial X_I$.
+
+% %------------------------------------------------------------------------------
+% \subsection{Kinematics}\label{sec:kinematics}
+% %------------------------------------------------------------------------------
+
+% \subsubsection{Deformation Map and Configurations}
+
+% A body $\mathcal{B}$ is an assemblage of material particles. We are
+% labeling each particle by the position
+% $X_I \in \mathcal{B}_0 \subset \mathbb{R}^3$ it is occupying at $t=0$.
+% The set $\mathcal{B}_0$ is the reference (initial, material)
+% configuration. At a later time $t$, the same particle is moving to
+% $x_i \in \mathcal{B}_t \subset \mathbb{R}^3$, and $\mathcal{B}_t$ is
+% the current (spatial) configuration. The motion is a one-parameter
+% family of maps
+% $\phi_i:\mathcal{B}_0\times\mathbb{R}_{\ge 0}\to\mathbb{R}^3$,
+% $x_i=\phi_i(X_J,t)$, $i,J\in\{1,2,3\}$.
+
+% For fixed $t$, $\phi_i(\,\cdot\,,t)$ is a 1-1 mapping
+% $\mathcal{B}_0\to\mathcal{B}_t$; for fixed $X_J$, the curve
+% $t\mapsto \phi_i(X_J,t)$ is the trajectory of one particle. Throughout
+% we assume $\phi_i\in C^2$ and orientation-preserving. The displacement
+% field is
+% $u_i(X_J,t) = \phi_i(X_J,t) - \delta_{iJ}\,X_J$,
+% $v_i = \dot\phi_i = \partial\phi_i/\partial t\big|_{X_J}$.
+% A scalar quantity $f$ admits a material description $f = \tilde f(X_J,t)$
+% or a spatial description $f = \hat f(x_j,t)$, and the two are related
+% by $\tilde f(X_J,t) = \hat f(\phi_j(X_K,t),t)$. The material time
+% derivative of a spatial field $\hat f$ is
+% $$
+% \frac{D\hat f}{Dt}
+% = \frac{\partial\hat f}{\partial t}\bigg|_{x_j}
+% + v_j\,\frac{\partial\hat f}{\partial x_j},
+% $$
+% which is the rate seen by an observer travelling with the particle. In
+% solid mechanics the constitutive response is naturally a function of
+% $X_J$, so we will use the material description in
+% Chapter~\ref{sec:constitutive}.
+
+% \subsubsection{Deformation Gradient}
+
+% Take a particle $P$ at $X_I$ and a neighbor $Q$ at $X_I + dX_I$. After
+% deformation, $P$ is at $x_i = \phi_i(X_J,t)$ and $Q$ is at
+% $x_i + dx_i = \phi_i(X_J + dX_J,t)$. Taylor expanding $\phi_i$ to first
+% order in $dX_J$,
+% \[
+%    dx_i = \phi_i(X_J + dX_J,t) - \phi_i(X_J,t)
+%         = \frac{\partial\phi_i}{\partial X_J}\,dX_J
+%         + o(\|dX_K\|),
+% \]
+% which motivates the following definition.
+
+% \begin{definition}[Deformation Gradient]
+% \label{def:F}
+% \[
+%    \boxed{
+%    F_{iI} := \frac{\partial x_i}{\partial X_I}
+%    = \frac{\partial\phi_i}{\partial X_I},
+%    \qquad
+%    dx_i = F_{iI}\,dX_I.
+%    }
+% \]
+% \end{definition}
+
+% The index $i$ is in the spatial frame, the index $I$ is in the material
+% frame; $F_{iI}$ is the prototypical \emph{two-point tensor}. Its inverse
+% is $(F^{-1})_{Ii} = \partial X_I / \partial x_i$, with
+% \[
+%    F_{iI}\,(F^{-1})_{Ij} \;=\; \delta_{ij},
+%    \qquad
+%    (F^{-1})_{Ii}\,F_{iJ} \;=\; \delta_{IJ}.
+% \]
+% The pair $(F_{iI},(F^{-1})_{Ii})$ is realising the push-forward
+% $dx_i = F_{iI}\,dX_I$ and the pull-back $dX_I = (F^{-1})_{Ii}\,dx_i$ at
+% the level of infinitesimal fibers. We require throughout
+% \[
+%    J \;:=\; \det F_{iI}
+%         \;=\; \tfrac{1}{6}\,\epsilon_{ijk}\,\epsilon_{IJK}\,
+%               F_{iI}\,F_{jJ}\,F_{kK} \;>\; 0,
+% \]
+% which is enforcing local invertibility (so $(F^{-1})_{Ii}$ exists) and
+% orientation preservation. The cases $J\to 0^+$ (local collapse) and
+% $J<0$ (material inversion) are unphysical.
+
+% Substituting $x_i = X_i + u_i$ with $u_i = u_i(X_J,t)$ gives the
+% displacement form
+% \[
+%    F_{iI} \;=\; \delta_{iI} \;+\; u_{i,I},
+%    \qquad
+%    u_{i,I} \;\equiv\; \frac{\partial u_i}{\partial X_I}.
+% \]
+% For $u_{i,I}\to 0$ we recover $F_{iI}\to\delta_{iI}$ and the
+% finite-strain theory collapses to linear elasticity.
+
+% \subsubsection{Volume Change and the Jacobian}
+
+% \begin{theorem}[Volume element]
+% \label{thm:dV}
+% Let $dV = \epsilon_{IJK}\,dX_{1,I}\,dX_{2,J}\,dX_{3,K}$ be the signed
+% volume of a material parallelepiped at $X_M$, and $dv$ the signed
+% volume of its image at $x_m = \phi_m(X_M,t)$. Then
+% \[
+%    \boxed{\; dv \;=\; J\,dV,
+%             \qquad J
+%                  \;=\; \tfrac{1}{6}\,\epsilon_{ijk}\,\epsilon_{IJK}\,
+%                        F_{iI}\,F_{jJ}\,F_{kK}
+%                  \;>\; 0. \;}
+% \]
+% \end{theorem}
+
+% \begin{proof}
+% Each material fiber maps as $dx_{\alpha,i} = F_{iI}\,dX_{\alpha,I}$ for
+% $\alpha = 1,2,3$. Substituting into $dv$ and pulling the $F$'s out of
+% the permutation symbol,
+% \[
+%    dv \;=\; \epsilon_{ijk}\,dx_{1,i}\,dx_{2,j}\,dx_{3,k}
+%         \;=\; \epsilon_{ijk}\,F_{iI}\,F_{jJ}\,F_{kK}\,
+%               dX_{1,I}\,dX_{2,J}\,dX_{3,K}.
+% \]
+% The index-form identity
+% $\epsilon_{ijk}\,F_{iI}\,F_{jJ}\,F_{kK} = J\,\epsilon_{IJK}$
+% (Section~\ref{sec:tensor-algebra}) collapses the right-hand side to
+% $dv = J\,\epsilon_{IJK}\,dX_{1,I}\,dX_{2,J}\,dX_{3,K} = J\,dV$.
+% \qquad$\blacksquare$
+% \end{proof}
+
+% A motion with $J(X_M,t)\equiv 1$ is called isochoric. Mass conservation
+% $\rho_0\,dV = \rho\,dv$ together with $dv = J\,dV$ gives
+% \[
+%    \rho \;=\; \rho_0/J,
+%    \qquad
+%    \dot\rho \;=\; -\rho\,\dot J / J,
+% \]
+% and we will close this relation with a formula for $\dot J$ next.
+
+% \begin{proposition}[Rate of the Jacobian]
+% \label{prop:Jdot}
+% Let $v_i = \dot\phi_i$ be the spatial velocity. Then
+% \[
+%    \boxed{\; \dot J \;=\; J\,v_{k,k}
+%                   \;=\; J\,\partial v_k / \partial x_k. \;}
+% \]
+% \end{proposition}
+
+% \begin{proof}
+% The Jacobi formula in index form reads
+% $d(\det F_{iI})/dt = (\det F_{iI})\,(F^{-1})_{Ii}\,\dot F_{iI}$.
+% Now $\dot F_{iI} = \partial\dot x_i/\partial X_I = \partial v_i/\partial X_I$,
+% and the chain rule
+% $\partial v_i/\partial X_I = (\partial v_i/\partial x_k)(\partial x_k/\partial X_I)
+% = v_{i,k}\,F_{kI}$ gives
+% \[
+%    \dot J
+%    \;=\; J\,(F^{-1})_{Ii}\,F_{kI}\,v_{i,k}
+%    \;=\; J\,\delta_{ki}\,v_{i,k}
+%    \;=\; J\,v_{k,k}.
+%    \qquad\blacksquare
+% \]
+% \end{proof}
+
+% Combining Propositions~\ref{prop:Jdot} with the mass relation gives the
+% spatial form of mass conservation,
+% $\partial\rho/\partial t + (\rho\,v_k)_{,k} = 0$.
+
+% \begin{theorem}[Nanson's formula]
+% \label{thm:nanson}
+% Let $N_I\,dA$ be an oriented material area element in $\mathcal{B}_0$
+% and $n_i\,da$ its image in $\mathcal{B}_t$. Then
+% \[
+%    \boxed{\; n_i\,da \;=\; J\,(F^{-1})_{Ii}\,N_I\,dA. \;}
+% \]
+% \end{theorem}
+
+% \begin{proof}
+% Pair the area element with an arbitrary material fiber $dX_I$ to form a
+% sliver of volume $dV_{\mathrm s} = N_I\,dX_I\,dA$ in $\mathcal{B}_0$
+% and $dv_{\mathrm s} = n_i\,dx_i\,da = n_i\,F_{iI}\,dX_I\,da$ in
+% $\mathcal{B}_t$. Theorem~\ref{thm:dV} gives
+% $dv_{\mathrm s} = J\,dV_{\mathrm s}$, that is
+% \[
+%    n_i\,F_{iI}\,dX_I\,da \;=\; J\,N_I\,dX_I\,dA
+%    \qquad\forall\,dX_I,
+% \]
+% hence $n_i\,F_{iI}\,da = J\,N_I\,dA$. Contracting with
+% $(F^{-1})_{Ij}$ and using $F_{iI}\,(F^{-1})_{Ij} = \delta_{ij}$,
+% \[
+%    n_j\,da \;=\; J\,(F^{-1})_{Ij}\,N_I\,dA.
+%    \qquad\blacksquare
+% \]
+% \end{proof}
+
+% The cofactor $(\mathrm{cof}\,F)_{iI} = J\,(F^{-1})_{Ii}$ satisfies the
+% Piola identity $(J\,(F^{-1})_{Ii})_{,I} = 0$ (proved by direct
+% differentiation of $\epsilon_{ijk}\,\epsilon_{IJK}\,F_{jJ}\,F_{kK}/2$
+% and using $\epsilon_{ijk}\,F_{jJ,K}\,F_{kK,J} = 0$ from the equality of
+% mixed partials). The same combination $J\,(F^{-1})_{Ii}$ will reappear
+% the moment we are connecting $\sigma_{ij}$ to the first
+% Piola--Kirchhoff stress $P_{iI}$.
+
+% \subsubsection{\texorpdfstring{Polar Decomposition of $\bF$}{Polar Decomposition of F}}
+
+% The deformation gradient is mixing two independent geometric effects in
+% a single tensor: a stretching of fibers, captured by a symmetric
+% positive-definite tensor, and a rotation of fibers, captured by an
+% orthogonal tensor. Polar decomposition is the theorem that separates
+% the two uniquely.
+
+% \begin{theorem}[Polar decomposition]
+% \label{thm:polar}
+% For any $F_{iI}$ with $J = \det F_{iI} > 0$ there exist unique
+% $R_{i\alpha}$, $U_{\alpha I}$, $V_{i\beta}$ satisfying
+% \[
+%    \boxed{\;
+%    F_{iI} \;=\; R_{i\alpha}\,U_{\alpha I}
+%           \;=\; V_{i\beta}\,R_{\beta I},
+%    \qquad
+%    R_{i\alpha}\,R_{i\beta} \;=\; \delta_{\alpha\beta},\quad \det R = +1,
+%    \;}
+% \]
+% with $U_{IJ} = U_{JI}$, $V_{ij} = V_{ji}$ both positive definite, and
+% $V_{ij} = R_{i\alpha}\,U_{\alpha\beta}\,R_{j\beta}$.
+% \end{theorem}
+
+% \begin{proof}
+% Set $C_{IJ} := F_{kI}\,F_{kJ}$. For any $v_I \neq 0$,
+% $v_I\,C_{IJ}\,v_J = v_I\,F_{kI}\,F_{kJ}\,v_J = (F_{kI}\,v_I)(F_{kJ}\,v_J)
+% = \|F_{kI}\,v_I\|^2 > 0$ since $F_{iI}$ is invertible
+% ($J > 0$); so $C_{IJ}$ is symmetric positive definite. By the spectral
+% theorem (Section~\ref{sec:spectral}),
+% \[
+%    C_{IJ} \;=\; \sum_{\alpha=1}^{3}\lambda_\alpha^2\,N_{\alpha,I}\,N_{\alpha,J},
+%    \qquad
+%    N_{\alpha,I}\,N_{\beta,I} \;=\; \delta_{\alpha\beta},
+%    \qquad \lambda_\alpha > 0.
+% \]
+% Define
+% \[
+%    U_{IJ} \;:=\; \sum_{\alpha=1}^{3}\lambda_\alpha\,N_{\alpha,I}\,N_{\alpha,J},
+%    \qquad
+%    (U^{-1})_{IJ} \;=\; \sum_{\alpha=1}^{3}\lambda_\alpha^{-1}\,N_{\alpha,I}\,N_{\alpha,J},
+% \]
+% which are symmetric and satisfy $U_{IK}\,U_{KJ} = C_{IJ}$. Now set
+% $R_{i\alpha} := F_{iK}\,(U^{-1})_{K\alpha}$; orthogonality follows from
+% \[
+%    R_{i\alpha}\,R_{i\beta}
+%    \;=\; F_{iK}\,(U^{-1})_{K\alpha}\,F_{iL}\,(U^{-1})_{L\beta}
+%    \;=\; (U^{-1})_{K\alpha}\,C_{KL}\,(U^{-1})_{L\beta}
+%    \;=\; (U^{-1})_{K\alpha}\,U_{KM}\,U_{ML}\,(U^{-1})_{L\beta}
+%    \;=\; \delta_{\alpha\beta}.
+% \]
+% $\det R_{i\alpha} = J/\det U > 0$, hence $\det R = +1$. Define
+% $V_{ij} := R_{i\alpha}\,U_{\alpha\beta}\,R_{j\beta}$; then
+% $V_{i\beta}\,R_{\beta I}
+% = R_{i\alpha}\,U_{\alpha\beta}\,R_{j\beta}\,R_{j\gamma}\,(U_{\gamma I})$
+% collapses on $R_{j\beta}\,R_{j\gamma} = \delta_{\beta\gamma}$ to give
+% $R_{i\alpha}\,U_{\alpha I} = F_{iI}$. Uniqueness: $U_{IJ}$ is the unique
+% symmetric positive-definite square root of $C_{IJ}$, $R_{i\alpha}$ is
+% then determined by $R_{i\alpha} = F_{iK}\,(U^{-1})_{K\alpha}$, and so
+% is $V_{ij}$. \qquad$\blacksquare$
+% \end{proof}
+
+% The right decomposition $F_{iI} = R_{i\alpha}\,U_{\alpha I}$ stretches
+% the fiber by $U_{\alpha I}$ in the material principal directions
+% $N_{\alpha,I}$ and then rotates the result by $R_{i\alpha}$. The
+% eigenvalues $\lambda_\alpha > 0$ are the principal stretches; they are
+% the only stretching information inside $F_{iI}$. The Jacobian
+% factorises as
+% $J = \det F = (\det R)(\det U) = \det U
+% = \lambda_1\,\lambda_2\,\lambda_3$.
+
+% \subsubsection{Right and Left Cauchy--Green Tensors}
+
+% The implementation is not extracting $R_{i\alpha}, U_{\alpha I},
+% V_{i\beta}$ explicitly: the eigendecomposition at every Gauss point is
+% too expensive. Instead we are using two derived tensors that already
+% contain the stretching information \emph{without} the rotation.
+
+% \begin{definition}[Cauchy--Green tensors]
+% \label{def:CG}
+% \[
+%    \boxed{\;
+%    C_{IJ} \;:=\; F_{kI}\,F_{kJ}
+%    \quad(\text{right; material indices}),
+%    \qquad
+%    b_{ij} \;:=\; F_{iK}\,F_{jK}
+%    \quad(\text{left; spatial indices}).
+%    \;}
+% \]
+% \end{definition}
+
+% Both are symmetric ($C_{IJ} = C_{JI}$, $b_{ij} = b_{ji}$) and positive
+% definite. Their relation to the polar factors is
+% $C_{IJ} = U_{IK}\,U_{KJ} = (U^2)_{IJ}$ and
+% $b_{ij} = V_{ik}\,V_{kj} = (V^2)_{ij}$, so $C_{IJ}$ and $b_{ij}$ have
+% the same eigenvalues $\lambda_\alpha^2$.
+
+% The tensor $C_{IJ}$ measures how scalar products of material fibers
+% change. For two fibers $dX_{1,I}$ and $dX_{2,J}$,
+% \[
+%    dx_{1,i}\,dx_{2,i}
+%    \;=\; F_{iI}\,dX_{1,I}\,F_{iJ}\,dX_{2,J}
+%    \;=\; C_{IJ}\,dX_{1,I}\,dX_{2,J}.
+% \]
+% For a single fiber $dX_I = N_I\,dL$ of unit material direction $N_I$,
+% the squared current length is
+% \[
+%    dl^2 \;=\; dx_i\,dx_i \;=\; C_{IJ}\,N_I\,N_J\,dL^2,
+%    \qquad
+%    \lambda(N_I) \;=\; \sqrt{C_{IJ}\,N_I\,N_J},
+% \]
+% so $C_{IJ} = \delta_{IJ}$ if and only if every fiber preserves its
+% length.
+
+% \begin{proposition}[Objectivity of $C_{IJ}$]
+% \label{prop:obj-C}
+% Under a superimposed rigid motion of the current configuration,
+% $\tilde x_i = Q_{ij}\,x_j + c_i$ with $Q_{ij}\,Q_{ik} = \delta_{jk}$
+% (possibly $t$-dependent), the deformation gradient transforms as
+% $\tilde F_{iI} = Q_{ij}\,F_{jI}$, and
+% \[
+%    \tilde C_{IJ}
+%    \;=\; \tilde F_{kI}\,\tilde F_{kJ}
+%    \;=\; Q_{km}\,F_{mI}\,Q_{kn}\,F_{nJ}
+%    \;=\; \delta_{mn}\,F_{mI}\,F_{nJ}
+%    \;=\; C_{IJ}.
+% \]
+% \end{proposition}
+
+% So $C_{IJ}$ is unchanged by spatial rotations: the rotation has been
+% filtered out. The same is not true for $F_{iI}$ alone, which gains a
+% factor $Q_{ij}$. This is exactly why every constitutive law in this
+% report will be a function of $C_{IJ}$ (or of quantities derived from
+% $C_{IJ}$) and never of $F_{iI}$.
+
+% \subsubsection{Green--Lagrange Strain}
+
+% A good strain measure must vanish for any rigid-body motion. The
+% tensor $C_{IJ}$ does not vanish on a rigid motion (it equals
+% $\delta_{IJ}$, not $0$), so we are subtracting off the identity.
+
+% \begin{definition}[Green--Lagrange strain]
+% \label{def:E}
+% \[
+%    \boxed{\;
+%    E_{IJ} \;:=\; \tfrac{1}{2}(C_{IJ} - \delta_{IJ})
+%           \;=\; \tfrac{1}{2}(F_{kI}\,F_{kJ} - \delta_{IJ}). \;}
+% \]
+% \end{definition}
+
+% By construction $E_{IJ} = E_{JI}$ and both indices are material. The
+% factor $1/2$ is making the linearised version match the small-strain
+% tensor.
+
+% \begin{proposition}[Geometric meaning]
+% \label{prop:E-geometry}
+% For any material fiber $dX_I$,
+% \[
+%    \tfrac{1}{2}(dl^2 - dL^2) \;=\; E_{IJ}\,dX_I\,dX_J.
+% \]
+% \end{proposition}
+
+% \begin{proof}
+% $dl^2 = C_{IJ}\,dX_I\,dX_J$ and $dL^2 = \delta_{IJ}\,dX_I\,dX_J$, so
+% $dl^2 - dL^2 = (C_{IJ} - \delta_{IJ})\,dX_I\,dX_J
+% = 2\,E_{IJ}\,dX_I\,dX_J$. \qquad$\blacksquare$
+% \end{proof}
+
+% So $E_{IJ}$ is measuring half the change in squared length per unit
+% reference length-squared. Squared lengths are dot products, and dot
+% products do not see rotations.
+
+% \begin{proposition}[Vanishing on rigid motion]
+% \label{prop:E-rigid}
+% If $\phi_i(X_J,t) = Q_{iJ}(t)\,X_J + c_i(t)$ with
+% $Q_{iJ}\,Q_{iK} = \delta_{JK}$, then $E_{IJ} = 0$.
+% \end{proposition}
+
+% \begin{proof}
+% For such a motion $F_{iI} = Q_{iI}$, hence
+% $C_{IJ} = F_{kI}\,F_{kJ} = Q_{kI}\,Q_{kJ} = \delta_{IJ}$ and
+% $E_{IJ} = \tfrac{1}{2}(\delta_{IJ} - \delta_{IJ}) = 0$.
+% \qquad$\blacksquare$
+% \end{proof}
+
+% This is precisely the property that the linear strain
+% $\varepsilon_{IJ} = \tfrac{1}{2}(u_{I,J} + u_{J,I})$ failed to enjoy
+% in the $90^\circ$ rigid-rotation example of Section~\ref{sec:limits}.
+
+% Substituting $F_{iI} = \delta_{iI} + u_{i,I}$ into the definition,
+% \begin{align*}
+%    E_{IJ}
+%    &\;=\; \tfrac{1}{2}\!\left[(\delta_{kI} + u_{k,I})(\delta_{kJ} + u_{k,J}) - \delta_{IJ}\right] \\
+%    &\;=\; \tfrac{1}{2}\!\left[\,\delta_{IJ} + u_{I,J} + u_{J,I} + u_{k,I}\,u_{k,J} - \delta_{IJ}\,\right],
+% \end{align*}
+% which yields the displacement form
+% \[
+%    \boxed{\;
+%    E_{IJ}
+%    \;=\; \tfrac{1}{2}\!\left(
+%           u_{I,J} \;+\; u_{J,I} \;+\; u_{k,I}\,u_{k,J}
+%    \right).
+%    \;}
+% \]
+% The first two terms are the small-strain tensor $\varepsilon_{IJ}$; the
+% quadratic term $u_{k,I}\,u_{k,J}$ is exactly what is making $E_{IJ}$
+% work under finite rotations. For $\|u_{k,I}\|\ll 1$, the quadratic
+% term is $O(\|u_{k,I}\|^2)$ and we recover
+% $E_{IJ} \approx \varepsilon_{IJ}$.
+
+% The Almansi (Eulerian) strain is the same change of squared length
+% written on the spatial side,
+% $e_{ij} = \tfrac{1}{2}(\delta_{ij} - (b^{-1})_{ij})$, and the two are
+% related by push-forward and pull-back,
+% $e_{ij} = (F^{-1})_{Ii}\,E_{IJ}\,(F^{-1})_{Jj}$ and
+% $E_{IJ} = F_{kI}\,e_{kl}\,F_{lJ}$. The implementation kernel of
+% \texttt{brick\_element.for} operates on the spatial side
+% ($\sigma_{ij}, d_{ij}, b_{ij}$), so $E_{IJ}$ enters the report only as
+% the work-conjugate strain to the second Piola--Kirchhoff stress.
+
+% \begin{proposition}[Linearisation of $E_{IJ}$]
+% \label{prop:DE}
+% Let $\phi_i \to \phi_i + \epsilon\,u_i$ be a one-parameter perturbation
+% of the motion. Then
+% \[
+%    \boxed{\;
+%    D E_{IJ}[u_k]
+%    \;=\; \tfrac{1}{2}\!\left(F_{kI}\,u_{k,J} \;+\; F_{kJ}\,u_{k,I}\right).
+%    \;}
+% \]
+% Equivalently, with the symmetric spatial gradient
+% $\varepsilon_{kj}(u_l) := \tfrac{1}{2}(u_{k,j} + u_{j,k})$,
+% $D E_{IJ}[u_l] = F_{kI}\,\varepsilon_{kj}(u_l)\,F_{jJ}$.
+% \end{proposition}
+
+% \begin{proof}
+% Under the perturbation $F_{kI} \to F_{kI} + \epsilon\,u_{k,I}$, so
+% \begin{align*}
+%    E_{IJ}(\epsilon)
+%    &\;=\; \tfrac{1}{2}\bigl[(F_{kI} + \epsilon\,u_{k,I})(F_{kJ} + \epsilon\,u_{k,J}) - \delta_{IJ}\bigr] \\
+%    &\;=\; E_{IJ}(0) \;+\; \tfrac{\epsilon}{2}(u_{k,I}\,F_{kJ} + F_{kI}\,u_{k,J}) \;+\; O(\epsilon^2).
+% \end{align*}
+% Differentiating at $\epsilon = 0$ gives the boxed expression. For the
+% spatial form, the chain rule $u_{k,I} = u_{k,j}\,F_{jI}$ gives
+% \begin{align*}
+%    D E_{IJ}[u_l]
+%    &= \tfrac{1}{2}(F_{jI}\,u_{k,j}\,F_{kJ} + F_{kI}\,u_{k,j}\,F_{jJ}) \\
+%    &= F_{kI}\,\tfrac{1}{2}(u_{k,j} + u_{j,k})\,F_{jJ}
+%     = F_{kI}\,\varepsilon_{kj}(u_l)\,F_{jJ}.
+%    \qquad\blacksquare
+% \end{align*}
+% \end{proof}
+
+% So the pull-back of $\varepsilon_{kj}$ on both legs by $F_{iI}$ is the
+% directional derivative $D E_{IJ}$. This identity is the bridge between
+% material and spatial forms of the consistent tangent in
+% Chapter~\ref{sec:vw}.
+
+% %------------------------------------------------------------------------------
+% \subsection{Stress Measures}\label{sec:stress}
+% %------------------------------------------------------------------------------
+
+% In the kinematic discussion above we never had to mention forces; we
+% were just measuring shapes. Now we are bringing in the dynamics. The
+% simplest setting is a quasi-static body in equilibrium under prescribed
+% boundary tractions and body forces.
+
+% \subsubsection{Cauchy Stress}
+
+% Imagine that we are cutting the deformed body $\mathcal{B}_t$ across an
+% internal surface passing through the spatial point $\bx$. The cut is
+% exposing a small element of area $\Delta a$ with outward unit normal
+% $\bn$. The material on one side of the cut is exerting a resultant
+% force $\Delta\bp$ on the material on the other side.
+
+% \begin{definition}[Traction Vector]
+% \[
+%    \btr(\bx, \bn) \;=\; \lim_{\Delta a \to 0}\frac{\Delta\bp}{\Delta a}.
+% \]
+% \end{definition}
+
+% Newton's third law is giving the symmetry $\btr(\bx,-\bn) = -\btr(\bx,\bn)$.
+% The remarkable structural fact about the traction is that, at fixed $\bx$,
+% its dependence on the cut direction $\bn$ is \emph{linear}.
+
+% \begin{theorem}[Cauchy's Stress Theorem]
+% \label{thm:cauchy}
+% There exists a second-order spatial tensor field $\bsig(\bx,t)$, the
+% \emph{Cauchy stress}, such that for every unit vector $\bn$,
+% \[
+%    \boxed{\; \btr(\bx,\bn) \;=\; \bsig(\bx,t)\,\bn,
+%             \qquad t_i \;=\; \sigma_{ij}\,n_j. \;}
+% \]
+% \end{theorem}
+
+% \begin{proof}
+% We use the classical \emph{tetrahedron argument}. Fix a point $\bx$ and
+% build an infinitesimal tetrahedron whose three faces are aligned with
+% the coordinate planes through $\bx$ (with outward normals
+% $-\mathbf{e}_1, -\mathbf{e}_2, -\mathbf{e}_3$ and areas $da_1, da_2, da_3$),
+% and whose oblique fourth face has outward unit normal $\bn$ and area $da$.
+% Elementary geometry gives the projected-area relations
+% \[
+%    da_j \;=\; n_j\,da, \qquad j = 1,2,3.
+% \]
+% The volume of the tetrahedron is $dv = \tfrac{1}{3}h\,da$, where $h$
+% is the perpendicular distance from $\bx$ to the oblique face.
+
+% Newton's second law applied to the tetrahedron reads
+% \[
+%    \int_{\partial(\mathrm{tet})}\!\btr\,da
+%    \;+\;\int_{\mathrm{tet}}\!\bff\,dv
+%    \;=\;\int_{\mathrm{tet}}\!\rho\,\bv'\,dv,
+% \]
+% where $\bff$ is the body force per unit volume and $\bv'$ the
+% acceleration. Splitting the surface integral over the four faces,
+% using $\btr(\bx,-\mathbf{e}_j) = -\btr(\bx,\mathbf{e}_j)$, and dividing
+% through by $da$:
+% \[
+%    \btr(\bx,\bn) - \sum_{j=1}^{3}\btr(\bx,\mathbf{e}_j)\,n_j
+%    \;+\; \frac{h}{3}(\bff - \rho\bv')
+%    \;=\; \bzero.
+% \]
+% As we are shrinking the tetrahedron about $\bx$ ($h \to 0$), the
+% last term is vanishing because it scales like $h$ while the surface
+% terms stay $O(1)$. So
+% \[
+%    \btr(\bx,\bn) \;=\; \sum_{j=1}^{3}\btr(\bx,\mathbf{e}_j)\,n_j.
+% \]
+% Defining $\sigma_{ij}(\bx) := \btr(\bx,\mathbf{e}_j)\cdot\mathbf{e}_i$,
+% i.e.\ the $i$-th component of the traction on the face whose outward
+% normal is $\mathbf{e}_j$, we obtain the boxed result
+% $t_i = \sigma_{ij}\,n_j$. \qquad$\blacksquare$
+% \end{proof}
+
+% The Cauchy stress is a \emph{purely spatial} object: both indices are
+% spatial. Its diagonal entries $\sigma_{11},\sigma_{22},\sigma_{33}$ are
+% normal stresses and the off-diagonals are shear stresses.
+
+% \subsubsection{Kirchhoff Stress}
+
+% The simplest material companion to $\bsig$ is just a rescaling by the
+% volume ratio:
+% \begin{definition}[Kirchhoff Stress]
+% \label{def:tau}
+% \[
+%    \boxed{\; \btau \;=\; J\,\bsig,
+%    \qquad \tau_{ij} \;=\; J\,\sigma_{ij}. \;}
+% \]
+% \end{definition}
+
+% The motivation is bookkeeping: the Cauchy stress is force per
+% \emph{current} area, but in many integrals we want force per
+% \emph{reference} area. Scaling by $J = dv/dV$ is producing exactly that
+% shift. Symmetry of $\btau$ follows trivially from symmetry of $\bsig$
+% (see Section~\ref{sec:equilibrium}). For isochoric motions ($J = 1$)
+% the two coincide.
+
+% \subsubsection{First Piola--Kirchhoff Stress}
+
+% Cauchy's theorem $\bp = \bsig\bn\,da$ is giving us the resultant force
+% across an oriented \emph{spatial} area element. We can pull back the
+% \emph{area} part of this expression to the reference configuration
+% using Nanson's formula (Theorem~\ref{thm:nanson}):
+% \[
+%    d\bp \;=\; \bsig\,\bn\,da
+%        \;=\; \bsig\,J\,\bF^{-T}\,\bN\,dA
+%        \;=\; (J\,\bsig\,\bF^{-T})\,\bN\,dA.
+% \]
+
+% \begin{definition}[First Piola--Kirchhoff Stress]
+% \label{def:P}
+% \[
+%    \boxed{\; \bP \;=\; J\,\bsig\,\bF^{-T},
+%    \qquad
+%    P_{iI} \;=\; J\,\sigma_{ij}\,(F^{-1})_{Ij}, \;}
+% \]
+% so that the resultant force on the deformed image of the material area
+% $\bN\,dA$ is $d\bp = \bP\,\bN\,dA$.
+% \end{definition}
+
+% \paragraph{Two-point character.} The index pattern $P_{iI}$ has one
+% spatial index $i$ and one material index $I$. Like $\bF$, $\bP$ is a
+% two-point tensor: it is mapping the material normal $\bN$ (in
+% $\mathcal{B}_0$) to the spatial force vector (in $\mathcal{B}_t$).
+% $\bP$ is generally \emph{not symmetric}; the only condition we will
+% get is the Piola identity below.
+
+% \begin{proposition}[Piola Identity]
+% \label{prop:piola}
+% $\bsig$ is symmetric if and only if $\bP\bF^T$ is symmetric:
+% \[
+%    \bsig \;=\; \bsig^T \;\Longleftrightarrow\; \bP\bF^T \;=\; \bF\bP^T.
+% \]
+% \end{proposition}
+
+% \begin{proof}
+% Multiply $\bP = J\bsig\bF^{-T}$ on the right by $\bF^T$:
+% $\bP\bF^T = J\bsig$. So $\bP\bF^T$ is just $\btau$, which is symmetric
+% exactly when $\bsig$ is. \qquad$\blacksquare$
+% \end{proof}
+
+% \subsubsection{Second Piola--Kirchhoff Stress}
+
+% The first PK stress still has one spatial leg. We can pull both legs
+% back to the reference configuration by applying $\bF^{-1}$ also to the
+% spatial index of $\bP$.
+
+% \begin{definition}[Second Piola--Kirchhoff Stress]
+% \label{def:S}
+% \[
+%    \boxed{\; \bS \;=\; \bF^{-1}\bP \;=\; J\,\bF^{-1}\,\bsig\,\bF^{-T},
+%    \qquad
+%    S_{IJ} \;=\; J\,(F^{-1})_{Ii}\,\sigma_{ij}\,(F^{-1})_{Jj}. \;}
+% \]
+% \end{definition}
+
+% Both indices of $\bS$ are material; $\bS$ lives entirely in the
+% reference configuration.
+
+% \begin{proposition}[Symmetry of $\bS$]
+% \label{prop:S-sym}
+% If $\bsig = \bsig^T$ then $\bS = \bS^T$.
+% \end{proposition}
+
+% \begin{proof}
+% Transposing the definition:
+% \begin{align*}
+%    S_{IJ}^T \;=\; S_{JI}
+%    &\;=\; J\,(F^{-1})_{Ji}\,\sigma_{ij}\,(F^{-1})_{Ij} \\
+%    &\;\stackrel{i\leftrightarrow j}{=}\; J\,(F^{-1})_{Jj}\,\sigma_{ji}\,(F^{-1})_{Ii}
+%     \;=\; J\,(F^{-1})_{Ii}\,\sigma_{ji}\,(F^{-1})_{Jj}.
+% \end{align*}
+% Using $\sigma_{ji} = \sigma_{ij}$ (symmetry of $\bsig$) gives back
+% $S_{IJ}$. \qquad$\blacksquare$
+% \end{proof}
+
+% \begin{proposition}[Objectivity of $\bS$]
+% \label{prop:S-obj}
+% Under a superimposed rotation $\tilde\bx = \bQ\bx$ ($\bQ^T\bQ = \bI$),
+% the Cauchy stress transforms as
+% $\tilde\bsig = \bQ\bsig\bQ^T$ and $\tilde\bF = \bQ\bF$. Then
+% $\tilde\bS = \bS$.
+% \end{proposition}
+
+% \begin{proof}
+% Direct substitution:
+% \[
+%    \tilde\bS \;=\; \tilde J\,\tilde\bF^{-1}\,\tilde\bsig\,\tilde\bF^{-T}
+%             \;=\; J\,\bF^{-1}\bQ^T\,\bQ\bsig\bQ^T\,\bQ\bF^{-T}
+%             \;=\; J\,\bF^{-1}\,\bsig\,\bF^{-T}
+%             \;=\; \bS,
+% \]
+% using $\tilde J = \det(\bQ\bF) = \det\bF = J$ and
+% $\bQ^T\bQ = \bI$. \qquad$\blacksquare$
+% \end{proof}
+
+% So $\bS$, just like $\bC$, is invariant under spatial rigid rotations.
+% This is exactly why constitutive laws are most naturally written in the
+% form $\bS = \bS(\bC)$: both sides see only deformation, never rotation.
+
+% \subsubsection{Push-Forward and Pull-Back Relations}
+
+% The four stress measures we have introduced are tied together by the
+% deformation gradient. Reading the definitions backwards:
+
+% \begin{equation}\label{eq:stress-conversions}
+%    \boxed{\;
+%    \bsig \;=\; \frac{1}{J}\,\bF\,\bS\,\bF^T
+%         \;=\; \frac{1}{J}\,\bP\,\bF^T
+%         \;=\; \frac{1}{J}\,\btau,
+%    \qquad
+%    \bP \;=\; \bF\,\bS, \qquad \bS \;=\; \bF^{-1}\bP. \;}
+% \end{equation}
+
+% The rule of thumb: $\bF$ is pushing a material index forward to a
+% spatial index, and $\bF^{-1}$ is pulling a spatial index back to
+% material. The factor $J$ is rescaling between current and reference
+% volumes. Symmetry, two-point character, objectivity and conjugate
+% strain rate of every measure follow mechanically from these formulas;
+% they are summarized in Table~\ref{tab:stress-summary}.
+
+% \begin{table}[h]
+% \centering
+% \renewcommand{\arraystretch}{1.25}
+% \begin{tabular}{lcccc}
+% \hline
+% Tensor & Symbol & Indices & Symm.\ & Conjugate rate \\
+% \hline
+% Cauchy             & $\sigma_{ij}$ & sp./sp.\  & yes & $d_{ij}$ (per $dv$) \\
+% Kirchhoff          & $\tau_{ij}$   & sp./sp.\  & yes & $d_{ij}$ (per $dV$) \\
+% 1st Piola--K.\     & $P_{iI}$      & sp./mat.\ & no  & $\dot F_{iI}$       \\
+% 2nd Piola--K.\     & $S_{IJ}$      & mat./mat. & yes & $\dot E_{IJ}$       \\
+% \hline
+% \end{tabular}
+% \caption{Summary of the four stress measures (sp.\ = spatial,
+% mat.\ = material). Each conjugate rate is the kinematic quantity such
+% that the contraction stress~$:$~rate gives the internal power per unit
+% reference volume; proved in Chapter~\ref{sec:vw}.}
+% \label{tab:stress-summary}
+% \end{table}
+
+% In our implementation the material law is producing the Cauchy stress
+% $\bsig$ directly at each Gauss point (subroutine \texttt{neo\_hookean}
+% in \texttt{material\_laws.for}). The other three measures are only
+% appearing in derivations, never in the kernel.
+
+% %------------------------------------------------------------------------------
+% \subsection{Equilibrium Equations}\label{sec:equilibrium}
+% %------------------------------------------------------------------------------
+
+% \subsubsection{Strong Form in the Current Configuration}
+
+% Now we are imposing balance of linear momentum on the deformed body.
+% For a quasi-static problem (no inertia), Newton's second law applied to
+% an arbitrary subregion $\omega \subset \mathcal{B}_t$ is reading
+% \[
+%    \int_{\partial\omega}\!\btr\,da \;+\; \int_{\omega}\!\bff\,dv \;=\; \bzero,
+% \]
+% where $\bff$ is the body force per unit current volume and $\btr$ is
+% the surface traction.
+
+% \begin{theorem}[Cauchy's First Equation]
+% \label{thm:cauchy1}
+% Assuming $\bsig \in C^1(\mathcal{B}_t;\mathbb{R}^{3\times 3})$ and
+% $\bff \in C^0(\mathcal{B}_t;\mathbb{R}^3)$, the local equilibrium
+% equation in the current configuration reads
+% \[
+%    \boxed{\; \dive_{\!\bx}\bsig \;+\; \bff \;=\; \bzero,
+%             \qquad
+%             \frac{\partial\sigma_{ij}}{\partial x_j} + f_i \;=\; 0,
+%             \quad\text{on}\;\;\mathcal{B}_t. \;}
+% \]
+% \end{theorem}
+
+% \begin{proof}
+% Substitute Cauchy's theorem $\btr = \bsig\bn$ into the global balance
+% and apply the divergence theorem
+% (Section~\ref{sec:tensor-analysis}) to the surface integral:
+% \[
+%    \int_{\partial\omega}\sigma_{ij}\,n_j\,da
+%    \;=\; \int_\omega\frac{\partial\sigma_{ij}}{\partial x_j}\,dv.
+% \]
+% The global balance becomes
+% \[
+%    \int_\omega\!\left(\frac{\partial\sigma_{ij}}{\partial x_j} + f_i\right)dv
+%    \;=\; 0 \qquad\forall\;\omega\subset\mathcal{B}_t.
+% \]
+% By the localization (or fundamental) lemma of the calculus of
+% variations: a continuous integrand whose integral vanishes over every
+% subregion must vanish pointwise. Hence
+% $\partial\sigma_{ij}/\partial x_j + f_i = 0$ on $\mathcal{B}_t$. \qquad$\blacksquare$
+% \end{proof}
+
+% The same equation can be written in the reference configuration in
+% terms of the first Piola--Kirchhoff stress.
+
+% \begin{corollary}[Material Form]
+% \label{cor:material-eq}
+% With the body force per unit reference volume $\bff_0 = J\,\bff$,
+% \[
+%    \boxed{\; \dive_{\!\bX}\bP \;+\; \bff_0 \;=\; \bzero,
+%             \qquad
+%             \frac{\partial P_{iI}}{\partial X_I} + f_{0,i} \;=\; 0,
+%             \quad\text{on}\;\;\mathcal{B}_0. \;}
+% \]
+% \end{corollary}
+
+% \begin{proof}
+% Use $\bP = J\,\bsig\,\bF^{-T}$ and the \emph{Piola identity}
+% $\partial(J(F^{-1})_{Ij})/\partial X_I = 0$ (which is equivalent to
+% the cofactor-divergence identity $\dive_{\!\bX}(\mathrm{cof}\,\bF) = \bzero$).
+% Then
+% \begin{align*}
+%    \frac{\partial P_{iI}}{\partial X_I}
+%    &= \frac{\partial}{\partial X_I}\bigl(J(F^{-1})_{Ij}\sigma_{ij}\bigr)
+%     = J(F^{-1})_{Ij}\frac{\partial \sigma_{ij}}{\partial X_I} \\
+%    &= J\,\frac{\partial \sigma_{ij}}{\partial x_j}
+%     = -J f_i = -f_{0,i}. \qquad\blacksquare
+% \end{align*}
+% \end{proof}
+
+% We are not using the material form numerically (the kernel works in the
+% spatial frame), but it is the natural starting point for total
+% Lagrangian implementations.
+
+% \subsubsection{Symmetry of the Cauchy Stress}
+
+% The pointwise equation derived above is using only translational
+% balance. Rotational balance (balance of angular momentum) gives an
+% additional pointwise constraint that we have already been quietly
+% using: the symmetry of $\bsig$.
+
+% \begin{theorem}[Symmetry of Cauchy Stress]
+% \label{thm:sym-sigma}
+% Assuming there are no distributed body couples and $\bsig\in C^0$,
+% \[
+%    \boxed{\; \sigma_{ij} \;=\; \sigma_{ji}. \;}
+% \]
+% \end{theorem}
+
+% \begin{proof}
+% Balance of angular momentum about the spatial origin, applied to an
+% arbitrary subregion $\omega \subset \mathcal{B}_t$, reads
+% \[
+%    \int_{\partial\omega}\bx\times\btr\,da \;+\; \int_\omega \bx\times\bff\,dv
+%    \;=\; \bzero.
+% \]
+% In components, $(\bx\times\bv)_i = \epsilon_{ijk}\,x_j\,v_k$, so
+% \[
+%    \int_{\partial\omega}\!\epsilon_{ijk}\,x_j\,\sigma_{kl}\,n_l\,da
+%    \;+\;\int_\omega\!\epsilon_{ijk}\,x_j\,f_k\,dv \;=\; 0.
+% \]
+% Apply the divergence theorem to the surface integral:
+% \[
+%    \int_{\partial\omega}\!\epsilon_{ijk}\,x_j\,\sigma_{kl}\,n_l\,da
+%    = \int_\omega\!\frac{\partial}{\partial x_l}\bigl(\epsilon_{ijk}\,x_j\,\sigma_{kl}\bigr)\,dv
+%    = \int_\omega\!\epsilon_{ijk}\!\left(\delta_{jl}\,\sigma_{kl} + x_j\frac{\partial\sigma_{kl}}{\partial x_l}\right)dv.
+% \]
+% Using $\delta_{jl}\sigma_{kl} = \sigma_{kj}$ and the translational
+% equilibrium $\partial\sigma_{kl}/\partial x_l = -f_k$:
+% \[
+%    \int_\omega\!\epsilon_{ijk}\,\sigma_{kj}\,dv
+%    \;-\;\int_\omega\!\epsilon_{ijk}\,x_j\,f_k\,dv
+%    \;+\;\int_\omega\!\epsilon_{ijk}\,x_j\,f_k\,dv \;=\; 0.
+% \]
+% The two body-force integrals are cancelling, leaving
+% \[
+%    \int_\omega\!\epsilon_{ijk}\,\sigma_{kj}\,dv \;=\; 0
+%    \qquad\forall\;\omega.
+% \]
+% By the localization lemma, $\epsilon_{ijk}\,\sigma_{kj} = 0$ at every
+% point. This is three scalar equations (one for each free $i$); writing
+% them out:
+% \[
+%    i = 1:\;\; \sigma_{32} - \sigma_{23} = 0,\qquad
+%    i = 2:\;\; \sigma_{13} - \sigma_{31} = 0,\qquad
+%    i = 3:\;\; \sigma_{21} - \sigma_{12} = 0,
+% \]
+% i.e.\ $\sigma_{ij} = \sigma_{ji}$. \qquad$\blacksquare$
+% \end{proof}
+
+% So the Cauchy stress has only six independent components.
+% This is the fact that justifies the Voigt notation of
+% Section~\ref{sec:voigt} and is why the implementation is storing six
+% components per Gauss point, not nine.
+
+% \paragraph{Implications for the other stress measures.}
+% By the conversion table~\eqref{eq:stress-conversions}, the symmetry of
+% $\bsig$ is implying:
+% \begin{itemize}
+% \item $\btau = J\bsig$ is symmetric;
+% \item $\bS = \bF^{-1}\btau\bF^{-T}$ is symmetric (Proposition~\ref{prop:S-sym});
+% \item $\bP = \bF\bS$ is \emph{not} symmetric in general, but it
+% satisfies the Piola identity $\bP\bF^T = \bF\bP^T$
+% (Proposition~\ref{prop:piola}).
+% \end{itemize}
+
+% \paragraph{What we have, what we are using next.}
+% After this chapter we have all three pieces a finite-strain solid
+% mechanics formulation needs:
+% \begin{enumerate}
+% \item kinematics --- $\bF$, $J$, $\bC$, $\bb$, $\bE$, polar decomposition;
+% \item stress measures --- $\bsig$, $\btau$, $\bP$, $\bS$ with their
+% mutual conversion table;
+% \item local equilibrium --- $\dive_{\!\bx}\bsig + \bff = \bzero$, and
+% $\bsig = \bsig^T$.
+% \end{enumerate}
+% What is missing is the constitutive relation that ties stress to
+% strain. That is the subject of Chapter~\ref{sec:constitutive}, where we
+% are going to introduce a strain energy function $\Psi(\bC)$ and derive
+% the Cauchy stress and the spatial elasticity tensor for the compressible
+% Neo-Hookean material that the implementation is using.
+
+
+% %==============================================================================
+% \section{Constitutive Laws: Isotropic Hyperelasticity}\label{sec:constitutive}
+% %==============================================================================
+
+% \subsection{Fundamental Concepts}\label{sec:hyper-fund}
+
+% \subsubsection{Work Conjugacy}
+
+% \subsubsection{Strain Energy Function and Hyperelasticity}
+
+% \subsubsection{Isotropy and Invariant Dependence}
+
+% \subsubsection{Material and Spatial Elasticity Tensors}
+
+% \subsection{Compressible Neo-Hookean Model}\label{sec:neo-hookean}
+
+% \subsubsection{Strain Energy Function}
+
+% \subsubsection{Cauchy Stress Derivation}
+
+% \subsubsection{Spatial Tangent Modulus}
+
+% \subsubsection{Implementation Notes}
+
+% \subsection{Companion Models}\label{sec:companion-models}
+
+% \subsubsection{Saint Venant--Kirchhoff Model}
+
+% \subsubsection{Decoupled Volumetric--Deviatoric Neo-Hookean}
+
+
+% %==============================================================================
+% \section{Virtual Work and Linearization}\label{sec:vw}
+% %==============================================================================
+
+% \subsection{From Strong Form to Weak Form}\label{sec:strong-weak}
+
+% \subsection{Spatial (Eulerian) Form of the Virtual Work Principle}\label{sec:vw-spatial}
+
+% \subsection{Newton--Raphson Solution of the Nonlinear Residual}\label{sec:nr}
+
+% \subsection{Linearization of the Internal Virtual Work}\label{sec:lin-int}
+
+% \subsubsection{Constitutive (Material) Contribution}
+
+% \subsubsection{Initial-Stress (Geometric) Contribution}
+
+% \subsection{Remarks on External Loading}\label{sec:lin-ext}
+
+
+% %==============================================================================
+% \section{Discretization and Solution Algorithm}\label{sec:disc}
+% %==============================================================================
+
+% \subsection{Eight-Node Hexahedral Element}\label{sec:hex}
+
+% \subsubsection{Trilinear Shape Functions}
+
+% \subsubsection{Reference Jacobian and Material/Spatial Gradients}
+
+% \subsubsection{Gauss Quadrature}
+
+% \subsection{Element-Level Computation}\label{sec:elem-calc}
+
+% \subsubsection{Deformation Gradient at a Gauss Point}
+
+% \subsubsection{Material Call: Stress and Tangent}
+
+% \subsubsection{\texorpdfstring{Strain--Displacement Matrix $\bB$}{Strain-Displacement Matrix B}}
+
+% \subsubsection{Internal Force Vector}
+
+% \subsubsection{Material Stiffness Matrix}
+
+% \subsubsection{Geometric Stiffness Matrix}
+
+% \subsection{Newton--Raphson Solution Algorithm}\label{sec:nr-solver}
+
+% \subsection{Abaqus UEL Interface}\label{sec:uel}
+
+% \subsubsection{UEL Subroutine Signature and Conventions}
+
+% \subsubsection{Material Selection via JPROPS}
+
+% \subsubsection{Visualization through Overlay Dummies and UVARM}
+
+% \subsubsection{Input Deck Wiring}
+
+
+% %==============================================================================
+% \section{Verification and Case Studies}\label{sec:ver}
+% %==============================================================================
+
+% \subsection{Verification Problem: Block with Cylindrical Hole}\label{sec:problem}
+
+% \subsubsection{Geometry and Mesh}
+
+% \subsubsection{Boundary Conditions and Loading}
+
+% \subsubsection{Material Parameters}
+
+% \subsection{Reference Job: Built-in C3D8 Element}\label{sec:reference}
+
+% \subsection{Comparison of Results}\label{sec:comparison}
+
+% \subsubsection{Reaction-Force versus Applied-Displacement Curves}
+
+% \subsubsection{Stress-Field Comparison}
+
+% \subsubsection{Relative Error}
+
+% \subsection{Discussion}\label{sec:discussion}
+
+
+% %==============================================================================
+% \section{Conclusions and Future Work}\label{sec:conclusions}
+% %==============================================================================
+
+% \subsection{Summary of Contributions}\label{sec:summary}
+
+% \subsection{Limitations}\label{sec:limitations}
+
+% \subsection{Future Work}\label{sec:future}
+
+
+% %------------------------------------------------------------------------------
+% %  BACK MATTER
+% %------------------------------------------------------------------------------
+
+% %--- Bibliography -------------------------------------------------------------
+% \clearpage
+% \bibliographystyle{plain}
+% \nocite{*}
+% \bibliography{references}
+% \addcontentsline{toc}{section}{Bibliography}
+
+% %--- Appendices ---------------------------------------------------------------
+% \clearpage
+% \appendix
+
+% \section{Index Notation and Tensor Identities}\label{app:tensors}
+
+% \section{Voigt Convention Used in the Code}\label{app:voigt}
+
+% \section{Build and Run Instructions}\label{app:build}
+
+% \section{Source Code Listings}\label{app:code}
+
+% \subsection{main.for}
+% \subsection{brick\_element.for}
+% \subsection{material\_laws.for}
+% \subsection{UVARM.for}
+% \subsection{Brick\_post.blc}
+
+% \section{Input Deck Excerpts}\label{app:input}
+
+% \subsection{modelUEL.inp}
+% \subsection{modelABQ.inp}
+w

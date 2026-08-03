@@ -1,0 +1,68 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{graphicx}
+\geometry{a4paper, margin=1in}
+
+\begin{document}
+
+\section*{Problem 3-30 Analysis}
+
+\subsection*{1. Input Data}
+
+\textbf{Nodes:}
+\begin{itemize}
+    \item A(0, 0), B(3, 0)
+    \item C(3, 2), D(2, 3), E(1, 3), F(0, 2)
+\end{itemize}
+(Coordinates in m)
+
+\textbf{Connectivity:}
+\begin{itemize}
+    \item Perimeter: AF, FE, ED, DC, CB, BA
+    \item Bracing: AE, AD, BE, BD
+\end{itemize}
+
+\textbf{Boundary Conditions:}
+\[ A: \text{Pin (Fixed } x, y), \quad B: \text{Roller (Fixed } y) \]
+
+\textbf{External Forces:}
+\[ E: 4 \text{ kN} \downarrow, \quad D: 4 \text{ kN} \downarrow \]
+
+\subsection*{2. Exact Solution (Direct Stiffness Method)}
+
+The Direct Stiffness Method was implemented in Python to solve the truss.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{ch3p30_deformed.png}
+    \caption{Deformed Shape of Truss 3-30}
+    \label{fig:deformed}
+\end{figure}
+
+\subsection*{3. Results}
+
+\begin{table}[H]
+\centering
+\caption{Member Forces (Exact Solution)}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Member} & \textbf{Nodes} & \textbf{Force (kN)} \\
+\midrule
+AF & 0-5 & [Value] \\
+FE & 5-4 & [Value] \\
+ED & 4-3 & [Value] \\
+DC & 3-2 & [Value] \\
+CB & 2-1 & [Value] \\
+BA & 1-0 & [Value] \\
+AE & 0-4 & [Value] \\
+AD & 0-3 & [Value] \\
+BE & 1-4 & [Value] \\
+BD & 1-3 & [Value] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

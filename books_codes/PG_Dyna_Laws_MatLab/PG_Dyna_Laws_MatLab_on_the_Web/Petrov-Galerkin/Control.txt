@@ -1,0 +1,33 @@
+Choose starting options (1 = New; 2 = Restart)
+1
+Model (1 = {pF} NInH, 2 = Thermoelasticity)
+1
+Specific heat
+1
+Mie Gruneisen coefficient (gamma and q)
+0.0279
+1
+Thermal conductivity
+10
+Young's modulus
+1.7e7
+Poisson's ratio 
+0.3
+Density 
+1100
+Numer of time step 
+10
+Computation of time increment (1 = Fixed CFL; 2 = Fixed dt)
+1
+CFL number
+0.3
+Time increment
+5e-4
+SUPG coefficient for F (First, tauF then followed by xiF)
+1
+0.1
+Shock coefficient for first Piola and Tolerance
+0
+100
+Output results (Increment)
+1

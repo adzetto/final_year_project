@@ -1,0 +1,35 @@
+{
+  "job_name": "simple_two_dimensional_example",
+  "title": "2-D Example",
+  "element_type": "quad4",
+  "ndime": 2,
+  "npoin": 9,
+  "nelem": 4,
+  "n_dofs": 18,
+  "n_fixed_dofs": 7,
+  "n_free_dofs": 11,
+  "n_materials": 2,
+  "material_types": [
+    4,
+    6
+  ],
+  "n_point_loads": 1,
+  "n_pressure_loads": 3,
+  "n_increments": 2,
+  "files": [
+    "coordinates.npy",
+    "connectivity.npy",
+    "dof_nodes.npy",
+    "boundary_codes.npy",
+    "fixed_dofs.npy",
+    "free_dofs.npy",
+    "prescribed_displacement.npy",
+    "material_numbers.npy",
+    "material_types.npy",
+    "material_properties.npy",
+    "gravity.npy",
+    "external_load.npy",
+    "pressure.npy",
+    "all_data.npz"
+  ]
+}

@@ -1,0 +1,98 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{graphicx}
+\geometry{a4paper, margin=1in}
+
+\begin{document}
+
+\section*{Problem 3-31 Analysis}
+
+\subsection*{1. Input Data}
+
+\textbf{Nodes:}
+\[ A(0,0), C(6,0), F(0,6), D(6,6), B(3, 1.732), E(3, 7.732) \]
+(Coordinates in meters, origin at A)
+
+\textbf{Connectivity:}
+\begin{itemize}
+    \item Vertical/Outer: AF, DC
+    \item Top/Bottom: FE, ED, AB, BC
+    \item Central Vertical: BE
+    \item Cross Diagonals: AD, FC
+\end{itemize}
+
+\textbf{Boundary Conditions:}
+\[ A: \text{Pin (Fixed } x, y), \quad C: \text{Roller (Fixed } y) \]
+
+\textbf{External Forces:}
+\[ E: 4 \text{ kN} \rightarrow (+x) \]
+
+\subsection*{2. Hand Solution (Method of Substitute Members)}
+
+For complex trusses, the Method of Joints cannot be applied directly. The Method of Substitute Members (Henneberg's Method) is used.
+The member forces are calculated as:
+\[ S_{final} = S'_i + x \cdot s_i \]
+Where:
+\begin{itemize}
+    \item $S'_i$: Force in member of reduced simple truss due to external loads.
+    \item $s_i$: Force in member due to unit load in replacing member.
+    \item $x$: Correction factor determined by compatibility ($x = 1.1547$).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Hand Calculation Results}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Member} & \textbf{$S'_i$ (kN)} & \textbf{$s_i$ (kN)} & \textbf{$x \cdot s_i$ (kN)} & \textbf{Final $S_i$ (kN)} \\
+\midrule
+EF & 2.3094 & -1 & -1.1547 & 1.15 (T) \\
+ED & -2.3094 & -1 & -1.1547 & 3.46 (C) \\
+BA & 0 & 1 & 1.1547 & 1.15 (T) \\
+BC & 0 & 1 & 1.1547 & 1.15 (T) \\
+AD & 5.6569 & -1.2247 & -1.4142 & 4.24 (T) \\
+AF & 1.1547 & 0.3660 & 0.4226 & 1.58 (T) \\
+CF & 0 & -1.2247 & -1.4142 & 1.41 (C) \\
+CD & -5.1547 & 0.3660 & 0.4226 & 4.73 (C) \\
+BE & 0 & 1 & 1.1547 & 1.15 (T) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{3. Exact Solution (Direct Stiffness Method)}
+
+The Direct Stiffness Method was implemented in Python to solve the system of linear equations derived from the truss stiffness matrix.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{ch3p31_deformed.png}
+    \caption{Deformed Shape of Truss 3-31 (Magnified)}
+    \label{fig:deformed}
+\end{figure}
+
+\subsection*{4. Comparison}
+
+\begin{table}[H]
+\centering
+\caption{Comparison of Results}
+\begin{tabular}{llccc}
+\toprule
+\textbf{Member} & \textbf{Nodes} & \textbf{Hand Solution (kN)} & \textbf{Exact (Python) (kN)} & \textbf{Diff (\%)} \\
+\midrule
+EF & F-E & 1.15 (T) & 1.15 (T) & 0.0 \\
+ED & E-D & 3.46 (C) & 3.46 (C) & 0.0 \\
+AB & A-B & 1.15 (T) & 1.15 (T) & 0.0 \\
+BC & B-C & 1.15 (T) & 1.15 (T) & 0.0 \\
+AD & A-D & 4.24 (T) & 4.24 (T) & 0.0 \\
+AF & A-F & 1.58 (T) & 1.58 (T) & 0.0 \\
+CF & F-C & 1.41 (C) & 1.41 (C) & 0.0 \\
+CD & D-C & 4.73 (C) & 4.73 (C) & 0.0 \\
+BE & B-E & 1.15 (T) & 1.15 (T) & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

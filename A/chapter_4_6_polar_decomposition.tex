@@ -1,0 +1,948 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{geometry}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,calc,decorations.pathmorphing,patterns,positioning}
+\usepackage{tcolorbox}
+\tcbuselibrary{theorems,skins,breakable}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{enumitem}
+
+\geometry{margin=2.5cm}
+
+% Theorem environments
+\theoremstyle{definition}
+\newtheorem{defn}{Definition}[section]
+\newtheorem{thm}[defn]{Theorem}
+\newtheorem{prop}[defn]{Proposition}
+\newtheorem{lem}[defn]{Lemma}
+\newtheorem{cor}[defn]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{rem}[defn]{Remark}
+\newtheorem{ex}[defn]{Example}
+
+\newtcbtheorem[number within=section]{keyinsight}{Physical Insight}%
+{colback=blue!5,colframe=blue!50!black,fonttitle=\bfseries,breakable}{insight}
+
+\newtcbtheorem[number within=section]{warning}{Important Note}%
+{colback=red!5,colframe=red!50!black,fonttitle=\bfseries,breakable}{warn}
+
+\newtcbtheorem[number within=section]{motivation}{Motivation}%
+{colback=green!5,colframe=green!50!black,fonttitle=\bfseries,breakable}{motiv}
+
+% Custom commands
+\newcommand{\T}{\mathsf{T}}
+
+\DeclareMathOperator{\sym}{sym}
+\DeclareMathOperator{\skw}{skw}
+\DeclareMathOperator{\dev}{dev}
+\DeclareMathOperator{\spn}{span}
+\newcommand{\tens}[1]{\mathbf{#1}}
+\newcommand{\vect}[1]{\mathbf{#1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\pp}{\partial}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Lin}{\mathrm{Lin}}
+\newcommand{\Orth}{\mathrm{Orth}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\Psym}{\mathrm{Psym}}
+
+\title{\Huge\textbf{Chapter 4.6: Polar Decomposition}\\[0.5cm]
+\Large The Fundamental Theorem of Finite Deformation Kinematics:\\
+Separation of Stretch and Rotation}
+\author{Advanced Mathematical Treatment in Continuum Mechanics}
+\date{}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+%==============================================================================
+\section{Introduction and Foundational Motivation}
+%==============================================================================
+
+\subsection{The Central Problem of Finite Deformation}
+
+In the preceding sections, we have established that the \textbf{deformation gradient tensor} $F_{iK}$ serves as the fundamental kinematic quantity that characterizes the local deformation of a continuous body. This two-point tensor maps infinitesimal material line elements $\dd X_K$ from the reference (Lagrangian) configuration $\mathcal{B}_0$ to their corresponding spatial (Eulerian) counterparts $\dd x_i$ in the current configuration $\mathcal{B}_t$:
+\begin{equation}
+\dd x_i = F_{iK} \, \dd X_K
+\label{eq:deformation_gradient}
+\end{equation}
+
+Throughout this chapter, we employ the \textbf{Einstein summation convention}: repeated indices imply summation over the range $\{1, 2, 3\}$. We adopt the following index conventions:
+\begin{itemize}[leftmargin=2cm]
+    \item \textbf{Capital Latin indices} $(K, L, M, N, \ldots)$: Material (reference) configuration
+    \item \textbf{Lowercase Latin indices} $(i, j, k, l, \ldots)$: Spatial (current) configuration
+    \item \textbf{Greek indices} $(\alpha, \beta, \gamma, \ldots)$: Eigenvalue/eigenvector enumeration (no summation unless explicitly stated)
+\end{itemize}
+
+\begin{motivation}{Why Decompose the Deformation Gradient?}{}
+The deformation gradient $F_{iK}$ encapsulates \emph{all} local kinematic information: stretching, compression, shearing, and rotation. However, this information is intertwined in a complex manner. The \textbf{polar decomposition theorem} provides a canonical factorization that separates these effects into two fundamental geometric operations:
+\begin{enumerate}
+    \item \textbf{Pure shape change} (stretch): Changes in volume and distortion without rotation
+    \item \textbf{Pure rotation}: Rigid body motion preserving shape
+\end{enumerate}
+
+This decomposition is not merely a mathematical convenience---it is \emph{essential} for constitutive modeling. The fundamental principle of \textbf{material frame indifference} (objectivity) requires that the stress response depend only on the stretch (shape change), not on the superimposed rigid rotation. The polar decomposition provides precisely this separation.
+\end{motivation}
+
+\subsection{The Two-Point Tensor Nature of $F_{iK}$}
+
+Before proceeding, we must appreciate the unique tensorial character of the deformation gradient. Unlike ordinary second-order tensors that transform entirely within a single configuration, $F_{iK}$ is a \textbf{two-point tensor}: it possesses one leg in the spatial configuration (index $i$) and one leg in the material configuration (index $K$).
+
+\begin{defn}[Two-Point Tensor]
+A two-point tensor $T_{iK}$ transforms under coordinate changes in both configurations according to:
+\begin{equation}
+\bar{T}_{iK} = Q_{ij} \, T_{jL} \, M_{LK}
+\end{equation}
+where $Q_{ij}$ represents a spatial coordinate transformation and $M_{LK}$ represents a material coordinate transformation, both being proper orthogonal tensors.
+\end{defn}
+
+This two-point nature will manifest prominently in the polar decomposition, where we shall encounter tensors living entirely in the material configuration, entirely in the spatial configuration, and bridging between the two.
+
+%==============================================================================
+\section{The Polar Decomposition Theorem}
+%==============================================================================
+
+\subsection{Statement of the Theorem}
+
+We now state the central result of finite deformation kinematics:
+
+\begin{thm}[Polar Decomposition Theorem]
+\label{thm:polar_decomposition}
+Let $F_{iK}$ be a deformation gradient with $J = \det F > 0$ (preservation of orientation). Then there exist unique tensors satisfying:
+\begin{align}
+F_{iK} &= R_{iL} \, U_{LK} \quad \text{(Right polar decomposition)} \label{eq:right_polar}\\[0.5em]
+F_{iK} &= V_{ij} \, R_{jK} \quad \text{(Left polar decomposition)} \label{eq:left_polar}
+\end{align}
+where:
+\begin{itemize}
+    \item $R_{iK}$ is a proper orthogonal two-point tensor: $R_{iK} R_{iL} = \delta_{KL}$, $R_{iK} R_{jK} = \delta_{ij}$, $\det R = +1$
+    \item $U_{KL}$ is a symmetric, positive-definite material tensor: $U_{KL} = U_{LK}$, $\vect{v} \cdot \tens{U} \cdot \vect{v} > 0$ for all $\vect{v} \neq \vect{0}$
+    \item $V_{ij}$ is a symmetric, positive-definite spatial tensor: $V_{ij} = V_{ji}$, $\vect{w} \cdot \tens{V} \cdot \vect{w} > 0$ for all $\vect{w} \neq \vect{0}$
+\end{itemize}
+\end{thm}
+
+\begin{keyinsight}{Geometric Interpretation}{}
+The two decompositions represent two equivalent ways of describing the same deformation:
+
+\textbf{Right decomposition} $F = RU$: \emph{First stretch, then rotate}
+\begin{center}
+Material Element $\xrightarrow{\quad U \quad}$ Stretched Element $\xrightarrow{\quad R \quad}$ Current Element
+\end{center}
+
+\textbf{Left decomposition} $F = VR$: \emph{First rotate, then stretch}
+\begin{center}
+Material Element $\xrightarrow{\quad R \quad}$ Rotated Element $\xrightarrow{\quad V \quad}$ Current Element
+\end{center}
+
+Both paths lead to the same final configuration, but the intermediate configurations differ. The order of operations matters because rotation and stretch do not commute in general.
+\end{keyinsight}
+
+\subsection{Proof of Existence and Uniqueness}
+
+We provide a constructive proof that simultaneously establishes existence and uniqueness.
+
+\begin{proof}
+\textbf{Step 1: Construction of the Right Cauchy-Green Tensor.}
+Define the symmetric material tensor:
+\begin{equation}
+C_{KL} := F_{iK} F_{iL}
+\label{eq:C_definition}
+\end{equation}
+
+In matrix notation: $\tens{C} = \tens{F}^\T \tens{F}$. We verify the essential properties:
+
+\emph{Symmetry}: By the commutativity of multiplication of scalar components,
+\begin{equation}
+C_{KL} = F_{iK} F_{iL} = F_{iL} F_{iK} = C_{LK} \quad \checkmark
+\end{equation}
+
+\emph{Positive definiteness}: For any non-zero material vector $v_K$,
+\begin{align}
+v_K C_{KL} v_L &= v_K F_{iK} F_{iL} v_L = (F_{iK} v_K)(F_{iL} v_L) \nonumber\\
+&= w_i w_i = |\vect{w}|^2 > 0
+\end{align}
+where $w_i := F_{iK} v_K \neq 0$ since $F$ is invertible (as $\det F > 0$).
+
+\textbf{Step 2: Existence of the Square Root.}
+Since $C_{KL}$ is symmetric and positive definite, by the spectral theorem for symmetric matrices, there exists a unique symmetric, positive-definite tensor $U_{KL}$ satisfying:
+\begin{equation}
+U_{KM} U_{ML} = C_{KL}
+\label{eq:U_squared}
+\end{equation}
+
+This is the \textbf{material stretch tensor} (also called the right stretch tensor).
+
+\textbf{Step 3: Construction of the Rotation Tensor.}
+Define:
+\begin{equation}
+R_{iK} := F_{iL} U^{-1}_{LK}
+\label{eq:R_definition}
+\end{equation}
+
+We must verify that $R_{iK}$ is orthogonal:
+\begin{align}
+R_{iK} R_{iL} &= (F_{iM} U^{-1}_{MK})(F_{iN} U^{-1}_{NL}) \nonumber\\
+&= U^{-1}_{MK} (F_{iM} F_{iN}) U^{-1}_{NL} \nonumber\\
+&= U^{-1}_{MK} C_{MN} U^{-1}_{NL} \nonumber\\
+&= U^{-1}_{MK} (U_{MP} U_{PN}) U^{-1}_{NL} \nonumber\\
+&= (U^{-1}_{MK} U_{MP})(U_{PN} U^{-1}_{NL}) \nonumber\\
+&= \delta_{PK} \delta_{PL} = \delta_{KL} \quad \checkmark
+\end{align}
+
+Furthermore, $\det R = \det F / \det U = J / (\det U) > 0$. Since $R$ is orthogonal, $\det R = \pm 1$, hence $\det R = +1$.
+
+\textbf{Step 4: Uniqueness.}
+Suppose $F = R'U'$ is another decomposition with $R'$ orthogonal and $U'$ symmetric positive definite. Then:
+\begin{equation}
+C = F^\T F = U'^\T R'^\T R' U' = U' U' = (U')^2
+\end{equation}
+By uniqueness of the positive-definite square root, $U' = U$. Consequently, $R' = F U^{-1} = R$.
+
+\textbf{Step 5: Left Decomposition.}
+From $F = RU$, we seek $V$ such that $F = VR$. Thus:
+\begin{equation}
+V_{ij} = F_{iK} R^{-1}_{Kj} = F_{iK} R_{jK} = R_{iL} U_{LK} R_{jK}
+\end{equation}
+or in matrix notation:
+\begin{equation}
+\tens{V} = \tens{R} \tens{U} \tens{R}^\T
+\label{eq:V_from_U}
+\end{equation}
+
+Since $U$ is symmetric positive definite and $R$ is orthogonal, $V$ is also symmetric positive definite. Uniqueness follows similarly.
+\end{proof}
+
+%==============================================================================
+\section{The Right Cauchy-Green Tensor and Spectral Analysis}
+%==============================================================================
+
+\subsection{Definition and Fundamental Properties}
+
+\begin{defn}[Right Cauchy-Green Tensor]
+The \textbf{right Cauchy-Green tensor} (also called the Green deformation tensor) is defined as:
+\begin{equation}
+C_{KL} := F_{iK} F_{iL} \qquad \text{or equivalently} \qquad \tens{C} = \tens{F}^\T \tens{F}
+\label{eq:right_cauchy_green}
+\end{equation}
+This is a purely material tensor---both indices refer to the reference configuration.
+\end{defn}
+
+The physical significance of $C_{KL}$ emerges from its role in measuring length changes. For a material line element $\dd X_K$:
+\begin{equation}
+\dd l^2 = \dd x_i \, \dd x_i = F_{iK} \dd X_K \, F_{iL} \dd X_L = \dd X_K \, C_{KL} \, \dd X_L
+\end{equation}
+
+Thus, $C_{KL}$ serves as the metric tensor that transforms squared lengths from the reference to the current configuration.
+
+\begin{prop}[Properties of $C_{KL}$]
+The right Cauchy-Green tensor satisfies:
+\begin{enumerate}[label=(\roman*)]
+    \item \textbf{Symmetry}: $C_{KL} = C_{LK}$
+    \item \textbf{Positive definiteness}: $v_K C_{KL} v_L > 0$ for all $v_K \neq 0$
+    \item \textbf{Invariants}: $I_C = C_{KK}$, $II_C = \frac{1}{2}[(C_{KK})^2 - C_{KL}C_{LK}]$, $III_C = \det C = J^2$
+    \item \textbf{Identity for rigid motion}: $C_{KL} = \delta_{KL}$ if and only if $F_{iK} = R_{iK}$ (pure rotation)
+\end{enumerate}
+\end{prop}
+
+\subsection{The Eigenvalue Problem}
+
+Since $C_{KL}$ is symmetric and positive definite, it possesses three positive eigenvalues and three mutually orthogonal eigenvectors. The eigenvalue problem reads:
+\begin{equation}
+C_{KL} N^{(\alpha)}_L = \lambda_\alpha^2 \, N^{(\alpha)}_K \qquad (\text{no sum on } \alpha)
+\label{eq:eigenvalue_problem}
+\end{equation}
+
+\begin{warning}{Notation for Eigenvalues}{}
+We deliberately write the eigenvalues as $\lambda_\alpha^2$ (rather than, say, $\mu_\alpha$) for the following reasons:
+\begin{enumerate}
+    \item Since $C$ is positive definite, all eigenvalues are strictly positive
+    \item The quantities $\lambda_\alpha := \sqrt{\text{eigenvalue}_\alpha}$ have direct physical meaning as \textbf{principal stretches}
+    \item This notation facilitates the construction of $U$ as the square root of $C$
+\end{enumerate}
+\end{warning}
+
+The eigenvectors satisfy the orthonormality and completeness relations:
+\begin{align}
+N^{(\alpha)}_K N^{(\beta)}_K &= \delta_{\alpha\beta} \qquad \text{(Orthonormality)} \label{eq:orthonormality}\\[0.5em]
+\sum_{\alpha=1}^{3} N^{(\alpha)}_K N^{(\alpha)}_L &= \delta_{KL} \qquad \text{(Completeness/Resolution of identity)} \label{eq:completeness}
+\end{align}
+
+\subsection{Spectral Decomposition}
+
+Using the completeness relation, any symmetric tensor can be expanded in terms of its eigenvectors. For $C_{KL}$:
+
+\begin{thm}[Spectral Representation of $C$]
+\begin{equation}
+\boxed{C_{KL} = \sum_{\alpha=1}^{3} \lambda_\alpha^2 \, N^{(\alpha)}_K N^{(\alpha)}_L}
+\label{eq:spectral_C}
+\end{equation}
+In dyadic notation: $\tens{C} = \sum_{\alpha=1}^{3} \lambda_\alpha^2 \, \vect{N}^{(\alpha)} \otimes \vect{N}^{(\alpha)}$
+\end{thm}
+
+\begin{proof}
+We verify by applying the eigenvalue equation:
+\begin{align}
+C_{KL} N^{(\beta)}_L &= \sum_{\alpha=1}^{3} \lambda_\alpha^2 \, N^{(\alpha)}_K \underbrace{N^{(\alpha)}_L N^{(\beta)}_L}_{\delta_{\alpha\beta}} = \sum_{\alpha=1}^{3} \lambda_\alpha^2 \, N^{(\alpha)}_K \, \delta_{\alpha\beta} = \lambda_\beta^2 \, N^{(\beta)}_K \quad \checkmark
+\end{align}
+\end{proof}
+
+%==============================================================================
+\section{The Material Stretch Tensor $U_{KL}$}
+%==============================================================================
+
+\subsection{Construction via Spectral Decomposition}
+
+\begin{defn}[Material (Right) Stretch Tensor]
+The \textbf{material stretch tensor} $U_{KL}$ is defined as the unique symmetric, positive-definite square root of $C_{KL}$:
+\begin{equation}
+U_{KM} U_{ML} = C_{KL}
+\end{equation}
+\end{defn}
+
+Given the spectral decomposition of $C$, the construction of $U$ becomes transparent:
+
+\begin{thm}[Spectral Representation of $U$]
+\begin{equation}
+\boxed{U_{KL} = \sum_{\alpha=1}^{3} \lambda_\alpha \, N^{(\alpha)}_K N^{(\alpha)}_L}
+\label{eq:spectral_U}
+\end{equation}
+In dyadic notation: $\tens{U} = \sum_{\alpha=1}^{3} \lambda_\alpha \, \vect{N}^{(\alpha)} \otimes \vect{N}^{(\alpha)}$
+\end{thm}
+
+\begin{proof}
+Direct computation:
+\begin{align}
+U_{KM} U_{ML} &= \left(\sum_{\alpha=1}^{3} \lambda_\alpha \, N^{(\alpha)}_K N^{(\alpha)}_M\right) \left(\sum_{\beta=1}^{3} \lambda_\beta \, N^{(\beta)}_M N^{(\beta)}_L\right) \nonumber\\[0.5em]
+&= \sum_{\alpha=1}^{3} \sum_{\beta=1}^{3} \lambda_\alpha \lambda_\beta \, N^{(\alpha)}_K \underbrace{N^{(\alpha)}_M N^{(\beta)}_M}_{\delta_{\alpha\beta}} N^{(\beta)}_L \nonumber\\[0.5em]
+&= \sum_{\alpha=1}^{3} \lambda_\alpha^2 \, N^{(\alpha)}_K N^{(\alpha)}_L = C_{KL} \quad \checkmark
+\end{align}
+Symmetry and positive definiteness are manifest from the spectral form with $\lambda_\alpha > 0$.
+\end{proof}
+
+\subsection{The Inverse Stretch Tensor}
+
+The inverse of $U$ follows immediately from the spectral representation:
+\begin{equation}
+U^{-1}_{KL} = \sum_{\alpha=1}^{3} \frac{1}{\lambda_\alpha} \, N^{(\alpha)}_K N^{(\alpha)}_L
+\label{eq:U_inverse}
+\end{equation}
+
+\textbf{Verification}:
+\begin{equation}
+U_{KM} U^{-1}_{ML} = \sum_{\alpha=1}^{3} \lambda_\alpha \cdot \frac{1}{\lambda_\alpha} \, N^{(\alpha)}_K N^{(\alpha)}_L = \sum_{\alpha=1}^{3} N^{(\alpha)}_K N^{(\alpha)}_L = \delta_{KL} \quad \checkmark
+\end{equation}
+
+\begin{keyinsight}{Physical Meaning of Principal Stretches}{}
+The eigenvalues $\lambda_\alpha$ are called \textbf{principal stretches}. They quantify the ratio of current to reference lengths along the principal directions:
+
+\begin{center}
+\begin{tabular}{cl}
+$\lambda_\alpha > 1$ & Extension in direction $\vect{N}^{(\alpha)}$ \\
+$\lambda_\alpha < 1$ & Compression in direction $\vect{N}^{(\alpha)}$ \\
+$\lambda_\alpha = 1$ & No length change in direction $\vect{N}^{(\alpha)}$
+\end{tabular}
+\end{center}
+
+\textbf{Crucial observation}: The principal directions $\vect{N}^{(\alpha)}$ are the \emph{only} directions in which pure extension or compression occurs without shearing. In all other directions, the deformation involves both stretch and shear components.
+\end{keyinsight}
+
+%==============================================================================
+\section{The Rotation Tensor $R_{iK}$}
+%==============================================================================
+
+\subsection{Definition and Properties}
+
+\begin{defn}[Rotation Tensor]
+The \textbf{rotation tensor} $R_{iK}$ is defined via:
+\begin{equation}
+\boxed{R_{iK} := F_{iL} U^{-1}_{LK}}
+\label{eq:rotation_definition}
+\end{equation}
+\end{defn}
+
+\begin{thm}[Orthogonality of $R$]
+The rotation tensor satisfies:
+\begin{align}
+R_{iK} R_{iL} &= \delta_{KL} \qquad \text{(Orthogonality w.r.t.\ material indices)} \label{eq:R_orthogonal_material}\\[0.3em]
+R_{iK} R_{jK} &= \delta_{ij} \qquad \text{(Orthogonality w.r.t.\ spatial indices)} \label{eq:R_orthogonal_spatial}\\[0.3em]
+\det R &= +1 \qquad \text{(Proper rotation)}
+\end{align}
+\end{thm}
+
+\begin{proof}
+For \eqref{eq:R_orthogonal_material}:
+\begin{align}
+R_{iK} R_{iL} &= (F_{iM} U^{-1}_{MK})(F_{iN} U^{-1}_{NL}) = U^{-1}_{MK} \underbrace{(F_{iM} F_{iN})}_{C_{MN}} U^{-1}_{NL} \nonumber\\
+&= U^{-1}_{MK} (U_{MP} U_{PN}) U^{-1}_{NL} = \delta_{PK} \delta_{PL} = \delta_{KL} \quad \checkmark
+\end{align}
+
+For \eqref{eq:R_orthogonal_spatial}, note that from $F = RU$ we have $F^{-1} = U^{-1}R^{-1}$, and since $R^{-1}_{Ki} = R_{iK}$ (orthogonality implies $R^{-1} = R^\T$):
+\begin{equation}
+R_{iK} R_{jK} = R_{iK} (R^{-1})_{Kj} = (RR^{-1})_{ij} = \delta_{ij} \quad \checkmark
+\end{equation}
+
+For proper rotation: $\det R = \det(FU^{-1}) = \det F \cdot \det(U^{-1}) = J / \det U$. Since $\det C = J^2$ and $\det C = (\det U)^2$, we have $\det U = J > 0$. Thus $\det R = 1$.
+\end{proof}
+
+\begin{rem}[Two-Point Nature of $R$]
+Like $F$, the rotation tensor $R_{iK}$ is a two-point tensor:
+\begin{itemize}
+    \item Index $i$: Spatial (current) configuration
+    \item Index $K$: Material (reference) configuration
+\end{itemize}
+This reflects its role as a ``bridge'' that rotates vectors from the material to the spatial configuration:
+\begin{equation}
+v_i = R_{iK} V_K
+\end{equation}
+where $V_K$ is a material vector and $v_i$ is its rotated spatial counterpart.
+\end{rem}
+
+%==============================================================================
+\section{The Left Polar Decomposition and Spatial Stretch Tensor}
+%==============================================================================
+
+\subsection{The Alternative Factorization}
+
+\begin{defn}[Spatial (Left) Stretch Tensor]
+The \textbf{spatial stretch tensor} $V_{ij}$ is defined through the left polar decomposition:
+\begin{equation}
+\boxed{F_{iK} = V_{ij} R_{jK}}
+\label{eq:left_polar_spatial}
+\end{equation}
+where $V_{ij}$ is symmetric and positive definite.
+\end{defn}
+
+\subsection{Relationship Between $U$ and $V$}
+
+Equating the two polar decompositions:
+\begin{equation}
+R_{iL} U_{LK} = V_{ij} R_{jK}
+\end{equation}
+
+Multiplying on the right by $R_{mK}$ and using $R_{jK}R_{mK} = \delta_{jm}$:
+\begin{equation}
+V_{im} = R_{iL} U_{LK} R_{mK}
+\end{equation}
+
+In matrix notation:
+\begin{equation}
+\boxed{\tens{V} = \tens{R} \tens{U} \tens{R}^\T}
+\label{eq:V_U_relation}
+\end{equation}
+
+\begin{keyinsight}{The Relationship Between $U$ and $V$}{}
+\begin{itemize}
+    \item $U_{KL}$: Material stretch tensor---defined in the \emph{reference} configuration
+    \item $V_{ij}$: Spatial stretch tensor---defined in the \emph{current} configuration
+\end{itemize}
+
+The relation $V = RUR^\T$ shows that $V$ is the ``push-forward'' of $U$ under the rotation $R$. Both tensors represent the \emph{same stretch}, but expressed in different coordinate systems:
+\begin{itemize}
+    \item $U$ describes stretch as seen by an observer in the reference configuration
+    \item $V$ describes stretch as seen by an observer in the current configuration
+\end{itemize}
+\end{keyinsight}
+
+\subsection{The Left Cauchy-Green (Finger) Tensor}
+
+\begin{defn}[Left Cauchy-Green Tensor]
+The \textbf{left Cauchy-Green tensor} (also called the Finger tensor) is:
+\begin{equation}
+b_{ij} := F_{iK} F_{jK} \qquad \text{or} \qquad \tens{b} = \tens{F}\tens{F}^\T
+\label{eq:left_cauchy_green}
+\end{equation}
+\end{defn}
+
+\begin{prop}
+The left Cauchy-Green tensor relates to $V$ via:
+\begin{equation}
+\boxed{b_{ij} = V_{ik} V_{kj} = V^2_{ij}}
+\label{eq:b_V_squared}
+\end{equation}
+\end{prop}
+
+\begin{proof}
+Using $F = VR$:
+\begin{align}
+b_{ij} &= F_{iK} F_{jK} = (V_{im} R_{mK})(V_{jn} R_{nK}) \nonumber\\
+&= V_{im} V_{jn} \underbrace{R_{mK} R_{nK}}_{\delta_{mn}} = V_{im} V_{jm} \quad \checkmark
+\end{align}
+\end{proof}
+
+Thus, $V$ is the positive-definite square root of $b$, just as $U$ is the positive-definite square root of $C$.
+
+\subsection{Spectral Representation of $V$}
+
+The eigenvalue problem for $b_{ij}$ reads:
+\begin{equation}
+b_{ij} n^{(\alpha)}_j = \bar{\lambda}_\alpha^2 \, n^{(\alpha)}_i
+\end{equation}
+
+The spectral decomposition of $V$ is:
+\begin{equation}
+\boxed{V_{ij} = \sum_{\alpha=1}^{3} \bar{\lambda}_\alpha \, n^{(\alpha)}_i n^{(\alpha)}_j}
+\label{eq:spectral_V}
+\end{equation}
+
+where $n^{(\alpha)}_i$ are the spatial principal directions.
+
+%==============================================================================
+\section{Relationships Between Principal Directions}
+%==============================================================================
+
+\subsection{Equality of Eigenvalues}
+
+\begin{thm}[Invariance of Principal Stretches]
+\label{thm:eigenvalue_equality}
+The tensors $C$ and $b$ share the same eigenvalues:
+\begin{equation}
+\lambda_\alpha^2 = \bar{\lambda}_\alpha^2 \qquad \Rightarrow \qquad \lambda_\alpha = \bar{\lambda}_\alpha \quad (\alpha = 1, 2, 3)
+\end{equation}
+\end{thm}
+
+\begin{proof}
+The characteristic polynomials of $C$ and $b$ are identical. This follows from the algebraic identity: for any matrices $A$ and $B$, the non-zero eigenvalues of $AB$ and $BA$ coincide. Here, $C = F^\T F$ and $b = FF^\T$.
+
+Explicitly:
+\begin{equation}
+\det(C - \mu I) = \det(F^\T F - \mu I) = \det(FF^\T - \mu I) = \det(b - \mu I)
+\end{equation}
+The equality holds because $\det(F^\T F - \mu I) = \det(F^\T(F - \mu F^{-\T})) = \det(F - \mu F^{-\T})\det F^\T$, and similar manipulations yield the result.
+\end{proof}
+
+\begin{rem}
+This theorem is profoundly significant: it states that the \emph{principal stretches are intrinsic properties of the deformation}, independent of whether we work in the material or spatial description. This is a manifestation of the principle that physics must be independent of the choice of coordinate system.
+\end{rem}
+
+\subsection{Rotation of Principal Directions}
+
+\begin{thm}[Transformation of Principal Directions]
+\label{thm:eigenvector_rotation}
+The material principal directions $N^{(\alpha)}_K$ and spatial principal directions $n^{(\alpha)}_i$ are related by:
+\begin{equation}
+\boxed{n^{(\alpha)}_i = R_{iK} N^{(\alpha)}_K}
+\label{eq:eigenvector_rotation}
+\end{equation}
+In dyadic notation: $\vect{n}^{(\alpha)} = \tens{R} \vect{N}^{(\alpha)}$
+\end{thm}
+
+\begin{proof}
+Starting from $V = RUR^\T$ and substituting the spectral form of $U$:
+\begin{align}
+V_{ij} &= R_{iK} U_{KL} R_{jL} = R_{iK} \left(\sum_{\alpha=1}^{3} \lambda_\alpha N^{(\alpha)}_K N^{(\alpha)}_L\right) R_{jL} \nonumber\\[0.5em]
+&= \sum_{\alpha=1}^{3} \lambda_\alpha \underbrace{(R_{iK} N^{(\alpha)}_K)}_{\text{define as } n^{(\alpha)}_i} \underbrace{(R_{jL} N^{(\alpha)}_L)}_{= n^{(\alpha)}_j}
+\end{align}
+
+Comparing with \eqref{eq:spectral_V} and using the uniqueness of spectral decomposition:
+\begin{equation}
+n^{(\alpha)}_i = R_{iK} N^{(\alpha)}_K \quad \checkmark
+\end{equation}
+
+\textbf{Verification of unit length}:
+\begin{equation}
+n^{(\alpha)}_i n^{(\alpha)}_i = R_{iK} N^{(\alpha)}_K R_{iL} N^{(\alpha)}_L = \underbrace{R_{iK} R_{iL}}_{\delta_{KL}} N^{(\alpha)}_K N^{(\alpha)}_L = N^{(\alpha)}_K N^{(\alpha)}_K = 1 \quad \checkmark
+\end{equation}
+\end{proof}
+
+\begin{keyinsight}{Geometric Picture of Polar Decomposition}{}
+\begin{center}
+\begin{tikzpicture}[scale=1.1]
+    % Reference configuration
+    \begin{scope}[shift={(0,0)}]
+        \draw[thick,->] (0,0) -- (2,0) node[right] {$\vect{N}^{(1)}$};
+        \draw[thick,->] (0,0) -- (0,1.5) node[above] {$\vect{N}^{(2)}$};
+        \draw[thick,->] (0,0) -- (-0.7,-0.5) node[below left] {$\vect{N}^{(3)}$};
+        \node at (0,-2) {Reference Configuration};
+        \fill (0,0) circle (2pt) node[below right] {$P$};
+
+        % Draw material element
+        \draw[blue,thick] (-0.3,-0.3) rectangle (0.3,0.3);
+    \end{scope}
+
+    % Arrow for U
+    \draw[-{Stealth},very thick] (2.5,0) -- (4.5,0) node[midway,above] {$\tens{U}$};
+    \node at (3.5,-0.5) {\small stretch};
+
+    % Intermediate (stretched)
+    \begin{scope}[shift={(6.5,0)}]
+        \draw[thick,dashed,->] (0,0) -- (2,0);
+        \draw[thick,dashed,->] (0,0) -- (0,1.5);
+        \fill (0,0) circle (2pt);
+
+        % Draw stretched element
+        \draw[blue,thick] (-0.5,-0.2) rectangle (0.5,0.4);
+        \node at (0,-2) {Intermediate};
+    \end{scope}
+
+    % Arrow for R
+    \draw[-{Stealth},very thick] (7.5,0) -- (9.5,0) node[midway,above] {$\tens{R}$};
+    \node at (8.5,-0.5) {\small rotate};
+
+    % Current configuration
+    \begin{scope}[shift={(12,0)},rotate=35]
+        \draw[thick,->,red] (0,0) -- (2,0) node[right] {$\vect{n}^{(1)}$};
+        \draw[thick,->,red] (0,0) -- (0,1.5) node[above] {$\vect{n}^{(2)}$};
+        \draw[thick,->,red] (0,0) -- (-0.7,-0.5) node[below left] {$\vect{n}^{(3)}$};
+        \fill (0,0) circle (2pt) node[below right=0.2cm] {$p$};
+
+        % Draw final element
+        \draw[blue,thick,rotate=0] (-0.5,-0.2) rectangle (0.5,0.4);
+    \end{scope}
+    \node at (12,-2) {Current Configuration};
+\end{tikzpicture}
+\end{center}
+
+The rotation tensor $R$ maps the material principal triad $\{\vect{N}^{(1)}, \vect{N}^{(2)}, \vect{N}^{(3)}\}$ to the spatial principal triad $\{\vect{n}^{(1)}, \vect{n}^{(2)}, \vect{n}^{(3)}\}$. The stretch magnitudes $\lambda_\alpha$ are the same along corresponding directions in both configurations.
+\end{keyinsight}
+
+%==============================================================================
+\section{Spectral Form of the Deformation Gradient}
+%==============================================================================
+
+We now derive a remarkably elegant representation of $F$ in terms of principal stretches and principal directions.
+
+\subsection{Derivation}
+
+Starting from $F = RU$ and the spectral form of $U$:
+\begin{align}
+F_{iK} &= R_{iL} U_{LK} = R_{iL} \sum_{\alpha=1}^{3} \lambda_\alpha N^{(\alpha)}_L N^{(\alpha)}_K \nonumber\\[0.5em]
+&= \sum_{\alpha=1}^{3} \lambda_\alpha \underbrace{(R_{iL} N^{(\alpha)}_L)}_{n^{(\alpha)}_i} N^{(\alpha)}_K
+\end{align}
+
+\begin{thm}[Spectral Representation of the Deformation Gradient]
+\begin{equation}
+\boxed{F_{iK} = \sum_{\alpha=1}^{3} \lambda_\alpha \, n^{(\alpha)}_i N^{(\alpha)}_K}
+\label{eq:spectral_F}
+\end{equation}
+In dyadic notation: $\tens{F} = \sum_{\alpha=1}^{3} \lambda_\alpha \, \vect{n}^{(\alpha)} \otimes \vect{N}^{(\alpha)}$
+\end{thm}
+
+\begin{rem}[Two-Point Structure Revealed]
+Equation \eqref{eq:spectral_F} beautifully exhibits the two-point nature of $F$:
+\begin{itemize}
+    \item $n^{(\alpha)}_i$ carries a spatial index $\rightarrow$ current configuration
+    \item $N^{(\alpha)}_K$ carries a material index $\rightarrow$ reference configuration
+    \item $\lambda_\alpha$ are scalars that ``bridge'' the two configurations
+\end{itemize}
+
+This representation shows that deformation can be understood as a weighted sum of rank-one tensors, each representing stretch along a principal direction.
+\end{rem}
+
+%==============================================================================
+\section{Push-Forward and Pull-Back of Principal Directions}
+%==============================================================================
+
+The spectral decomposition enables us to derive elegant formulas for how principal directions transform under various operations.
+
+\subsection{Forward Transformations (Push-Forward)}
+
+\begin{thm}[Push-Forward Relations]
+\begin{align}
+F_{iK} N^{(\alpha)}_K &= \lambda_\alpha \, n^{(\alpha)}_i \label{eq:FN}\\[0.5em]
+F^{-\T}_{iK} N^{(\alpha)}_K &= \frac{1}{\lambda_\alpha} \, n^{(\alpha)}_i \label{eq:FmTN}
+\end{align}
+where $F^{-\T} := (F^{-1})^\T = (F^\T)^{-1}$.
+\end{thm}
+
+\begin{proof}
+For \eqref{eq:FN}, using $F = RU$:
+\begin{align}
+F_{iK} N^{(\alpha)}_K &= R_{iL} U_{LK} N^{(\alpha)}_K = R_{iL} \sum_{\beta=1}^{3} \lambda_\beta N^{(\beta)}_L N^{(\beta)}_K N^{(\alpha)}_K \nonumber\\
+&= R_{iL} \sum_{\beta=1}^{3} \lambda_\beta N^{(\beta)}_L \delta_{\beta\alpha} = \lambda_\alpha R_{iL} N^{(\alpha)}_L = \lambda_\alpha n^{(\alpha)}_i \quad \checkmark
+\end{align}
+
+For \eqref{eq:FmTN}, note that $F^{-\T} = (U^{-1}R^\T)^\T = RU^{-1}$:
+\begin{align}
+F^{-\T}_{iK} N^{(\alpha)}_K &= R_{iL} U^{-1}_{LK} N^{(\alpha)}_K = R_{iL} \sum_{\beta=1}^{3} \frac{1}{\lambda_\beta} N^{(\beta)}_L N^{(\beta)}_K N^{(\alpha)}_K \nonumber\\
+&= \frac{1}{\lambda_\alpha} R_{iL} N^{(\alpha)}_L = \frac{1}{\lambda_\alpha} n^{(\alpha)}_i \quad \checkmark
+\end{align}
+\end{proof}
+
+\subsection{Backward Transformations (Pull-Back)}
+
+\begin{thm}[Pull-Back Relations]
+\begin{align}
+F^{-1}_{Ki} n^{(\alpha)}_i &= \frac{1}{\lambda_\alpha} \, N^{(\alpha)}_K \label{eq:Fmn}\\[0.5em]
+F^\T_{Ki} n^{(\alpha)}_i &= \lambda_\alpha \, N^{(\alpha)}_K \label{eq:FTn}
+\end{align}
+\end{thm}
+
+\begin{proof}
+For \eqref{eq:Fmn}, using $F^{-1} = U^{-1}R^\T$:
+\begin{align}
+F^{-1}_{Ki} n^{(\alpha)}_i &= U^{-1}_{KL} R^\T_{Li} n^{(\alpha)}_i = U^{-1}_{KL} R_{iL} R_{iM} N^{(\alpha)}_M \nonumber\\
+&= U^{-1}_{KL} \delta_{LM} N^{(\alpha)}_M = U^{-1}_{KL} N^{(\alpha)}_L = \frac{1}{\lambda_\alpha} N^{(\alpha)}_K \quad \checkmark
+\end{align}
+
+For \eqref{eq:FTn}, using the spectral form of $F$:
+\begin{align}
+F^\T_{Ki} n^{(\alpha)}_i &= F_{iK} n^{(\alpha)}_i = \sum_{\beta=1}^{3} \lambda_\beta n^{(\beta)}_i N^{(\beta)}_K n^{(\alpha)}_i \nonumber\\
+&= \sum_{\beta=1}^{3} \lambda_\beta \delta_{\alpha\beta} N^{(\beta)}_K = \lambda_\alpha N^{(\alpha)}_K \quad \checkmark
+\end{align}
+\end{proof}
+
+\subsection{Summary Table}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Transformation} & \textbf{Index Form} & \textbf{Dyadic Form} & \textbf{Interpretation} \\
+\hline
+$\vect{N} \to \vect{n}$ & $F_{iK} N^{(\alpha)}_K = \lambda_\alpha n^{(\alpha)}_i$ & $\tens{F}\vect{N}^{(\alpha)} = \lambda_\alpha \vect{n}^{(\alpha)}$ & Stretch \& rotate \\
+\hline
+$\vect{N} \to \vect{n}$ & $F^{-\T}_{iK} N^{(\alpha)}_K = \frac{1}{\lambda_\alpha} n^{(\alpha)}_i$ & $\tens{F}^{-\T}\vect{N}^{(\alpha)} = \frac{1}{\lambda_\alpha} \vect{n}^{(\alpha)}$ & Nanson-type \\
+\hline
+$\vect{n} \to \vect{N}$ & $F^{-1}_{Ki} n^{(\alpha)}_i = \frac{1}{\lambda_\alpha} N^{(\alpha)}_K$ & $\tens{F}^{-1}\vect{n}^{(\alpha)} = \frac{1}{\lambda_\alpha} \vect{N}^{(\alpha)}$ & Inverse map \\
+\hline
+$\vect{n} \to \vect{N}$ & $F^\T_{Ki} n^{(\alpha)}_i = \lambda_\alpha N^{(\alpha)}_K$ & $\tens{F}^\T\vect{n}^{(\alpha)} = \lambda_\alpha \vect{N}^{(\alpha)}$ & Transpose map \\
+\hline
+\end{tabular}
+\end{center}
+
+These relations are fundamental for understanding how various kinematic quantities transform between configurations.
+
+%==============================================================================
+\section{Strain Tensors in Principal Form}
+%==============================================================================
+
+\subsection{Green-Lagrange Strain Tensor}
+
+\begin{defn}[Green-Lagrange Strain]
+The \textbf{Green-Lagrange strain tensor} is defined as:
+\begin{equation}
+E_{KL} := \frac{1}{2}(C_{KL} - \delta_{KL}) = \frac{1}{2}(F_{iK} F_{iL} - \delta_{KL})
+\label{eq:green_lagrange}
+\end{equation}
+\end{defn}
+
+Using the spectral decomposition of $C$:
+
+\begin{thm}[Spectral Form of Green-Lagrange Strain]
+\begin{equation}
+\boxed{E_{KL} = \sum_{\alpha=1}^{3} \frac{1}{2}(\lambda_\alpha^2 - 1) \, N^{(\alpha)}_K N^{(\alpha)}_L}
+\label{eq:spectral_E}
+\end{equation}
+\end{thm}
+
+\subsection{Almansi (Euler) Strain Tensor}
+
+\begin{defn}[Almansi Strain]
+The \textbf{Almansi strain tensor} (Euler strain) is:
+\begin{equation}
+e_{ij} := \frac{1}{2}(\delta_{ij} - b^{-1}_{ij}) = \frac{1}{2}(\delta_{ij} - F^{-1}_{Ki} F^{-1}_{Kj})
+\label{eq:almansi}
+\end{equation}
+\end{defn}
+
+\begin{thm}[Spectral Form of Almansi Strain]
+\begin{equation}
+\boxed{e_{ij} = \sum_{\alpha=1}^{3} \frac{1}{2}(1 - \lambda_\alpha^{-2}) \, n^{(\alpha)}_i n^{(\alpha)}_j}
+\label{eq:spectral_e}
+\end{equation}
+\end{thm}
+
+\begin{keyinsight}{Comparison of Strain Measures}{}
+For uniaxial deformation with stretch $\lambda$:
+\begin{align}
+E &= \frac{1}{2}(\lambda^2 - 1) \qquad \text{(Green-Lagrange)} \\[0.5em]
+e &= \frac{1}{2}(1 - \lambda^{-2}) \qquad \text{(Almansi)}
+\end{align}
+
+\textbf{Small strain limit} ($\lambda = 1 + \varepsilon$, $|\varepsilon| \ll 1$):
+\begin{align}
+E &\approx \varepsilon + \frac{\varepsilon^2}{2} + O(\varepsilon^3) \approx \varepsilon \\[0.3em]
+e &\approx \varepsilon - \frac{\varepsilon^2}{2} + O(\varepsilon^3) \approx \varepsilon
+\end{align}
+
+Both converge to the engineering strain for infinitesimal deformations. The difference becomes significant only for finite strains.
+\end{keyinsight}
+
+\subsection{Generalized Strain Measures}
+
+The various strain measures can be unified within a family parameterized by an integer $n$:
+
+\begin{defn}[Seth-Hill Family of Strain Measures]
+\textbf{Material (Lagrangian) strains of order $n$:}
+\begin{equation}
+E^{(n)}_{KL} = \frac{1}{n}(U^n_{KL} - \delta_{KL}) = \sum_{\alpha=1}^{3} \frac{1}{n}(\lambda_\alpha^n - 1) \, N^{(\alpha)}_K N^{(\alpha)}_L
+\label{eq:generalized_E}
+\end{equation}
+
+\textbf{Spatial (Eulerian) strains of order $n$:}
+\begin{equation}
+e^{(n)}_{ij} = \frac{1}{n}(\delta_{ij} - V^{-n}_{ij}) = \sum_{\alpha=1}^{3} \frac{1}{n}(1 - \lambda_\alpha^{-n}) \, n^{(\alpha)}_i n^{(\alpha)}_j
+\label{eq:generalized_e}
+\end{equation}
+\end{defn}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|c|c|c|c|}
+\hline
+$n$ & Material Strain $E^{(n)}$ & Spatial Strain $e^{(n)}$ & Principal Strain \\
+\hline
+$2$ & Green-Lagrange & Almansi & $\frac{1}{2}(\lambda^2 - 1)$ \\
+\hline
+$1$ & Biot & --- & $\lambda - 1$ \\
+\hline
+$0$ & Hencky (logarithmic) & Hencky & $\ln \lambda$ \\
+\hline
+$-1$ & --- & Swainger & $1 - \lambda^{-1}$ \\
+\hline
+$-2$ & --- & Almansi variant & $\frac{1}{2}(1 - \lambda^{-2})$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{The Logarithmic (Hencky) Strain}
+
+The case $n \to 0$ requires L'H\^{o}pital's rule:
+\begin{equation}
+\lim_{n \to 0} \frac{\lambda^n - 1}{n} = \lim_{n \to 0} \frac{\lambda^n \ln \lambda}{1} = \ln \lambda
+\end{equation}
+
+\begin{defn}[Logarithmic (Hencky) Strain]
+\begin{align}
+E^{(0)}_{KL} &= \sum_{\alpha=1}^{3} \ln \lambda_\alpha \, N^{(\alpha)}_K N^{(\alpha)}_L = (\ln U)_{KL} \label{eq:log_E}\\[0.5em]
+e^{(0)}_{ij} &= \sum_{\alpha=1}^{3} \ln \lambda_\alpha \, n^{(\alpha)}_i n^{(\alpha)}_j = (\ln V)_{ij} \label{eq:log_e}
+\end{align}
+\end{defn}
+
+\begin{keyinsight}{Special Properties of Logarithmic Strain}{}
+The Hencky strain possesses unique properties that make it particularly useful:
+
+\begin{enumerate}
+    \item \textbf{Additivity under sequential deformations}: For multiplicative decomposition $\lambda = \lambda_1 \lambda_2$,
+    \begin{equation}
+    \ln(\lambda_1 \lambda_2) = \ln \lambda_1 + \ln \lambda_2
+    \end{equation}
+    This makes it natural for plasticity where deformations accumulate.
+
+    \item \textbf{Volumetric-deviatoric split}:
+    \begin{equation}
+    \tr(\ln V) = \ln(\det V) = \ln J
+    \end{equation}
+    The trace gives the volumetric strain directly.
+
+    \item \textbf{Symmetric treatment of extension and compression}:
+    \begin{equation}
+    \ln(1/\lambda) = -\ln \lambda
+    \end{equation}
+    Extension by factor 2 and compression by factor 1/2 have equal magnitudes.
+\end{enumerate}
+
+These properties explain why logarithmic strain is preferred in metal plasticity and large-strain computational mechanics.
+\end{keyinsight}
+
+%==============================================================================
+\section{Worked Example: Complete Polar Decomposition}
+%==============================================================================
+
+\begin{ex}[Numerical Polar Decomposition]
+Consider the deformation mapping:
+\begin{align}
+x_1 &= \frac{1}{4}(4X_1 + (9 - 3X_1 - 5X_2 - X_1 X_2)t) \\[0.3em]
+x_2 &= \frac{1}{4}(4X_2 + (16 + 8X_1)t)
+\end{align}
+
+Compute the complete polar decomposition at $\vect{X} = (0, 0)$ and $t = 1$.
+
+\textbf{Step 1: Deformation Gradient}
+\begin{equation}
+F_{iK} = \frac{\partial x_i}{\partial X_K} = \frac{1}{4}\begin{bmatrix} 1 & -5 \\ 8 & 4 \end{bmatrix}
+\end{equation}
+
+\textbf{Step 2: Right Cauchy-Green Tensor}
+\begin{equation}
+C_{KL} = F_{iK} F_{iL} = \frac{1}{16}\begin{bmatrix} 1 + 64 & -5 + 32 \\ -5 + 32 & 25 + 16 \end{bmatrix} = \frac{1}{16}\begin{bmatrix} 65 & 27 \\ 27 & 41 \end{bmatrix}
+\end{equation}
+
+\textbf{Step 3: Eigenvalue Problem}
+
+The characteristic equation:
+\begin{equation}
+\det(C - \lambda^2 I) = \left(\frac{65}{16} - \lambda^2\right)\left(\frac{41}{16} - \lambda^2\right) - \left(\frac{27}{16}\right)^2 = 0
+\end{equation}
+
+Solving: $\lambda_1^2 = 5.1593$, $\lambda_2^2 = 1.4657$
+
+Thus: $\lambda_1 = 2.2714$, $\lambda_2 = 1.2107$
+
+\textbf{Step 4: Eigenvectors}
+
+For $\lambda_1^2 = 5.1593$:
+\begin{equation}
+\vect{N}^{(1)} = \begin{bmatrix} 0.8385 \\ 0.5449 \end{bmatrix}
+\end{equation}
+
+For $\lambda_2^2 = 1.4657$:
+\begin{equation}
+\vect{N}^{(2)} = \begin{bmatrix} -0.5449 \\ 0.8385 \end{bmatrix}
+\end{equation}
+
+\textbf{Step 5: Material Stretch Tensor}
+\begin{equation}
+U_{KL} = \lambda_1 N^{(1)}_K N^{(1)}_L + \lambda_2 N^{(2)}_K N^{(2)}_L = \begin{bmatrix} 1.9564 & 0.4846 \\ 0.4846 & 1.5257 \end{bmatrix}
+\end{equation}
+
+\textbf{Step 6: Rotation Tensor}
+\begin{equation}
+R_{iK} = F_{iL} U^{-1}_{LK} = \begin{bmatrix} 0.3590 & -0.9333 \\ 0.9333 & 0.3590 \end{bmatrix}
+\end{equation}
+
+The rotation angle: $\theta = \arctan(0.9333/0.3590) \approx 69°$
+
+\textbf{Step 7: Verification}
+\begin{equation}
+RU = \begin{bmatrix} 0.3590 & -0.9333 \\ 0.9333 & 0.3590 \end{bmatrix} \begin{bmatrix} 1.9564 & 0.4846 \\ 0.4846 & 1.5257 \end{bmatrix} = \frac{1}{4}\begin{bmatrix} 1 & -5 \\ 8 & 4 \end{bmatrix} = F \quad \checkmark
+\end{equation}
+\end{ex}
+
+%==============================================================================
+\section{Summary and Conclusions}
+%==============================================================================
+
+We have developed the complete theory of polar decomposition for finite deformation kinematics:
+
+\begin{enumerate}
+    \item \textbf{Polar Decomposition Theorem}: Every deformation gradient $F$ with $\det F > 0$ admits unique factorizations $F = RU = VR$ where $R$ is proper orthogonal, and $U$, $V$ are symmetric positive definite.
+
+    \item \textbf{Material Stretch Tensor $U$}: Defined in the reference configuration via $U = \sqrt{C} = \sqrt{F^\T F}$, with spectral form $U = \sum_\alpha \lambda_\alpha \vect{N}^{(\alpha)} \otimes \vect{N}^{(\alpha)}$.
+
+    \item \textbf{Spatial Stretch Tensor $V$}: Defined in the current configuration via $V = \sqrt{b} = \sqrt{FF^\T}$, related to $U$ by $V = RUR^\T$.
+
+    \item \textbf{Principal Stretches}: The eigenvalues $\lambda_\alpha$ are configuration-independent measures of stretch along principal directions.
+
+    \item \textbf{Principal Direction Transformation}: Material and spatial principal directions are related by $\vect{n}^{(\alpha)} = R\vect{N}^{(\alpha)}$.
+
+    \item \textbf{Strain Measures}: Various strain tensors (Green-Lagrange, Almansi, Hencky) can be expressed in terms of principal stretches and directions.
+\end{enumerate}
+
+\begin{keyinsight}{The Fundamental Importance of Polar Decomposition}{}
+The polar decomposition is not merely a mathematical curiosity---it is the cornerstone of modern computational mechanics:
+
+\begin{itemize}
+    \item \textbf{Material Objectivity}: Constitutive equations must be frame-indifferent. The polar decomposition isolates the stretch from the rotation, ensuring that stress depends only on deformation (stretch), not on observer motion (rotation).
+
+    \item \textbf{Numerical Algorithms}: Many finite element formulations, particularly for large deformations, explicitly compute the polar decomposition to evaluate stress and tangent moduli.
+
+    \item \textbf{Anisotropic Materials}: For materials with preferred directions (fibers, crystals), the rotation $R$ tracks how material symmetry axes evolve during deformation.
+
+    \item \textbf{Plasticity and Damage}: The multiplicative decomposition of $F$ into elastic and plastic parts relies fundamentally on polar decomposition concepts.
+\end{itemize}
+\end{keyinsight}
+
+\end{document}

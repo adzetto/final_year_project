@@ -1,0 +1,80 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{figure-common.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round,>=Latex,
+  every node/.style={font=\small},
+  elem/.style={draw=black,line width=0.88pt,fill=gray!8},
+  ghost/.style={draw=black!32,line width=0.48pt,dash pattern=on 3pt off 2pt},
+  load/.style={draw=black,line width=0.72pt,-{Latex[length=2.6mm,width=1.6mm]}},
+  fibre/.style={draw=black,line width=0.68pt,-{Latex[length=2.2mm,width=1.45mm]}},
+  grain/.style={draw=black!30,line width=0.36pt},
+  note/.style={fill=white,inner sep=1.0pt,align=center,font=\scriptsize}]
+\path[use as bounding box] (0.70,-0.15) rectangle (13.80,7.35);
+
+\newcommand{\rosette}{%
+  \foreach \ang in {0,25,50,75,100,125,150} {
+    \draw[grain] (\ang:1.12)--(\ang+180:1.12);
+  }
+  \draw[grain] (-0.82,-1.00) .. controls (-0.34,-0.16) and (0.18,0.24) .. (0.88,0.98);
+  \draw[grain] (-1.00,0.34) .. controls (-0.28,0.18) and (0.14,-0.06) .. (1.02,-0.26);
+}
+
+% Left material orientation.
+\begin{scope}[shift={(3.20,3.82)}]
+  \fill[black!5,rounded corners=4pt] (-1.22,-1.22) rectangle (1.48,1.48);
+  \path[elem,rounded corners=4pt] (-1.35,-1.35) rectangle (1.35,1.35);
+  \rosette
+  \coordinate (Oa) at (-0.14,-0.02);
+  \draw[fibre] (Oa) -- ++(0.82,0.86);
+  \draw[fibre] (Oa) -- ++(-0.96,0.28);
+  \fill[dot] (Oa) circle (0.9pt);
+  \node[lab] at (0.92,0.96) {$\bm E_1$};
+  \node[lab] at (-1.14,0.30) {$\bm E_2$};
+  \node[note] at (0.02,-1.00) {arbitrary material\\[-1pt] fibre directions};
+\end{scope}
+\draw[load] (3.20,6.12) -- (3.20,5.62);
+\draw[load] (3.20,1.52) -- (3.20,2.02);
+\node[lab] at (3.52,6.02) {$P$};
+\node[lab] at (3.20,1.22) {$\Psi(\bm C)$};
+\node[smalllab,align=center] at (3.20,0.70) {original material\\[-1pt] axes};
+
+% Right material orientation: the material frame is rotated, the load is not.
+\begin{scope}[shift={(10.61,3.82)}]
+  \path[ghost,rounded corners=4pt] (-1.35,-1.35) rectangle (1.35,1.35);
+\end{scope}
+\begin{scope}[shift={(10.61,3.82)},rotate=50]
+  \fill[black!5,rounded corners=4pt] (-1.22,-1.22) rectangle (1.48,1.48);
+  \path[elem,rounded corners=4pt] (-1.35,-1.35) rectangle (1.35,1.35);
+  \rosette
+  \coordinate (Ob) at (-0.14,-0.02);
+  \draw[fibre] (Ob) -- ++(0.82,0.86);
+  \draw[fibre] (Ob) -- ++(-0.96,0.28);
+  \fill[dot] (Ob) circle (0.9pt);
+  \node[lab] at (0.94,0.98) {$\widetilde{\bm E}_1$};
+  \node[lab] at (-1.16,0.30) {$\widetilde{\bm E}_2$};
+\end{scope}
+\draw[load] (10.61,6.12) -- (10.61,5.62);
+\draw[load] (10.61,1.52) -- (10.61,2.02);
+\node[lab] at (10.94,6.02) {$P$};
+\node[lab] at (10.61,1.22) {$\Psi(\bm Q^T\bm C\bm Q)$};
+\node[smalllab,align=center] at (10.61,0.70) {same loading; material\\[-1pt] axes rotated by $\bm Q$};
+\node[note,align=left] at (12.35,2.78)
+  {same family of fibres\\[-1pt] seen in a rotated basis};
+
+% Rotation and fibre-direction annotation.
+\draw[maparrow]
+  (4.78,5.94) .. controls (6.18,6.93) and (7.76,6.93) .. (9.17,5.94)
+  node[pos=0.50,above=5pt] {$\bm Q\in SO(3)$};
+\node[note] at (6.90,4.70)
+  {material fibre directions\\[-1pt]
+   $\widetilde{\bm E}_{\alpha}=\bm Q\bm E_{\alpha}$};
+
+% Invariant statement.
+\draw[black!35,line width=0.42pt] (1.55,0.32)--(12.30,0.32);
+\node[lab] at (6.90,0.12)
+  {$I_1,\ I_2,\ I_3\ \hbox{unchanged}\qquad
+    \Psi(\bm Q^T\bm C\bm Q)=\Psi(\bm C)$};
+
+\end{tikzpicture}
+\end{document}

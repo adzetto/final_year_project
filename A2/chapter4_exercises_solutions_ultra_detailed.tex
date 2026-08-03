@@ -1,0 +1,155 @@
+\documentclass[12pt,a4paper]{article}
+
+% ========== PACKAGES ==========
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+
+% ========== PAGE SETUP ==========
+\geometry{margin=2.5cm}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{1em}
+\linespread{1.3} % Daha rahat okuma için satır aralığı
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textit{Ultra-Detailed Analysis}}
+\fancyhead[R]{\textit{Limits of Kinematics}}
+\fancyfoot[C]{\thepage}
+
+% ========== CUSTOM COMMANDS ==========
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\tens}[1]{\bm{#1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\parder}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\trace}{\mathrm{tr}}
+
+\begin{document}
+
+\begin{center}
+    \LARGE\textbf{Lineer Olmayan Surekli Ortamlar Mekanigi: \\ Egzersizlerin Analitik ve Tensorel Cozumleri}\\[1em]
+    \large\textit{Bonet \& Wood, Bolum 4: Matematisel Temeller ve Ispatlar}\\[0.5em]
+    \today
+\end{center}
+
+\vspace{1cm}
+
+Bu rapor, surekli ortamlar mekaniginin kinematik altyapisini olusturan temel teoremleri ve egzersizleri, Einstein toplama uzlasimi (summation convention) ve indis notasyonu (index notation) kullanarak en temel aksiyomlardan baslayarak ispatlamaktadir. Metin icerisinde madde imleri kullanilmamis, tum surecler akici bir matematiksel anlatimla sunulmustur.
+
+% ==============================================================================
+\section{Egzersiz 1: Tek Eksenli Gerinim Olculerinin Asimptotik Analizi}
+% ==============================================================================
+
+Sürekli ortamlar mekaniğinde deformasyonun büyüklüğünü ifade etmek için kullanılan gerinim ölçüleri, sonlu (büyük) deformasyonlar söz konusu olduğunda birbirinden ayrışır, ancak sonsuz küçük deformasyon limitinde tek bir değere yakınsar. Bu durumu analiz etmek için tek eksenli homojen bir deformasyon ele alalım. Bir maddi noktanın başlangıç koordinatı $X$ ve deformasyon sonrası güncel koordinatı $x$ olsun. Deformasyon gradyanı tek boyutlu durumda bir skalerdir ve uzama oranı (stretch) $\lambda$ olarak adlandırılır. Matematiksel tanımı $\lambda = \frac{\partial x}{\partial X} = \frac{l}{L}$ şeklindedir; burada $l$ güncel uzunluk, $L$ ise başlangıç uzunluğudur.
+
+Mühendislik gerinimi $\varepsilon_E$, fiziksel olarak uzunluktaki değişimin başlangıç uzunluğuna oranı olarak tanımlanır. Bu tanım, $\lambda$ cinsinden ifade edildiğinde $\varepsilon_E = (l - L) / L = (l/L) - 1$ formunu alır. Dolayısıyla, $\varepsilon_E = \lambda - 1$ eşitliği elde edilir. Bu ifade, deformasyonun lineer bir fonksiyonudur ve referans konfigürasyona bağlıdır.
+
+Green (veya Lagrangian) gerinimi $\varepsilon_G$, karesel uzunlukların farkı üzerinden tanımlanan ve enerji eşleniği (work conjugate) İkinci Piola-Kirchhoff gerilmesi olan temel bir büyüklüktür. Tanımı $\varepsilon_G = (l^2 - L^2) / (2L^2)$ şeklindedir. Bu ifadeyi düzenlersek, $\frac{1}{2} [ (l/L)^2 - 1 ]$ elde ederiz. $\lambda$ tanımını yerine koyduğumuzda, Green gerinimi $\varepsilon_G = \frac{1}{2} (\lambda^2 - 1)$ olarak bulunur. Bu ölçü, uzama oranının karesi ile orantılıdır, bu da onun geometrik olarak lineer olmayan doğasını gösterir.
+
+Almansi (veya Eulerian) gerinimi $\varepsilon_A$, uzaysal konfigürasyonda tanımlı olup, karesel uzunluk farklarını güncel uzunluğa oranlar. Tanımı $\varepsilon_A = (l^2 - L^2) / (2l^2)$ şeklindedir. İfadeyi $(1/2) [ 1 - (L/l)^2 ]$ şeklinde yeniden yazabiliriz. $L/l$ oranı, uzama oranının tersi, yani $\lambda^{-1}$ olduğundan, Almansi gerinimi $\varepsilon_A = \frac{1}{2} (1 - \lambda^{-2})$ formuna ulaşır.
+
+Şimdi bu üç farklı gerinim tanımının küçük deformasyonlar altındaki davranışını inceleyelim. Küçük deformasyon, uzama oranının $\lambda = 1 + \delta$ şeklinde ifade edildiği ve $\delta$ büyüklüğünün birime göre çok küçük olduğu ($|\delta| \ll 1$) durumu ifade eder. Buradaki $\delta$, klasik lineer teorideki sonsuz küçük gerinimdir.
+
+Mühendislik gerinimi için, $\varepsilon_E = (1 + \delta) - 1$ işlemi doğrudan $\varepsilon_E = \delta$ sonucunu verir.
+
+Green gerinimi için, $\lambda^2 = (1 + \delta)^2 = 1 + 2\delta + \delta^2$ açılımını kullanırız. Bu durumda $\varepsilon_G = (1/2) (1 + 2\delta + \delta^2 - 1)$ olur. Birimler sadeleştiğinde geriye $(1/2)(2\delta + \delta^2) = \delta + (1/2)\delta^2$ kalır. Sonsuz küçük limit durumunda, ikinci mertebeden terim $\delta^2$, birinci mertebeden terim $\delta$ yanında ihmal edilir $(\lim_{\delta \to 0} \delta^2 = 0)$. Böylece $\varepsilon_G \approx \delta$ sonucuna ulaşılır.
+
+Almansi gerinimi için, $\lambda^{-2} = (1 + \delta)^{-2}$ terimini Binom serisi ile açmamız gerekir. $(1+x)^n \approx 1 + nx$ yaklaşımı kullanılarak, $(1+\delta)^{-2} \approx 1 - 2\delta$ elde edilir. Bu ifadeyi Almansi formülüne yerleştirirsek, $\varepsilon_A \approx (1/2) [ 1 - (1 - 2\delta) ] = (1/2)(2\delta) = \delta$ sonucu bulunur.
+
+Sonuç olarak, her üç gerinim ölçüsünün de sonsuz küçük deformasyon limitinde aynı $\delta$ değerine yakınsadığı matematiksel olarak ispatlanmıştır. Bu durum, lineer elastisite teorisinin neden tek bir gerinim tanımıyla yetinebildiğini açıklamaktadır. Ancak büyük deformasyonlarda ($\delta$ büyük olduğunda), $\delta^2$ terimleri ihmal edilemeyeceğinden, hangi gerinim ölçüsünün kullanıldığı fiziksel yorumu ve sonuçları değiştirecektir.
+
+% ==============================================================================
+\section{Egzersiz 2: Artimsal Deformasyon Gradyani $\Delta\tens{F}$}
+% ==============================================================================
+
+Sürekli ortamlar kinematiğinde hareket, referans (maddesel) konfigürasyondan güncel (uzaysal) konfigürasyona bir haritalama olarak tanımlanır. Diferansiyel bir malzeme vektörü $d\vect{X}$'in, deformasyon sonrası aldığı $d\vect{x}$ halini, deformasyon gradyanı $\tens{F}$ belirler.
+
+Sırasıyla $t_n$ ve $t_{n+1}$ zaman adımlarını ele alalım. $t_n$ anında, referans vektörü $d\vect{X}$, $d\vect{x}_n$ uzaysal vektörüne dönüşür. Bu dönüşüm indis notasyonuyla $(dx_n)_i = (F_n)_{iK} dX_K$ şeklinde yazılır. Burada $F_n$, $t_n$ anındaki toplam deformasyon gradyanıdır. Benzer şekilde, $t_{n+1}$ anında aynı malzeme vektörü $d\vect{X}$, $d\vect{x}_{n+1}$ vektörüne dönüşür ve bu ilişki $(dx_{n+1})_i = (F_{n+1})_{iK} dX_K$ ile ifade edilir.
+
+Sayısal analizlerde (örneğin sonlu elemanlar yönteminde), genellikle referans konfigürasyona dönmek yerine, bir önceki adımdan ($t_n$) bir sonraki adıma ($t_{n+1}$) geçişi sağlayan bir güncelleme işlemi tercih edilir. Bu amaçla, $d\vect{x}_{n+1}$ ile $d\vect{x}_n$ vektörleri arasında doğrudan bir ilişki kurmaya çalışalım. İlk denklemi ters çevirerek $d\vect{X}$ vektörünü $d\vect{x}_n$ cinsinden ifade edebiliriz. $\tens{F}_n$ tensörünün tersi $\tens{F}_n^{-1}$ mevcutsa (ki determinantı $J > 0$ olduğu sürece mevcuttur), bu ters dönüşüm indis notasyonuyla $dX_K = (F_n^{-1})_{Kj} (dx_n)_j$ şeklinde yazılır. Burada $(F_n^{-1})_{Kj}$, ters matrisin $K$. satır $j$. sütun elemanıdır.
+
+Elde ettiğimiz bu $dX_K$ ifadesini, $t_{n+1}$ anındaki dönüşüm denklemine yerleştirelim. $(dx_{n+1})_i = (F_{n+1})_{iK} [ (F_n^{-1})_{Kj} (dx_n)_j ]$ olur. İndislerin toplanma özelliği (associativity) sayesinde parantezleri kaydırabiliriz: $(dx_{n+1})_i = [ (F_{n+1})_{iK} (F_n^{-1})_{Kj} ] (dx_n)_j$.
+
+Köşeli parantez içindeki terim, $t_n$ konfigürasyonunu $t_{n+1}$ konfigürasyonuna bağlayan yeni bir tensörü tanımlar. Buna "artımsal deformasyon gradyanı" $\Delta\tens{F}$ diyelim. İndis notasyonuyla $(\Delta F)_{ij} = (F_{n+1})_{iK} (F_n^{-1})_{Kj}$ olarak bulunur. Bu ifade, matris çarpımı tanımının ta kendisidir. Dolayısıyla tensör notasyonunda $\Delta\tens{F} = \tens{F}_{n+1} \tens{F}_n^{-1}$ eşitliği ispatlanmış olur. Bu tensör, $d\vect{x}_n$ vektörünü alıp (sağdan çarpılarak) $d\vect{x}_{n+1}$ vektörüne dönüştürür.
+
+% ==============================================================================
+\section{Egzersiz 3: Nanson Formulunden Alan Orani Türetimi}
+% ==============================================================================
+
+Nanson formülü, deforme olmamış bir yüzey elemanı $d\vect{A}$ ile deforme olmuş yüzey elemanı $d\vect{a}$ arasındaki ilişkiyi kurar. Formül $d\vect{a} = J \tens{F}^{-T} d\vect{A}$ şeklindedir. Burada $d\vect{A}$, büyüklüğü $dA$ ve yönü birim normal $\vect{N}$ olan bir vektördür ($d\vect{A} = dA \vect{N}$). Benzer şekilde, $d\vect{a} = da \vect{n}$'dir. Amacımız, alanların oranı $da/dA$'yı, deformasyon ölçüleri cinsinden ifade etmektir.
+
+İspata $d\vect{a}$ vektörünün karesini (kendisiyle skaler çarpımını) alarak başlayalım. Öklidyen normun karesi $|d\vect{a}|^2 = d\vect{a} \cdot d\vect{a}$'dır. İndis notasyonunda bu çarpım $da_i da_i$ olarak yazılır ($\delta_{ij}$ metriği varsayılarak).
+
+$da_i = J (F^{-T})_{iK} dA_K$ ifadesini kendisiyle çarpalım. Burada $(F^{-T})_{iK}$ ifadesi, $\tens{F}^{-1}$ matrisinin transpozunun $(i,K)$ bileşeni, yani $\tens{F}^{-1}$ matrisinin $(K,i)$ bileşenidir: $(F^{-1})_{Ki}$. İndis notasyonunu daha açık hale getirmek için $(F^{-1})_{Ki}$ kullanalım.
+
+Böylece $(da)^2 = (da_i) (da_i) = [ J (F^{-1})_{Ki} dA_K ] [ J (F^{-1})_{Li} dA_L ]$ olur. Burada $i$ indisi üzerinde toplama vardır (dummy index), ancak $K$ ve $L$ indisleri iki farklı terimden geldikleri için birbirinden bağımsızdır (bu noktada her ikisi de serbest değildir, toplam altındadır, ancak birbirine karışmaması için farklı harflerle, $K$ ve $L$ olarak gösterilmelidir).
+
+İfadeyi düzenleyelim: $(da)^2 = J^2 (dA_K) (dA_L) [ (F^{-1})_{Ki} (F^{-1})_{Li} ]$.
+Köşeli parantez içindeki terime dikkat edelim: $(F^{-1})_{Ki} (F^{-1})_{Li}$. Bu ifade, $\tens{F}^{-1}$ matrisinin bir satırı ile yine kendisinin başka bir satırının çarpımıdır. Bu, matris çarpımı cinsinden $\tens{F}^{-1} (\tens{F}^{-1})^T$ işlemine denk gelir.
+Daha detaylı analiz için: $(F^{-1})_{Li}$ ifadesi aynı zamanda $(\tens{F}^{-T})_{iL}$ demektir. Dolayısıyla çarpım $(F^{-1})_{Ki} (F^{-T})_{iL}$ halini alır. Bu, $(\tens{F}^{-1} \tens{F}^{-T})_{KL}$ matrisinin bileşenidir.
+
+Ters matris özellikleri kullanılarak, $\tens{F}^{-1} \tens{F}^{-T} = \tens{F}^{-1} (\tens{F}^T)^{-1} = (\tens{F}^T \tens{F})^{-1} = \tens{C}^{-1}$ olduğu görülür.
+İndis notasyonunda: $(C^{-1})_{KL} = (F^{-1})_{Ki} (F^{-1})_{Li}$.
+
+Bu sonucu tekrar ana denkleme yerleştirelim:
+$(da)^2 = J^2 (dA_K dA_L) (C^{-1})_{KL}$.
+$dA_K = dA \cdot N_K$ ve $dA_L = dA \cdot N_L$ olduğu hatırlanırsa:
+$(da)^2 = J^2 (dA)^2 (N_K (C^{-1})_{KL} N_L)$.
+
+Parantez içindeki $N_K (C^{-1})_{KL} N_L$ ifadesi, $\vect{N} \cdot (\tens{C}^{-1} \vect{N})$ formunun tam karşılığıdır.
+Sonuç olarak $(da)^2 = J^2 (dA)^2 (\vect{N} \cdot \tens{C}^{-1} \vect{N})$ elde edilir. Her iki tarafın karekökünün alınmasıyla (alanlar pozitif reel sayılardır), $da = J dA \sqrt{\vect{N} \cdot \tens{C}^{-1} \vect{N}}$ ve oran $da/dA = J \sqrt{\vect{N} \cdot \tens{C}^{-1} \vect{N}}$ olarak ispatlanmış olur.
+
+% ==============================================================================
+\section{Egzersiz 4: Duzlem Deformasyon ve Blok Matrisler}
+% ==============================================================================
+Verilen problemde deformasyon gradyanı $\tens{F}$, blok diyagonal bir yapıya sahiptir.
+$$
+[F_{iJ}] = 
+\begin{bmatrix}
+F_{11} & F_{12} & 0 \\
+F_{21} & F_{22} & 0 \\
+0 & 0 & \lambda_3
+\end{bmatrix}
+$$
+Bu matrisin 3. satırı ve 3. sütunu sıfırlardan oluşmakta, sadece köşegen elemanı $\lambda_3$ sıfırdan farklıdır. Bu yapı, deformasyonun 1-2 düzleminde gerçekleştiğini ve 3. eksenle etkileşime girmediğini (sadece uzama/kısalma olduğunu) gösterir.
+
+İlk olarak Jacobian $J$'yi hesaplayalım. 3x3 determinant formülünü ($\det(\tens{F}) = \varepsilon_{ijk} F_{1i} F_{2j} F_{3k}$) uygulayalım.
+$F_{3k}$ terimi sadece $k=3$ için sıfırdan farklıdır ($F_{33} = \lambda_3$). Dolayısıyla, determinant toplamında sadece $k=3$ olan terimler hayatta kalır.
+$J = \varepsilon_{ij3} F_{1i} F_{2j} \lambda_3$.
+$\varepsilon_{ij3}$ permütasyon sembolü, 2 boyutlu $\varepsilon_{ij}$ gibidir (eğer $i,j \in \{1,2\}$ ise).
+$J = \lambda_3 (F_{11} F_{22} - F_{12} F_{21})$.
+Parantez içindeki ifade, düzlem içi $2\times2$ deformasyon gradyanının determinantıdır ve soruda $j$ olarak adlandırılmıştır.
+Böylece $J = j \lambda_3$ ilişkisi bulunur.
+
+İkinci olarak Sağ Cauchy-Green tensörü $\tens{C} = \tens{F}^T \tens{F}$'yi hesaplayalım. İndis notasyonunda $C_{IJ} = F_{kI} F_{kJ}$.
+$I,J \in \{1,2\}$ için toplama indisi $k$, 1'den 2'ye kadar değerler alır çünkü $F_{31}=F_{32}=0$. Dolayısıyla $\tens{C}$'nin düzlem içi bileşenleri sadece $\tens{F}$'in düzlem içi bileşenlerine bağlıdır.
+$I=3, J=3$ için: $C_{33} = F_{k3} F_{k3} = F_{13}F_{13} + F_{23}F_{23} + F_{33}F_{33}$. Matris yapısından $F_{13}=F_{23}=0$ ve $F_{33}=\lambda_3$ olduğu için $C_{33} = \lambda_3^2$ bulunur.
+Çapraz terimler ($I=1,2$ ve $J=3$ veya tam tersi) sıfır çıkar.
+Sonuç olarak $\tens{C}$ matrisi de blok diyagonaldir:
+$$
+\tens{C} = 
+\begin{bmatrix}
+\tens{C}_{2D} & 0 \\
+0 & \lambda_3^2
+\end{bmatrix}
+$$
+Ters matris $\tens{C}^{-1}$ de aynı blok diyagonal yapıyı korur ve $(C^{-1})_{33} = 1/\lambda_3^2 = \lambda_3^{-2}$ olur.
+
+Alan oranı formülü $da/dA = J \sqrt{N_K (C^{-1})_{KL} N_L}$'yi kullanalım. Soru, "1-2 düzlemindeki alansal elemanlar" ifadesiyle, normali 3. eksen olan ($ \vect{N} = [0, 0, 1]^T $) alanları kastetmektedir.
+Vektör-matris çarpımını yapalım: $N_K (C^{-1})_{KL} N_L$. $\vect{N}$ sadece 3. bileşene sahip olduğu için, toplamdaki tek katkı $K=3, L=3$ indislerinden gelir.
+$N_3 (C^{-1})_{33} N_3 = 1 \cdot \lambda_3^{-2} \cdot 1 = \lambda_3^{-2}$.
+Karekök içindeki ifade $\sqrt{\lambda_3^{-2}} = \lambda_3^{-1}$ olur.
+
+Bulduğumuz $J = j \lambda_3$ ilişkisini de yerine koyarsak:
+$da/dA = (j \lambda_3) \cdot (\lambda_3^{-1}) = j$.
+Yani, düzlem içi alanların değişimi, sadece düzlem içi deformasyon determinantına eşittir; kalınlık değişiminden bağımsızdır.
+
+Kalınlık değişimi oranı $h/H$, tanım gereği 3. eksen boyunca çizgi elemanlarının uzama oranıdır, yani $\lambda_3$.
+$J = j \lambda_3$ denkleminden $\lambda_3 = J/j$ çekildiğinde, $h/H = J/j$ sonucuna ulaşılır. Bu da hacim değişiminin ($J$), alan değişimi ($j$) ile kalınlık değişiminin ($h/H$) çarpımı olduğunu doğrular.
+
+\end{document}

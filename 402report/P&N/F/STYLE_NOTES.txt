@@ -1,0 +1,242 @@
+================================================================================
+AUTHOR-VOICE / WRITING-STYLE NOTES
+Author: Muhammet Yagcioglu  (CE 402 final-year project, IZTECH)
+Reference corpus:
+  (a) Presentation/presentation.tex   - first ~20 frames especially
+  (b) The user's own Turkish + English chat prompts in this session
+This file is a memory aid: when drafting any new prose for this report,
+match the patterns described here. It is descriptive, not prescriptive.
+================================================================================
+
+
+PART I -- HEADLINE PROFILE (one-paragraph summary)
+--------------------------------------------------
+The author writes English engineering prose in a "spoken-explainer" register:
+short to medium sentences, present continuous a lot ("we are following...",
+"this is happening..."), heavy use of conversational openers ("So", "But",
+"Now", "Let us see..."), frequent direct second-person addresses to the reader
+("we", "us", "you"), and a recurring move of stating a result and immediately
+giving an intuitive justification or thought experiment. Sentences are simple
+in syntax (mostly one or two clauses), with one mathematical idea per
+sentence. The style trades formal academic distance for clarity and pace.
+This pattern shows up both in the Bonet & Wood-based slides he wrote and in
+his Turkish/English instructions to me.
+
+
+PART II -- SENTENCE LENGTH AND RHYTHM
+-------------------------------------
+1. Average sentence is short: ~12-18 English words. Many sentences below 10.
+2. Long sentences are rare; when they occur they are "list-with-commas",
+   not nested subordinate clauses. Example from slide 1:
+      "In traditional way, we assume small displacements, constant geometry
+       (cross section for example), and simple sigma = E*epsilon."
+3. Three-part rhythm is common: a long sentence is followed by two short
+   ones that explain or qualify it. Pattern: SETUP -> CLAIM -> COMMENT.
+   Example:
+      "The shape itself is changing and this is affecting the equilibrium.
+       A cantilever bending 45 degrees does not have the same lever arm as
+       one bending 1 degree.  Even if we have a linear material, the
+       equilibrium equation is nonlinear because it depends on the current
+       (unknown) shape."
+4. Paragraphs are short (often 2-4 sentences). Each paragraph carries a
+   single point. New thought -> new paragraph (or new \vspace block).
+5. Rhetorical fragments are allowed and used deliberately:
+      "Just a rigid rotation."
+      "$100\%$ compression in both directions?! The body didn't deform at all!"
+      "No deformation."
+   They land an emotional / emphatic beat between formal sentences.
+
+
+PART III -- VERB AND TENSE CHOICES
+----------------------------------
+1. Heavy preference for PRESENT CONTINUOUS over simple present, even when
+   simple present would be more standard:
+      "The shape itself is changing"        (not "the shape changes")
+      "Geometry is not preserved"           (not "geometry isn't preserved")
+      "We are linearizing"                  (not "we linearize")
+      "FEA codes are doing this all the time"
+   This gives an "in-the-act" feel. Keep this voice in the report body.
+2. "we" first-person plural is standard ("we assume", "we have", "we need",
+   "we see"). It is the default subject for any action.
+3. Modal "must" is used for hard requirements / definitions:
+      "Strain must be zero for any rigid body motion."
+      "Constitutive equations must never depend on v_i directly."
+4. Imperatives are used to walk the reader through derivations:
+      "Take a 2D block and rotate it 90 degrees."
+      "Multiply by delta v_i, integrate over v, do integration by parts."
+5. Hedging words ("basically", "pretty well", "kind of") appear sparingly
+   to soften technical claims. Keep them in informal asides only:
+      "So phi is basically a function."
+      "This is working pretty well for practical cases as we know."
+
+
+PART IV -- DISCOURSE MARKERS AND CONNECTIVES
+--------------------------------------------
+The author uses a specific, fairly small set of connectors. Reuse these
+rather than inventing fancier alternatives.
+
+   Opening / shifting:    "So", "Now", "But", "But there are areas",
+                          "Let us see", "Let us check", "The real problem
+                          is this:"
+   Causal:                "because", "because of that", "this is why"
+   Contrast:              "but", "however" (rare), "even if"
+   Concluding move:       "=>" (literal arrow), "Therefore", "So"
+   Examples:              "Think of...", "Imagine...", "For example"
+
+The "=>" arrow used as a connective in running text (see slide on rigid
+rotation: "=> We need better strain measures.") is a signature device --
+keep it.
+
+
+PART V -- VOCABULARY AND TONE
+-----------------------------
+1. Technical terms come in BOLD on first appearance, often followed by a
+   one-line plain-English gloss. Pattern:
+      "\textbf{deformation gradient} F = dx/dX. F is telling us how a
+       small material fiber dX is mapping to its deformed version dx."
+2. Plain-English nouns are preferred to Greek-letter jargon when both work:
+      "shape itself is changing"   (not "configuration evolves")
+      "stuff is stretching"        (not "the medium undergoes elongation")
+      "tag each particle"          (not "label material points")
+3. Light, friendly metaphors:
+      "F is like a translator between two different languages."
+      "F is living between two worlds."
+      "Stand at a point, watch particles pass by."
+4. Emphatic punctuation is used sparingly but visibly:
+      "?!" for paradoxes / surprises (the rotation example).
+      Italics (\emph) for the SINGLE word that carries the weight of a
+      sentence: "the \emph{current} (unknown) shape", "where particles
+      \emph{are}".
+5. ALL-CAPS or shouting is never used. Bold + italics carry all emphasis.
+
+
+PART VI -- STRUCTURE AT THE PARAGRAPH LEVEL
+-------------------------------------------
+Almost every conceptual paragraph follows one of these micro-templates.
+When writing a new section, pick a template and fill it in.
+
+Template A -- Concept introduction
+    1. One-sentence headline of the idea (sometimes a fragment).
+    2. The formal definition, often boxed or in a \textbf{...} label.
+    3. One sentence of intuitive translation: "So phi is basically a
+       function. We give it the original position X and it tells us
+       where that particle is right now."
+    4. One sentence connecting back to the linear case the reader
+       already knows: "In linear analysis, we were assuming x ~ X..."
+
+Template B -- Derivation walk-through
+    1. State the goal in one sentence ("Goal: ..." or "We want ...").
+    2. Numbered or bolded steps: "Step 1.", "Step 2.", "Step 3.".
+    3. End with a boxed final result and the QED square (\blacksquare).
+    4. Optional one-line "Why this matters" comment after the box.
+
+Template C -- Thought experiment
+    1. "Thought experiment:" or "Imagine..." opener.
+    2. Concrete physical setup in 1-2 short sentences.
+    3. Compute or state the surprising consequence.
+    4. Short reaction sentence -- often a fragment with "?!" or "!".
+    5. "=>" arrow to the takeaway lesson.
+
+Template D -- Two-frame contrast (Lagrangian vs Eulerian style)
+    1. Two parallel \begin{block}s side by side.
+    2. Each block: one headline + 3-4 bullet points.
+    3. Closing paragraph below tying them together with a verb of motion
+       ("convert", "push-forward", "pull-back", "translate").
+
+
+PART VII -- MATH-ENGLISH INTERFACE
+----------------------------------
+1. Inline math gets verbal scaffolding before AND after, never alone:
+      "...the deformation gradient F = dx/dX, which tells us how..."
+   not just dropping F into a sentence.
+2. Display equations are introduced by a colon and followed by a one-line
+   explanation of what the symbols mean physically.
+3. The equality of two expressions is often re-narrated in words:
+      "We recognize a*l = v (volume) and v/V = J."
+4. Index notation and direct (boldface) notation are used in parallel,
+   with index notation appearing in derivations and direct notation in
+   summary statements / displayed final results.
+5. Boxed equations \boxed{...} mark the deliverable of a derivation -- do
+   not box intermediate steps.
+
+
+PART VIII -- INSTRUCTION-MODE STYLE (from Turkish/English chat prompts)
+----------------------------------------------------------------------
+When the user gives me instructions he writes:
+  - Mixed Turkish/English in the same sentence.
+  - Lower case, casual, punctuation often missing or informal.
+  - Imperative + "vs" (=vesaire) for "etc."
+  - Short directives stacked: "and ... and ... vs."
+  - Wants concrete deliverables, not analysis paralysis: "fix all errors",
+    "compile latexmk -pdf and -c", "put it in some .txt file".
+  - Prefers DOING over EXPLAINING when a result is expected -- the
+    explanation should come AFTER the action, in summary form.
+  - When he wants reasoning, he says so explicitly ("deeply analyze").
+  - System reminder line "Respond with just the action or changes and
+    without a thinking block, unless ..." tells me: skip preamble,
+    skip thinking blocks, jump straight to the edits, summarize in
+    a short trailing block.
+
+Implication for writing the REPORT itself (not for chatting back):
+  - Keep the report explanatory and layered (slides style).
+  - But for chat replies and intermediate notes, stay terse and
+    action-first.
+
+
+PART IX -- THINGS TO AVOID (anti-patterns)
+------------------------------------------
+1. No long subordinate-clause chains. Prefer two short sentences over one
+   compound-complex sentence.
+2. No "in this paper / in this section we shall..." formal openings.
+   The author writes "So", "Now", "Let us see", "The real problem is...".
+3. No bare jargon dumps. Every newly introduced symbol gets a one-line
+   gloss in plain English within the same paragraph.
+4. No "it is known that" / "one can show that" passive constructions.
+   The author writes "we know that", "we can show", "let us prove".
+5. No emoji. No exclamation-mark spamming (max one per paragraph,
+   reserved for the surprise/paradox beat).
+6. No British/American mixing within a section. The slides lean American
+   (color, behavior, etc.); keep that.
+7. No deliberate Latinate vocabulary when a Germanic word is shorter
+   ("change" not "modification", "use" not "employ", "show" not
+   "demonstrate"). The slides do this consistently.
+8. Do not over-formalize: the author writes "stuff is stretching",
+   "things are spinning", "the rod is pushing back harder". Keep this
+   approachability where it does not conflict with rigor.
+
+
+PART X -- A SHORT WORKED EXAMPLE
+--------------------------------
+If asked to write the opening of Section 1.1 ("Why Nonlinear Analysis?"),
+the matched style would look like:
+
+   In traditional structural analysis we are assuming that displacements
+   are small, the geometry stays the same, and the stress-strain relation
+   is linear: sigma = E*epsilon. For most everyday cases this is working
+   pretty well.
+
+   But there are problems where this picture breaks down:
+     * a metal forging, where a billet is squeezed into a new shape;
+     * a slender column buckling under load;
+     * a rubber gasket pressed between two flanges.
+
+   In each of these examples the geometry is changing \emph{during} the
+   loading. The lever arms, contact areas, and even the directions of
+   stress are all functions of the unknown deformed shape. So the small
+   displacement assumption is not enough anymore. We need a framework
+   that tracks where every particle is, both before and after the load
+   is applied, and that lets the equilibrium equation know about the
+   current shape. That framework is nonlinear continuum mechanics, and
+   the rest of this chapter is going to introduce it step by step.
+
+Notice in this paragraph block:
+   - 6 sentences, average ~16 words.
+   - present continuous twice ("is changing", "is going to introduce").
+   - one bullet list of three concrete examples.
+   - one "=>"-equivalent transition ("So...").
+   - one \emph for the load-bearing word ("during").
+   - one promise of a roadmap at the end (slide closer pattern).
+
+================================================================================
+END OF FILE.  Re-read this file before drafting any prose for the report.
+================================================================================

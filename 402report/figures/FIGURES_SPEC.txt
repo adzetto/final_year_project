@@ -1,0 +1,725 @@
+================================================================================
+KINEMATICS FIGURES — INKSCAPE DRAWING SPECIFICATION
+For: report.tex, Section 2.1 (Kinematics)
+Output: PDF files placed in figures/ ; uncomment \includegraphics in report.tex
+        and remove the \fbox{...} placeholder.
+Style reference: Bonet & Wood (2nd ed.), Figs 4.1, 4.4, 4.6.
+General rules:
+  - Black ink on white. No fills, only outlines, except for very pale grey
+    shading (5–10% black) on the body interior to suggest a 2D blob.
+  - Solid line for reference (Ω₀) outline, dashed line for current (Ω_t).
+    OR: both solid; distinguish by light fill colour. Pick one and stay
+    consistent across all three figures.
+  - Curved free-form blob shapes for Ω₀ and Ω_t (NOT rectangles, NOT
+    circles). B&W uses kidney-shaped blobs.
+  - Arrows: filled triangular arrowheads, ~5 mm long.
+  - Labels in serif italic to match LaTeX math (Computer Modern). In
+    Inkscape: Latin Modern Roman, italic, ~10 pt for body, ~8 pt for
+    coordinate labels.
+  - Bold vectors as in the report: F, X, x, dX, dx, R, U, V — set via
+    Inkscape "Bold" toggle on the math italic font.
+  - Page width target: 0.85 × \linewidth ≈ 14 cm wide for the article
+    class. Use a 14 cm × 5 cm canvas for figures 1 and 2, and 14 cm × 7 cm
+    for figure 3 (it has more frames).
+  - Save as "Optimised PDF" or "PDF + LaTeX" from Inkscape. The .tex
+    references PDFs by name, so just naming them def-map.pdf,
+    cauchy-green.pdf, polar.pdf is enough.
+================================================================================
+
+
+--------------------------------------------------------------------------------
+FIGURE 1 — figures/def-map.pdf
+Position: just after the paragraph that introduces Ω₀, Ω_t, and the
+          notation convention (capitals on Ω₀, lowercase on Ω_t), and
+          before the "The Deformation Gradient" subsubsection.
+LaTeX label: fig:def-map
+Caption (already in .tex):
+  "The deformation map φ carries the reference configuration Ω₀ to the
+   current configuration Ω_t. A material particle at X is mapped to its
+   current position x = φ(X, t), and an infinitesimal material fibre dX
+   at X is mapped to dx = F dX at x."
+
+Layout: two blobs side-by-side, big curved arrow from left blob to right
+        blob carrying the label "φ".
+
+Canvas: 14 cm wide × 5 cm tall.
+
+Left blob (reference Ω₀):
+  - Centre at (3.5 cm, 2.5 cm).
+  - Free-form closed curve, kidney-shaped, roughly 4 cm wide × 3 cm tall.
+  - Solid outline. No fill (or very pale grey).
+  - Label "Ω_0" inside the upper region of the blob, italic, ~12 pt.
+  - One interior point P at (3.0 cm, 2.5 cm), drawn as a small filled
+    black dot (radius 0.7 mm).
+  - Label "X" placed just to the upper-right of P, italic bold.
+  - From P, draw a short arrow (about 1 cm long) pointing up-right at
+    ~30° above horizontal, ending in an arrowhead. This is dX.
+  - Label "dX" near the tip of this arrow, italic bold.
+  - In the lower-left corner of the canvas (outside both blobs), draw a
+    small reference triad: two short arrows from a common origin
+    labelled X_1 (horizontal) and X_2 (vertical). Use the same triad
+    style as B&W Fig 4.1. ~1 cm arrows.
+
+Right blob (current Ω_t):
+  - Centre at (10.5 cm, 2.5 cm).
+  - Different free-form shape — somewhat distorted version of the left
+    one, suggesting deformation. Roughly 4.5 cm wide × 2.5 cm tall.
+  - Solid outline (or dashed if you chose dashed for current).
+  - Label "Ω_t" inside the upper region, italic.
+  - Interior point p (the image of P) at (11.0 cm, 2.4 cm), small filled
+    dot.
+  - Label "x" just to the upper-right of p, italic bold.
+  - From p, an arrow about 1.2 cm long, but at a noticeably different
+    angle than dX (e.g. ~60° above horizontal) and slightly longer, to
+    suggest stretch + rotation. This is dx.
+  - Label "dx" near the tip, italic bold.
+  - Reference triad in lower-right of canvas: x_1, x_2 (lowercase italic).
+
+Connecting arrow (the deformation map):
+  - Curved arrow from a point on top of the left blob to a point on top
+    of the right blob, arching upward like a smile flipped.
+  - Start ~ (4.5 cm, 4.0 cm), end ~ (9.5 cm, 4.0 cm), peak at (7.0 cm,
+    4.7 cm).
+  - Arrowhead at the right end.
+  - Label "φ" just above the apex of the arch, italic bold, ~14 pt.
+  - Optionally a second small arrow inside the curved arrow's region,
+    captioned "t" with a small clock-style annotation, but skip for
+    simplicity.
+
+Optional: faint dashed straight line from P to p across the gap, to
+visually link the particle to its image. Light grey, dashed. This is in
+B&W Fig 4.1.
+
+Notes for the artist:
+  - Make the right blob clearly NOT a translated copy of the left blob.
+    It must look stretched and rotated.
+  - dX and dx must visibly differ in length AND direction.
+
+
+--------------------------------------------------------------------------------
+FIGURE 2 — figures/cauchy-green.pdf
+Position: directly after Equation (E-def) (the Green-Lagrange strain
+          definition) in the "Cauchy-Green Tensors" subsubsection.
+LaTeX label: fig:cauchy-green
+Caption (already in .tex):
+  "Two reference fibres dX_1 and dX_2 at the particle X, with their
+   initial lengths |dX_a| and angle Θ, are mapped by F to the current
+   fibres dx_1 and dx_2 at x, with new lengths |dx_a| and angle θ. Both
+   lengths and the enclosed angle are recovered from the right
+   Cauchy-Green tensor through Equation (eq:dotprod)."
+
+Layout: same two-blob frame as Figure 1, but now zoom in on the
+        neighbourhood of one particle and draw TWO fibres at it, with
+        labelled angle.
+
+Canvas: 14 cm wide × 5 cm tall.
+
+Left blob (reference Ω₀):
+  - Same blob outline as in Figure 1 (you can copy-paste from the
+    Inkscape file of Fig 1 for visual consistency).
+  - Centre, label "Ω_0", reference triad as before.
+  - Interior point P at (3.0 cm, 2.5 cm), filled dot.
+  - Label "X" at upper-right of P.
+  - From P, two arrows:
+      dX_1: ~1.2 cm long, pointing up-right at ~20° above horizontal.
+      dX_2: ~1.0 cm long, pointing up-left at ~80° above horizontal
+            (i.e. almost straight up, tilted slightly left).
+  - Label dX_1 near the tip of the first arrow, dX_2 near the tip of
+    the second.
+  - Inside the wedge between the two arrows, draw a small circular
+    arc (radius ~3 mm) centred at P, and label it "Θ" (capital Theta,
+    italic).
+
+Right blob (current Ω_t):
+  - Same blob outline as in Figure 1.
+  - Interior point p at the same relative location, label "x".
+  - Two arrows dx_1 and dx_2 at noticeably different lengths and angles
+    than dX_1 and dX_2:
+      dx_1: ~1.7 cm long, pointing up-right at ~10° above horizontal
+            (longer and rotated towards horizontal).
+      dx_2: ~0.7 cm long, pointing up-right at ~70° above horizontal
+            (shorter, also tilted).
+  - Labels dx_1, dx_2 at tips.
+  - Small arc between dx_1 and dx_2 labelled "θ" (lowercase theta,
+    italic). The arc must have a visibly different opening than Θ —
+    that is the whole point of the figure.
+
+Connecting arrow:
+  - Same curved arrow from left blob to right blob, labelled "F"
+    (instead of φ), italic bold, ~14 pt. Now we are emphasising the
+    linear map F dX → dx, not the global map φ.
+
+Notes:
+  - Make sure |dx_1| ≠ |dX_1|, |dx_2| ≠ |dX_2|, and θ ≠ Θ. The reader
+    should see at a glance that lengths and angles change.
+
+
+--------------------------------------------------------------------------------
+FIGURE 3 — figures/polar.pdf
+Position: directly after the paragraph introducing Equation (eq:polar),
+          inside the "Polar Decomposition" subsubsection.
+LaTeX label: fig:polar
+Caption (already in .tex):
+  "Polar decomposition of the deformation gradient. The reference block
+   (left) is mapped to the current block (right) by F. The same end
+   state is reached either by first stretching with U and then rotating
+   with R (upper path, F = R U), or by first rotating with R and then
+   stretching with V (lower path, F = V R)."
+
+Layout: four small square/rectangular blocks arranged in a diamond.
+        Top arc: reference → stretched (U) → final (R).
+        Bottom arc: reference → rotated (R) → final (V).
+        Two paths converge on the same final state.
+
+Canvas: 14 cm wide × 7 cm tall.
+
+Block geometry: use a unit-ish square with one diagonal drawn so that
+                stretches and rotations are visually obvious. Each
+                block is a parallelogram or rectangle.
+
+Frame A — Reference (leftmost):
+  - Position: centre at (1.5 cm, 3.5 cm).
+  - Square 2 cm × 2 cm, solid outline, light fill.
+  - Diagonal line from bottom-left to top-right corner.
+  - Label "(0)" or just no label, but inside-or-below put the symbol
+    "Ω_0" small.
+
+Frame B — Stretched only (top middle):
+  - Position: centre at (6 cm, 5.5 cm).
+  - Same square but stretched: 3 cm wide × 1.4 cm tall (i.e. λ_1 ≈ 1.5,
+    λ_2 ≈ 0.7 for a clearly anisotropic stretch). Same diagonal drawn —
+    notice the diagonal angle changes.
+  - Solid outline.
+
+Frame C — Rotated only (bottom middle):
+  - Position: centre at (6 cm, 1.5 cm).
+  - Original 2×2 square ROTATED by ~30° counter-clockwise (no stretch).
+    Same diagonal drawn.
+  - Solid outline.
+
+Frame D — Final, current (rightmost):
+  - Position: centre at (10.5 cm, 3.5 cm).
+  - The result of stretch+rotation: take Frame B and rotate it by 30°,
+    or equivalently take Frame C and apply the same anisotropic stretch.
+  - Same diagonal still visible. Both upper and lower paths must end
+    here.
+
+Arrows (curved, with arrowheads):
+  - Frame A → Frame B: curved arrow arching upwards, labelled "U"
+    (italic bold).
+  - Frame B → Frame D: curved arrow arching down-right, labelled "R".
+  - Frame A → Frame C: curved arrow arching downwards, labelled "R".
+  - Frame C → Frame D: curved arrow arching up-right, labelled "V".
+  - Direct horizontal arrow A → D across the middle, dashed, labelled
+    "F" (italic bold, ~14 pt). This is the composite map.
+
+Notes:
+  - The diagonal line inside each frame is the trick that makes the
+    stretch and rotation legible at a glance. Don't omit it.
+  - Make sure Frame B and Frame D are obviously the same shape but
+    rotated, so the reader sees R turning B into D. Likewise C and D
+    must be the same orientation but B is more stretched than C. Easiest
+    way: build Frame D first as Frame A → stretch by (1.5, 0.7) → rotate
+    by 30°. Then Frame B = stretch only of A (shape of D unrotated), and
+    Frame C = rotation only of A (shape of D unstretched).
+  - Optional: tiny labels under each frame indicating the local strain
+    state, e.g. "U applied" or "R applied". Skip if the figure becomes
+    busy.
+
+
+--------------------------------------------------------------------------------
+WIRING THE FIGURES INTO report.tex
+--------------------------------------------------------------------------------
+Each figure already has a placeholder block in report.tex of the form
+
+    \begin{figure}[h]
+      \centering
+      % \includegraphics[width=0.85\linewidth]{figures/def-map.pdf}
+      \fbox{\rule{0pt}{4cm}\hspace{0.85\linewidth}}
+      \caption{...}
+      \label{fig:def-map}
+    \end{figure}
+
+Once the corresponding PDF is in figures/, do two things:
+  1. Uncomment the \includegraphics line.
+  2. Delete the \fbox{...} placeholder line.
+
+The labels are already cross-referenced from the prose (Figure~\ref{...}),
+so no further editing is needed.
+
+--------------------------------------------------------------------------------
+FIGURE 4 — figures/lie.pdf
+Position: inside the "Rate of Deformation and Spin" subsubsection, right
+          after Equation (eq:lie-d) which says d = L_phi[e].
+LaTeX label: fig:lie
+Caption (already in .tex):
+  "The Lie derivative of the spatial strain e along the motion phi.
+   The spatial tensor e is pulled back to the reference configuration
+   as E, differentiated in time to give Edot, and pushed forward again
+   to give the rate of deformation d."
+
+Layout: a square diagram with four corners, arrows in a loop. Same
+        two-blob "reference / current" layout as Fig 1, but the labels
+        on the arrows show the pull-back / time-derivative / push-forward
+        chain.
+
+Canvas: 14 cm wide × 6 cm tall.
+
+Reference blob (left, Omega_0):
+  - Same kidney-shape outline as Fig 1.
+  - Centre (3.5 cm, 3 cm).
+  - Inside the blob, write two stacked labels:
+      top: "E" (italic bold)
+      below it, with a small downward arrow between: "Edot" (E with dot)
+  - This represents that E lives in Omega_0 and its time derivative
+    Edot also lives there.
+
+Current blob (right, Omega_t):
+  - Same kidney-shape as Fig 1.
+  - Centre (10.5 cm, 3 cm).
+  - Inside, two stacked labels:
+      top: "e" (italic bold)
+      below it, with a small downward arrow: "L_phi[e] = d"
+  - This represents that e lives in Omega_t and its Lie derivative is d.
+
+Four labelled arrows around the square:
+  - Top arrow, current → reference, labelled "phi*^(-1)"
+    (pull-back operator). Arrow goes from above the right blob to
+    above the left blob, curved.
+  - Left side, vertical: a small downward arrow inside the left blob
+    between E and Edot, labelled "d/dt".
+  - Bottom arrow, reference → current, labelled "phi*"
+    (push-forward operator). Curved.
+  - The composite path E -> Edot -> d on the right side may be made
+    visible by a dashed arrow inside the right blob from "e" to
+    "L_phi[e]=d" labelled "d/dt" as well, but this is optional.
+
+Notes:
+  - The point of the figure is to show the *round trip*: e is on the
+    spatial side, you pull it back, differentiate, then push forward.
+    Make the loop visually obvious.
+  - Use the same conventions for blob outlines and reference triads as
+    Figures 1 and 2 for visual consistency.
+
+
+--------------------------------------------------------------------------------
+FIGURE 5 — figures/angvel.pdf
+Position: inside "Spin and the Rate of Rotation", right after the
+          equation dv = w dx = omega x dx (eq:rigid-vel).
+LaTeX label: fig:angvel
+Caption (already in .tex):
+  "Angular velocity vector omega associated with the spin tensor w.
+   For a particle p and a neighbouring particle q = p + dx undergoing
+   a rigid rotation, the relative velocity is dv = omega x dx,
+   perpendicular to the plane spanned by omega and dx."
+
+Layout: a single 3D-style sketch with a vertical rotation axis and a
+        material fibre dx at a particle p, plus the resulting velocity
+        vector dv perpendicular to both.
+
+Canvas: 9 cm wide × 6 cm tall (this is a smaller, 0.6 linewidth figure).
+
+Drawing:
+  - Origin near (4.5 cm, 1 cm), in the middle-bottom.
+  - From the origin, draw a vertical arrow about 4 cm long, pointing
+    upward. Label its tip "omega" (italic bold).
+  - At about (4.5 cm, 3 cm), draw a small filled dot and label it "p".
+  - From p, draw a short arrow ~1.8 cm long pointing forward-right at
+    about 20 deg above horizontal. Label its tip "q" with a small
+    open circle, and label the arrow itself "dx" (italic bold), placed
+    above the arrow shaft.
+  - From p, draw a third arrow perpendicular to BOTH omega and dx,
+    pointing into the page-front (i.e. roughly horizontal-left in the
+    2D drawing, suggesting "into the rotation plane"). Length ~1.5 cm.
+    Label "dv = omega x dx" near the tip, italic.
+  - Optionally, draw a faint dashed circular arc around the omega axis
+    passing through p, suggesting the circular path of the rigid
+    rotation. Light grey, dashed.
+
+Notes:
+  - The figure is purely schematic — no coordinate axes needed.
+  - The right-hand rule should be readable: omega up, dx forward-right,
+    dv emerges leftward / out-of-plane.
+  - Keep labels small (~9 pt) since the canvas is narrower.
+
+
+--------------------------------------------------------------------------------
+FIGURE 6 — figures/vol-rate.pdf
+Position: inside "Rate of Volume Change and Conservation of Mass",
+          right after Equation (eq:Jdot).
+LaTeX label: fig:vol-rate
+Caption (already in .tex):
+  "Material rate of change of volume. A reference volume element dV at
+   X is mapped at time t to dv = J dV at x = phi(X, t), and at time
+   t + dt to a slightly different current volume."
+
+Layout: three small cube-like volume elements joined by phi-arrows,
+        showing the time evolution of the deformed volume.
+
+Canvas: 14 cm wide × 5 cm tall.
+
+Reference cube (left):
+  - Centre at (2 cm, 2.5 cm).
+  - Draw a small 3D cube (2 cm side), in light isometric projection.
+    Solid edges, no fill.
+  - Label "dV" inside or below the cube, italic.
+  - Label "X" at one corner, italic bold.
+  - Small reference triad (X_1, X_2, X_3) below.
+
+Current cube at time t (middle):
+  - Centre at (7 cm, 2.5 cm).
+  - Same cube shape but distorted (parallelepiped) — sheared and
+    stretched. Solid edges.
+  - Label "dv = J dV" inside or below. Italic.
+  - Label the corner "x = phi(X, t)" near the corresponding corner.
+  - Above this cube, write the small label "Time = t".
+
+Current cube at time t + dt (right):
+  - Centre at (12 cm, 2.5 cm).
+  - A slightly more distorted parallelepiped (visibly different from
+    the middle one — a touch larger or more sheared, to suggest
+    evolution).
+  - Label "Time = t + dt" above.
+  - No volume label needed (the visual difference is the message).
+
+Arrows:
+  - Curved arrow from reference cube to middle cube, labelled "phi"
+    (italic bold), arching above.
+  - Short curved arrow from middle cube to right cube, no label, just
+    suggests "time advances".
+
+Optional: dashed outline of the middle cube superimposed faintly on
+the right cube, to make the volume change visible.
+
+Notes:
+  - Keep the cubes small (~2 cm side) so the three fit comfortably.
+  - The reader should see at a glance that "the volume element is
+    moving and changing shape over time".
+  - This is B&W Figure 4.15.
+
+
+--------------------------------------------------------------------------------
+FIGURE 7 — figures/objectivity.pdf
+Position: inside the "Objectivity" subsubsection, right after Equation
+          (eq:objQ) which introduces x_tilde = Q x and F_tilde = Q F.
+LaTeX label: fig:objectivity
+Caption (already in .tex):
+  "Superimposed rigid body motion. A reference fibre dX at X is mapped
+   by phi to dx at x, and a further rigid rotation Q(t) takes the entire
+   current configuration to the rotated configuration in which the fibre
+   is dx_tilde = Q dx at x_tilde = Q x."
+
+Layout: three blobs in an L-shape: reference (lower left), current
+        (lower right), rotated current (upper right). Two phi-arrows
+        and one Q-arrow.
+
+Canvas: 14 cm wide × 8 cm tall.
+
+Reference blob Omega_0:
+  - Centre (3 cm, 2.5 cm).
+  - Same kidney-shape as Fig 1.
+  - Interior point P at (3 cm, 2.5 cm), label "X" upper-right.
+  - Short arrow dX from P, ~1 cm long, label "dX".
+  - Reference triad (X_1, X_2, X_3) below.
+
+Current blob Omega_t (lower right):
+  - Centre (10.5 cm, 2.5 cm).
+  - Distorted blob, label "Omega_t".
+  - Interior point p, label "x", with arrow "dx" of different length
+    and angle than dX.
+  - Reference triad (x_1, x_2, x_3) below.
+
+Rotated current blob, Omega_t-tilde (upper right):
+  - Centre (10.5 cm, 6 cm).
+  - SAME shape as Omega_t but rotated by ~30 deg counter-clockwise.
+    Label "Omega_t with tilde" (use \tilde\Omega_t in LaTeX, or just a
+    text annotation "Omega_t-tilde" in Inkscape).
+  - Interior point p-tilde, label "x-tilde". Arrow "dx-tilde" rotated
+    by the same 30 deg from dx.
+
+Arrows:
+  - Curved arrow from reference blob to current blob (lower-left to
+    lower-right), labelled "phi" (italic bold).
+  - Curved arrow from current blob to rotated current blob (lower-right
+    to upper-right, i.e. arching upward), labelled "Q" (italic bold).
+    This is the rigid rotation.
+  - Optional: a third curved arrow directly from reference to rotated
+    current (diagonal across the figure), labelled "phi-tilde" (with
+    tilde), showing the composite motion.
+
+Notes:
+  - Make sure the rotated blob is *clearly* the current blob rotated
+    rigidly: same shape, same internal features, just rotated as a
+    whole. This is the visual definition of "superimposed rigid
+    motion".
+  - dx-tilde has the same length as dx but a different orientation.
+    This is the punchline: lengths are preserved, but orientations are
+    not.
+  - This is B&W Figure 4.16.
+
+
+--------------------------------------------------------------------------------
+FIGURE 8 — figures/tetra.pdf
+Position: inside Section "Stress Measures" → "The Cauchy Stress Tensor",
+          right after the derivation of t(n) = sigma n. Used at width
+          0.6\linewidth.
+LaTeX label: fig:tetra
+Caption (already in .tex):
+  "Cauchy tetrahedron at the spatial point p. Three faces are normal
+   to e_1, e_2, e_3, and the inclined face has area Δa with outward
+   unit normal n. Translational equilibrium of the tetrahedron in the
+   limit Δv/Δa → 0 delivers the linear map t(n) = sigma n between the
+   normal and the traction."
+
+Layout: a single 3D-style tetrahedron sketch (B&W Fig 5.3).
+
+Canvas: 9 cm wide × 6 cm tall (0.6 linewidth target).
+
+Drawing:
+  - Origin at lower-left of the canvas, around (1.5 cm, 1 cm).
+  - From the origin, draw three Cartesian axes in isometric projection:
+      e_1 — horizontal-right, length ~3 cm.
+      e_2 — receding into the page (drawn up-and-right), length ~2.5 cm.
+      e_3 — vertical, length ~3 cm.
+    Label each axis at its tip: "e_1", "e_2", "e_3" (italic bold).
+  - Mark three tetrahedron vertices on the axes at distances roughly
+    proportional to 1/n_1, 1/n_2, 1/n_3 (just visually plausible —
+    not equal, so the inclined face is clearly skewed):
+      A on e_1 at ~2.5 cm.
+      B on e_2 at ~2 cm.
+      C on e_3 at ~2.7 cm.
+    The fourth vertex is the origin O.
+  - Draw the four triangular faces:
+      face on plane e_2-e_3 (i.e. normal to -e_1): solid line, area
+        labelled "Δa_1" near its centroid.
+      face on plane e_1-e_3 (normal -e_2): "Δa_2".
+      face on plane e_1-e_2 (normal -e_3): "Δa_3".
+      inclined face ABC (positive outward normal n): solid line, area
+        labelled "Δa".
+  - Mark the small filled dot at the centroid of the inclined face,
+    label it "p". From p, draw a short outward-normal arrow (about
+    1.5 cm long) labelled "n" (italic bold).
+  - From p, also draw the resultant traction vector t(n), in a slightly
+    different direction (representing oblique stress action). Length
+    about 1.5 cm. Label "t(n)" near its tip.
+  - Optional: faint shading on the inclined face to emphasise it as
+    "the cut surface".
+
+Notes for the artist:
+  - Keep all four faces visible — use light grey fill or no fill.
+  - n and t(n) should NOT be parallel; the figure is a reminder that
+    in general the traction is not aligned with the normal.
+  - The dimensions and angles only need to be schematic; this is a
+    pedagogical figure, not a measurement.
+  - This is B&W Figure 5.3.
+
+
+--------------------------------------------------------------------------------
+FIGURE 9 — figures/piola.pdf
+Position: inside Section "Stress Measures" → "The Second
+          Piola-Kirchhoff Stress", at the very end of the subsubsection,
+          just before "Summary of Work-Conjugate Pairs". Used at full
+          \linewidth.
+LaTeX label: fig:piola
+Caption (already in .tex):
+  "Interpretation of the stress tensors. The current force dp on the
+   spatial area element n da may be written as sigma n da using the
+   Cauchy stress, as P N dA using the first Piola-Kirchhoff stress,
+   where N dA is the corresponding reference area element, or as
+   F S N dA using the second Piola-Kirchhoff stress, in which the
+   force is itself pulled back to the reference frame as dP = S N dA."
+
+Layout: two blobs side-by-side (Ω_0 left, Ω_t right), with one
+        material area element on each blob and the corresponding
+        force vectors overlaid. This is B&W Figure 5.7.
+
+Canvas: 14 cm wide × 8 cm tall.
+
+Reference blob Ω_0 (left):
+  - Centre at (3.5 cm, 4 cm).
+  - Same kidney-shape outline as Figure 1, dimensions ~4 cm × 3 cm.
+  - Solid outline, no fill (or pale grey).
+  - Label "Ω_0" inside the upper region of the blob.
+  - On the surface of the blob, place a small flat patch (a short line
+    segment about 1 cm long) at roughly (5 cm, 5 cm) along the upper-
+    right contour. This is the reference area element of magnitude dA.
+    Label it "dA" just outside the blob.
+  - From this patch, draw a short outward arrow (~1 cm) labelled "N"
+    (italic bold). This is the reference unit normal.
+  - From the same patch, draw a longer arrow (~2 cm) angled inward
+    or outward, labelled "dP = S N dA" (italic). This is the pulled-
+    back force vector.
+  - Reference triad (X_1, X_2, X_3) below the blob.
+
+Current blob Ω_t (right):
+  - Centre at (10.5 cm, 4 cm).
+  - Distorted version of the reference blob.
+  - Label "Ω_t" inside the upper region.
+  - On its surface (corresponding to the same material patch), at
+    roughly (12 cm, 5 cm), draw a slightly different flat patch of
+    magnitude da. Label it "da".
+  - Outward unit normal arrow "n" (italic bold), about 1 cm.
+  - Longer arrow representing the spatial force, label
+    "dp = sigma n da = P N dA" (italic). About 2 cm.
+  - Reference triad (x_1, x_2, x_3) below.
+
+Connecting arrow:
+  - Curved arrow from the reference patch to the current patch,
+    arching above both blobs, labelled "phi" (italic bold).
+
+Optional / emphasis:
+  - Draw the F-arrow from dP to dp inside the canvas to emphasise
+    that dp = F dP. Light dashed arrow with label "F".
+
+Notes:
+  - The whole point of the figure is to show three equivalent ways
+    of writing the same physical force on the same physical surface
+    patch, depending on which area element and which stress tensor is
+    used.
+  - Keep the labels short and neatly placed; this figure has more
+    text than the kinematic ones.
+  - This is B&W Figure 5.7.
+
+
+--------------------------------------------------------------------------------
+FIGURE 10 — figures/isotropy.pdf
+Position: inside Section 2.4.2 "Isotropy", right after the sentence
+          "An isotropic material stores the same energy in both
+          orientations." — i.e., right before the formal invariant
+          equations. Used at 0.85\linewidth.
+LaTeX label: fig:isotropy
+Caption (already in .tex):
+  "Isotropy test. A material body with an internal material direction
+   (arrow inside each element) is loaded in a fixed direction
+   (arrows outside). Left: original orientation. Right: material
+   rotated by Q, load unchanged. For an isotropic material
+   Psi(Q^T C Q) = Psi(C); the invariants I_1, I_2, I_3 are the same
+   in both frames."
+
+Layout: two material elements side by side with a rotation arrow
+        between them. Each element has external load arrows and an
+        internal material-direction arrow. The load arrows stay
+        fixed; only the element and its internal direction rotate.
+
+Canvas: 14 cm wide × 7 cm tall.
+
+LEFT PANEL — original element (centre at 3.5 cm, 3.5 cm):
+  - Draw a square element 3 cm × 3 cm, solid outline, very pale
+    grey fill (5–8% black) to suggest a material body.
+  - Inside the square, draw a bold arrow from the centre pointing
+    up and slightly right at 20° from vertical. Length ~1.2 cm.
+    This is the "material direction" E_1. Label "E_1" at the tip,
+    italic bold.
+  - Optionally, draw faint horizontal grain lines inside the square
+    (spacing ~5 mm, very light grey) to hint at a microstructure.
+  - External load arrows: two pairs of opposing arrows outside the
+    square, pointing INWARD or OUTWARD (uniaxial tension), aligned
+    with the VERTICAL direction of the canvas (not of the element):
+      top: arrow pointing downward, entering the top edge.
+      bottom: arrow pointing upward, entering the bottom edge.
+    Arrow length ~1 cm, tip touching the edge. Label one of them
+    "P" (italic) outside.
+  - Below the square, label "Original orientation", small (~8 pt).
+  - Also label the stored energy: "Ψ(C)" in italic just below or
+    inside the element.
+
+RIGHT PANEL — rotated element (centre at 10.5 cm, 3.5 cm):
+  - SAME square element, but rotated 50° counter-clockwise as a
+    rigid body. The outline is now a tilted square (diamond shape).
+    Same pale grey fill, same grain lines (also rotated).
+  - Internal material-direction arrow also rotated by 50°, so it
+    now points at a different angle (20° + 50° = 70° from vertical).
+    Same label "E_1" at tip.
+  - External load arrows: SAME direction as on the left panel
+    (vertical), i.e. NOT rotated. They still enter the element but
+    now pierce the tilted square's boundary. The key visual message
+    is: the load direction has not changed, only the material.
+    Label "P" on one of them as before.
+  - Below the rotated square, label "Rotated by Q ∈ SO(3)", small.
+  - Also label: "Ψ(Q^T C Q) = Ψ(C)" in italic. This is the isotropy
+    statement. Place it just below the square or in a small box.
+
+ROTATION ARROW connecting the two panels:
+  - A curved arrow arching above both panels, from the top of the
+    left square to the top of the right square.
+    Start ~(5 cm, 5.5 cm), end ~(9 cm, 5.5 cm), peak ~(7 cm, 6.3 cm).
+  - Arrowhead at the right end (pointing at the rotated element).
+  - Label "Q" at the apex of the arch, italic bold, ~12 pt.
+
+INVARIANT LABELS (optional small annotation below the two elements):
+  - A horizontal bar below both panels at y ~ 0.6 cm.
+  - On the left: "I_1 = tr C,   I_3 = J^2"
+  - Equals sign in the middle: "="
+  - On the right: "I_1 = tr(Q^T C Q) = tr C,   I_3 = det(Q^T C Q) = J^2"
+  - Very small italic (~7 pt). This annotation is optional if it
+    makes the figure cluttered.
+
+Notes for the artist:
+  - The most important visual: the LOAD ARROWS do not rotate, but
+    the ELEMENT (and its internal material direction) does. If this
+    is not clear at a glance, the figure fails.
+  - The grain lines (if drawn) should also visibly rotate, to
+    emphasise the material-frame rotation.
+  - For an anisotropic material the two configurations would have
+    different energies. For the isotropic material we are studying
+    here, they are equal. The equation Ψ(Q^T C Q) = Ψ(C) is the
+    punchline.
+  - Do NOT draw any reference/current blob shapes for this figure.
+    A clean square element on a plain white background is clearer.
+  - Canvas can optionally be 14 × 6 cm if the optional invariant
+    annotation is omitted.
+
+
+--------------------------------------------------------------------------------
+FIGURE 11 -- figures/linearization.pdf
+Position: Section 3.2 "Newton-Raphson Linearisation", right after the
+          definition of the directional derivative D delta W [phi_k,
+          delta v]. Used at 0.95 linewidth.
+LaTeX label: fig:linearization
+Caption (already in .tex):
+  "Linearisation of the virtual work at the current iterate phi_k.
+   The virtual velocity delta v is attached to the spatial point
+   p = phi_k(X) and stays fixed during the directional derivative.
+   The increment u moves the configuration from phi_k to phi_k + u,
+   which is the next Newton-Raphson iterate. After Bonet-Wood
+   Figure 8.1."
+
+Layout: same two-blob frame as Figures 1, 2, 7. Reference body on
+        the left, current iterate (solid) on the right with a faint
+        ghost outline of the next iterate phi_k + u superimposed.
+
+Canvas: 14 cm wide x 6.7 cm tall.
+Source:  figures/linearization.tex (uses figure-common.tex blobs).
+This is B&W Figure 8.1.
+
+
+--------------------------------------------------------------------------------
+FIGURE 12 -- figures/hex8.pdf
+Position: Section 4.1 "Discretised Kinematics on the Eight-Node
+          Hexahedron", right after the isoparametric statement
+          x = X + u. Used at 0.95 linewidth.
+LaTeX label: fig:hex8
+Caption (already in .tex):
+  "Eight-node hexahedral element. The reference element on the left
+   carries the natural coordinates (xi1,xi2,xi3) and the trilinear
+   shape functions N_a. The deformation map phi carries it to the
+   current element on the right, on which the integrals for the
+   internal force vector and the tangent stiffness are evaluated
+   by Gauss quadrature. After Bonet-Wood Figure 9.1."
+
+Layout: reference cube on the left with isometric projection,
+        natural-coordinate triad (xi1,xi2,xi3) inside and reference
+        triad (X1,X2,X3) outside; distorted current hex on the
+        right with its own triad (x1,x2,x3); a curved phi-arrow
+        connecting the two. Two named nodes a and b carry the
+        virtual velocity delta v_a and incremental displacement u_b
+        on the current element.
+
+Canvas: 14 cm wide x 7.2 cm tall.
+Source:  figures/hex8.tex (uses figure-common.tex axes).
+This is B&W Figure 9.1.
+
+
+================================================================================
+END OF FILE.
+================================================================================

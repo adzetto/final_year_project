@@ -1,0 +1,98 @@
+* HEADING
+Uniaxial Isothermal Mechanical Loading of SMA
+* NODE , NSET = B1
+1 , 1.0 , 0.0 , 0.0
+2 , 1.0 , 1.0 , 0.0
+3 , 0.0 , 1.0 , 0.0
+4 , 0.0 , 0.0 , 0.0
+* NODE , NSET = B2
+9 , 1.0 , 0.0 , 1.0
+10 , 1.0 , 1.0 , 1.0
+11 , 0.0 , 1.0 , 1.0
+12 , 0.0 , 0.0 , 1.0
+* NODE , NSET = A3
+5 , 1.0 , 0.0 , 0.50
+6 , 1.0 , 1.0 , 0.50
+7 , 0.0 , 1.0 , 0.50
+8 , 0.0 , 0.0 , 0.50
+* ELEMENT , TYPE = C3D8 , ELSET = EALL
+1 , 1 ,2 ,3 ,4 ,5 ,6 ,7 ,8
+2 , 5 ,6 ,7 ,8 ,9 ,10 ,11 ,12
+* SOLID SECTION , ELSET = EALL , MATERIAL = SMA
+* MATERIAL , NAME = SMA
+* DENSITY
+6450.0
+* SPECIFIC HEAT
+329.0
+* CONDUCTIVITY
+22.0
+* DEPVAR
+100,
+* USER MATERIAL , CONSTA =24
+1.0 , 3.0 , 1e-8 , 0.0 , 16 , 70e9 , 30e9 , 0.33 ,
+22.0e-6 , 22e-6 , 291.0 , 271.0 , 295.0 , 315.0 , 0.05 , -0.35e6 ,
+-0.35e6 , 0.0 , 0.0 , 0.0 , 0.0 , 0.0 , 0.0 , 1.0
+* BOUNDARY
+B1 ,3
+1 ,1 ,2
+2 ,1
+* NSET , NSET = NOUT
+9
+* ELSET , ELSET = ELOUT
+1
+* INITIAL CONDITIONS , TYPE = TEMPERATURE
+B1 , 325.0
+B2 , 325.0
+A3 , 325.0
+* STEP , INC =1000
+* STATIC
+1.0 ,100.0 , ,1.0
+* CLOAD
+9 ,3 ,150. E6
+10 ,3 ,150. E6
+11 ,3 ,150. E6
+12 ,3 ,150. E6
+** OUTPUT REQUESTS
+** 
+*Restart, write, frequency=0
+** 
+** FIELD OUTPUT: F-Output-1
+** 
+*Output, field
+*Node Output
+RF, U
+*Element Output, directions=YES
+S, SDV
+** 
+** HISTORY OUTPUT: H-Output-1
+** 
+*Output, history
+*Element Output
+IRA1, IRA2, IRA3, IRAR1, IRAR2, IRAR3
+*End Step
+* STEP , INC =1000
+* STATIC
+1.0 ,100.0 , ,1.0
+* CLOAD
+9 ,3 ,0.0
+10 ,3 ,0.0
+11 ,3 ,0.0
+12 ,3 ,0.0
+** OUTPUT REQUESTS
+** 
+*Restart, write, frequency=0
+** 
+** FIELD OUTPUT: F-Output-1, F-Output-2
+** 
+*Output, field
+*Node Output
+RF, U
+*Element Output, directions=YES
+S, SDV
+** 
+** HISTORY OUTPUT: H-Output-1, H-Output-2
+** 
+*Output, history
+*Element Output
+IRA1, IRA2, IRA3, IRAR1, IRAR2, IRAR3
+*End Step

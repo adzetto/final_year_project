@@ -1,0 +1,2446 @@
+\documentclass[10pt,aspectratio=169]{beamer}
+\usetheme{Madrid}
+\usecolortheme{whale}
+\usefonttheme{serif}
+\AtBeginSection[]{
+  \begin{frame}
+  \vfill
+  \centering
+  \begin{beamercolorbox}[sep=8pt,center,shadow=true,rounded=true]{title}
+    \usebeamerfont{title}\insertsectionhead\par
+  \end{beamercolorbox}
+  \vfill
+  \end{frame}
+}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamercolor{block title}{bg=blue!70!black, fg=white}
+\setbeamercolor{block body}{bg=blue!5}
+\setbeamercolor{block title alerted}{bg=red!70!black, fg=white}
+\setbeamercolor{block body alerted}{bg=red!5}
+\setbeamercolor{block title example}{bg=green!50!black, fg=white}
+\setbeamercolor{block body example}{bg=green!5}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts,mathtools,bm}
+\usepackage{graphicx,tikz,xcolor}
+\usetikzlibrary{positioning,arrows.meta,calc,decorations.pathmorphing,shapes}
+\usepackage{booktabs}
+
+\newcommand{\bF}{\mathbf{F}}
+\newcommand{\bC}{\mathbf{C}}
+\newcommand{\bb}{\mathbf{b}}
+\newcommand{\bE}{\mathbf{E}}
+\newcommand{\bS}{\mathbf{S}}
+\newcommand{\bP}{\mathbf{P}}
+\newcommand{\bI}{\mathbf{I}}
+\newcommand{\bR}{\mathbf{R}}
+\newcommand{\bU}{\mathbf{U}}
+\newcommand{\bV}{\mathbf{V}}
+\newcommand{\bX}{\mathbf{X}}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\bu}{\mathbf{u}}
+\newcommand{\bn}{\mathbf{n}}
+\newcommand{\bt}{\mathbf{t}}
+\newcommand{\bff}{\mathbf{f}}
+\newcommand{\bK}{\mathbf{K}}
+\newcommand{\bT}{\mathbf{T}}
+\newcommand{\bN}{\mathbf{N}}
+\newcommand{\bB}{\mathbf{B}}
+\newcommand{\bD}{\mathbf{D}}
+\newcommand{\bQ}{\mathbf{Q}}
+\newcommand{\bsig}{\boldsymbol{\sigma}}
+\newcommand{\btau}{\boldsymbol{\tau}}
+\newcommand{\beps}{\boldsymbol{\varepsilon}}
+\newcommand{\bd}{\mathbf{d}}
+\newcommand{\bl}{\mathbf{l}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\dive}{div}
+\DeclareMathOperator{\dev}{dev}
+
+\title{\textbf{Nonlinear Continuum Mechanics\\for Finite Element Analysis}}
+\subtitle{Based on Bonet \& Wood, 2nd Edition}
+\author{Presentation Notes}
+\date{}
+
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}[shrink=10]{Outline}
+\tableofcontents[hideallsubsections]
+\end{frame}
+
+% =========================================================================
+\section{Introduction to Nonlinear Mechanics}
+% =========================================================================
+
+\subsection{Motivation}
+
+\begin{frame}{Introduction to Large Deformations}
+\begin{center}
+\Large\textbf{Large deformations}
+\end{center}
+
+\vspace{0.3cm}
+In traditional way, we assume small displacements, constant geometry (cross section for example), and simple $\sigma = E\varepsilon$. This is working pretty well for practical cases as we know.
+
+\vspace{0.3cm}
+\textbf{But there are areas that for example}
+\begin{itemize}
+\item A metal being forged into a new shape
+\item A column buckling under compression
+\item Body rotation
+\end{itemize}
+which our traditional way is not working.
+
+\vspace{0.2cm}
+For above examples geometry changes \emph{during} loading. The small displacement assumption will not work.
+\end{frame}
+
+\begin{frame}{Sources of Nonlinearity}
+\begin{block}{Material Nonlinearity}
+The stress-strain curve is not a straight line anymore. Think of a metal that went beyond yield. Even if deformations are small, the $\sigma$/$\varepsilon$ relation is nonlinear.
+\end{block}
+
+\begin{block}{Geometric Nonlinearity}
+The shape itself is changing and this is affecting the equilibrium. A cantilever bending $45^\circ$ does not have the same lever arm as one bending $1^\circ$. Even if we have a linear material, the equilibrium equation is nonlinear because it depends on the \emph{current} (unknown) shape.
+\end{block}
+
+\vspace{0.2cm}
+\alert{This book is focusing on geometric nonlinearity and the continuum mechanics that we need for it.}
+\end{frame}
+
+\subsection{Limitations of Linear Strain}
+
+\begin{frame}{Limitations of Linear Strain: Rigid Rotation}
+Let's see why we can't just use the traditional strain $\varepsilon = \partial u/\partial X$.
+
+\textbf{Thought experiment:} Take a 2D block and rotate it $90^\circ$. No deformation. Just a rigid rotation.
+
+\begin{columns}
+\column{0.55\textwidth}
+The displacement of any particle at $(X,Y)$ is:
+\[
+  u_x = x - X = -X - Y, \quad u_y = y - Y = X - Y
+\]
+Now compute strains using $\varepsilon_{xx} = \partial u_x / \partial X$:
+\[
+  \varepsilon_{xx} = -1,\quad \varepsilon_{yy} = -1,\quad \varepsilon_{xy} = 0
+\]
+
+\column{0.4\textwidth}
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+  \draw[thick, fill=blue!15] (0,0) rectangle (1.3,1);
+  \node at (0.65,0.5) {\footnotesize $(X,Y)$};
+  \draw[->,thick] (-0.2,0)--(2,0) node[right]{$X$};
+  \draw[->,thick] (0,-0.2)--(0,1.6) node[above]{$Y$};
+  \draw[->,thick,gray] (1.6,0.5)--(2.4,0.5) node[midway,above]{\small $\phi$};
+  \draw[thick, fill=red!15] (2.8,0) rectangle (3.8,1.3);
+  \node[rotate=90] at (3.3,0.65) {\footnotesize $(-Y,X)$};
+  \draw[->,thick] (2.6,0)--(4.3,0) node[right]{$x$};
+  \draw[->,thick] (2.8,-0.2)--(2.8,1.6) node[above]{$y$};
+\end{tikzpicture}
+\end{center}
+\end{columns}
+
+\vspace{0.2cm}
+\alert{$100\%$ compression in both directions?! The body didn't deform at all!}
+
+\vspace{0.2cm}
+$\Rightarrow$ We need better strain measures. But first, we need a proper language to describe \emph{where particles are} before and after deformation.
+\end{frame}
+
+\subsection{The Deformation Map and Reference Frames}
+
+\begin{frame}{The Deformation Map}
+
+The real problem is this: in large deformation, we need to carefully keep track of \textbf{where a particle was} and \textbf{where it is now}.
+
+\begin{block}{Deformation Map}
+Every particle has an original position $X_I$ (capital letters, material coordinates). At time $t$, that particle is now at the \textbf{current position} $x_i$ (lowercase, spatial coordinates):
+\[
+  x_i = \phi_i(X_1, X_2, X_3,\; t)
+\]
+\end{block}
+
+So $\boldsymbol{\phi}$ is basically a function. We give it the original position $\bX$ and it tells us where that particle is right now. If we fix time, $\boldsymbol{\phi}$ is a mapping between two shapes. If we fix a particle, it is giving us the trajectory of that particle.
+
+\textbf{In linear analysis}, we were assuming $\bx \approx \bX$ because displacements are tiny. In nonlinear analysis, $\bx$ can be \emph{very far} from $\bX$.
+\end{frame}
+
+\begin{frame}{Reference Frames: Lagrangian and Eulerian}
+
+\begin{columns}
+\column{0.48\textwidth}
+\begin{block}{Material / Lagrangian}
+We are following the \textbf{original particles} $(\bX)$.
+
+\begin{itemize}
+\item We tag each particle, follow it around
+\item Quantities are functions of $\bX$ and $t$
+\item Natural for solids (we can identify particles)
+\item Reference volume $dV$ is staying fixed
+\end{itemize}
+\end{block}
+
+\column{0.48\textwidth}
+\begin{block}{Spatial / Eulerian}
+We are watching \textbf{fixed points in space} $(\bx)$.
+
+\begin{itemize}
+\item Stand at a point, watch particles pass by
+\item Quantities are functions of $\bx$ and $t$
+\item Natural for fluids (particles are anonymous)
+\item Current volume $dv$ is changing
+\end{itemize}
+\end{block}
+\end{columns}
+
+\vspace{0.3cm}
+In practice we often need to convert things between these two frames. When we take something from the material frame and express it in the current frame, this is called \textbf{push-forward} (using $\bF$). The opposite direction is \textbf{pull-back} (using $\bF^{-1}$). FEA codes are doing this all the time.
+\end{frame}
+
+\subsection{One-Dimensional Strain Measures}
+
+\begin{frame}{One-Dimensional Strain Measures}
+For a rod: initial length $L$, current length $l$. The \textbf{stretch} $\lambda = l/L$.
+
+\begin{itemize}
+\item \textbf{Engineering strain} $\varepsilon_E = (l - L)/L = \lambda - 1$: simple, but badly behaved for large deformations.
+
+\item \textbf{Green strain} $\varepsilon_G = (l^2 - L^2)/(2L^2) = \frac{1}{2}(\lambda^2 - 1)$: uses \emph{squared} lengths. Because $l^2 = dx \cdot dx$ and $L^2 = dX \cdot dX$. Dot products are nice because they don't care about rotations.
+
+\item \textbf{Logarithmic strain} $\varepsilon_L = \ln(l/L) = \ln\lambda$: accumulates instantaneous increments:
+\[
+  \varepsilon_L = \int_L^l \frac{dl'}{l'} = \ln\lambda
+\]
+Each tiny increment $dl/l$ is a local engineering strain. Adding them up gives $\ln\lambda$.
+\end{itemize}
+
+\textbf{All agree for small strains} ($l \approx L$): Taylor expansion gives $\varepsilon_E \approx \varepsilon_G \approx \varepsilon_L \approx \Delta l / L$. They diverge only when deformations are large.
+\end{frame}
+
+\begin{frame}{Comparison of One-Dimensional Strain Measures}
+\small
+\begin{center}
+\begin{tikzpicture}[scale=0.75]
+  \draw[->] (0,0) -- (7,0) node[right] {$\lambda$};
+  \draw[->] (0,-2) -- (0,3) node[above] {strain};
+  \draw (2,0.05) -- (2,-0.05) node[below,font=\tiny] {1};
+  \draw (4,0.05) -- (4,-0.05) node[below,font=\tiny] {2};
+  \draw (6,0.05) -- (6,-0.05) node[below,font=\tiny] {3};
+  % Engineering strain
+  \draw[blue,thick,domain=0.4:3,samples=50] plot ({2*\x},{\x - 1});
+  \node[blue,right] at (6.1,1.8) {\tiny $\varepsilon_E = \lambda - 1$};
+  % Green strain
+  \draw[red,thick,domain=0.4:2.3,samples=50] plot ({2*\x},{0.5*(\x*\x - 1)});
+  \node[red,right] at (4.8,2.2) {\tiny $\varepsilon_G = \frac{1}{2}(\lambda^2-1)$};
+  % Log strain
+  \draw[green!60!black,thick,domain=0.4:3,samples=50] plot ({2*\x},{ln(\x)});
+  \node[green!60!black,right] at (6.1,0.7) {\tiny $\varepsilon_L = \ln\lambda$};
+  % Mark lambda=1
+  \draw[dashed,gray] (2,-2) -- (2,3);
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+\item All three cross zero at $\lambda = 1$ and have unit slope there.
+\item \textbf{Compression} ($\lambda \to 0$): $\varepsilon_E \to -1$, $\varepsilon_G \to -\tfrac{1}{2}$ (finite), but $\varepsilon_L \to -\infty$ (unbounded).
+\item \textbf{Tension} ($\lambda \to \infty$): Green strain grows fastest ($\sim\lambda^2/2$).
+\end{itemize}
+\end{frame}
+
+\subsection{Solution of Nonlinear Systems}
+
+\begin{frame}{The Directional Derivative}
+	Our system is nonlinear: $\mathbf{R}(\bx) = \mathbf{0}$. The question is, if we move the solution a tiny bit in some direction $\bu$, how much does the residual $\mathbf{R}$ change?
+
+	\begin{block}{Definition}
+		\[
+		DR(\bx)[\bu] = \left.\frac{d}{d\epsilon}\right|_{\epsilon=0} R(\bx + \epsilon\bu)
+		\]
+		This is the first-order change of $R$ when we perturb $\bx$ by $\epsilon\bu$.
+	\end{block}
+
+	This is basically the main tool for Newton-Raphson. At iteration $k$, we are linearizing:
+	\[
+	R(\bx_k) + \underbrace{DR(\bx_k)[\bu]}_{=\,\bK\bu} = \mathbf{0}
+	\quad\Rightarrow\quad \bK\bu = -\mathbf{R}, \qquad \bx_{k+1} = \bx_k + \bu
+	\]
+
+	Here $\bK$ is the tangent matrix (like a Jacobian). Deriving $\bK$ correctly is the central problem of Chapters 3 to 9.
+\end{frame}
+
+\begin{frame}{The Newton-Raphson Method}
+	\begin{columns}
+		\column{0.54\textwidth}
+		\begin{center}
+\resizebox{\linewidth}{!}{
+\begin{tikzpicture}[
+    >=Stealth,
+    font=\sffamily,
+    % Styles for a clean B&W professional look
+    dot/.style={circle, fill=black, inner sep=1.2pt},
+    truepath/.style={ultra thick, black},
+    linearpath/.style={thick, dashed, black!60},
+    nrstep/.style={thick, black!80, ->},
+    correction/.style={thick, densely dotted, black!80},
+    axis/.style={thick, ->}
+]
+
+% 1. Axes
+\draw[axis] (0,-0.5) -- (0,6) node[above] {Force / Work};
+\draw[axis] (-0.5,0) -- (7.5,0) node[right] {Deformation};
+
+% 2. True Path (Nonlinear Curve)
+% Function: f(x) = 0.15 * x^2 + 0.1 * x
+\draw[truepath] plot[domain=0:5.8, samples=100] (\x, {0.15*\x*\x + 0.1*\x}) 
+    node[right] {True path};
+
+% 3. Linear Predictor (Ax = b)
+\draw[linearpath] (0,0) -- (5.2, 5.9) 
+    node[above right, text=black!70] {Linear ($\mathbf{Ax = b}$)};
+
+% 4. Newton-Raphson Steps (Calculated mathematically)
+% Step 1: 
+% Initial tangent at x=0 is f'(0) = 0.1. Line: y = 0.1*x
+% We step to x = 2.5
+\coordinate (x0) at (0,0);
+\coordinate (tan1) at (2.5, 0.25);
+\coordinate (true1) at (2.5, {0.15*(2.5*2.5) + 0.1*2.5}); % = (2.5, 1.1875)
+
+\draw[nrstep] (x0) -- (tan1) node[midway, below right, font=\footnotesize] {N--R steps};
+\node[dot] at (tan1) {};
+\draw[correction] (tan1) -- (true1);
+\node[dot] at (true1) {};
+
+% Step 2:
+% Tangent at x=2.5 is f'(2.5) = 0.3*(2.5) + 0.1 = 0.85
+% Line: y = 1.1875 + 0.85*(x - 2.5)
+% We step to x = 5.0 -> y = 1.1875 + 0.85*(2.5) = 3.3125
+\coordinate (tan2) at (5.0, 3.3125);
+\coordinate (true2) at (5.0, {0.15*(5*5) + 0.1*5}); % = (5.0, 4.25)
+
+\draw[nrstep] (true1) -- (tan2);
+\node[dot] at (tan2) {};
+\draw[correction] (tan2) -- (true2);
+\node[dot] at (true2) {};
+
+\end{tikzpicture}
+}
+		\end{center}
+		\column{0.45\textwidth}
+		If we try to solve everything with one linear step (the red line, $\mathbf{Ax}=\mathbf{b}$), it is not working because:
+		\begin{itemize}
+			\item The geometry is never updated
+			\item The stiffness is staying constant
+		\end{itemize}
+		\vspace{0.3cm}
+		NR is fixing this by recomputing $\bK$ at each step. If we have the correct tangent, we are getting \textbf{quadratic convergence}:
+		\[
+		\|\mathbf{R}\|: 10^{-2}\!\to\!10^{-4}\!\to\!10^{-8}\!\to\!\cdots
+		\]
+	\end{columns}
+\end{frame}
+
+% =========================================================================
+\section{Mathematical Preliminaries}
+% =========================================================================
+
+\subsection{Tensor Algebra and Analysis}
+
+\begin{frame}{Mathematical Background and Notation}
+	Before we are going into the advanced chapters, let us write down the basic tensor operations that we are going to use everywhere:
+	
+	\textbf{Vector and Tensor Algebra:}
+	\begin{itemize}
+		\item \textbf{Dot Product:} $\bu \cdot \mathbf{v} = u_1v_1 + u_2v_2 + u_3v_3 = u_iv_i$
+		\item \textbf{Cross Product:} $\bu \times \mathbf{v} = \varepsilon_{ijk}u_jv_k\,\mathbf{e}_i$
+		\item \textbf{Tensor Product (Dyadic):} $(\bu \otimes \mathbf{v})_{ij} = u_iv_j$
+		\item \textbf{Double Contraction:} $\mathbf{A} : \mathbf{B} = \mathrm{tr}(\mathbf{A}^T\mathbf{B}) = A_{ij}B_{ij}$
+	\end{itemize}
+	
+	\textbf{Tensor Analysis Operations:}
+	\begin{itemize}
+		\item \textbf{Gradient:} $(\nabla \bu)_{ij} = \frac{\partial u_i}{\partial X_j} = u_{i,j}$
+		\item \textbf{Divergence:} $\mathrm{div}(\mathbf{A})_i = \frac{\partial A_{ij}}{\partial x_j} = A_{ij,j}$
+		\item \textbf{Divergence (Gauss) Theorem:} $\int_v \mathrm{div}(\mathbf{A})\,dv = \int_{\partial v} \mathbf{A}\mathbf{n}\,da$ 
+	\end{itemize}
+	We are using these operations all the time when we are proving virtual work theorems and when we are building the tangent stiffness matrices.
+\end{frame}
+
+% =========================================================================
+\section{One-Dimensional Formulation}
+% =========================================================================
+
+
+\subsection{Truss Kinematics}
+
+\begin{frame}{Kinematic Description of a Truss Element}
+	We are starting with one simple rod element. At time $t = 0$ it has length $L$, area $A$, volume $V$.
+	At time $t$ (after deformation): length $l$, area $a$, volume $v$. Everything we are building here will extend to 3D later.
+	\begin{columns}
+		\column{0.48\textwidth}
+		\begin{center}
+			\begin{tikzpicture}[scale=0.95]
+				\draw[thick] (0,0) -- (3,2);
+				\fill (0,0) circle (2pt) node[left]{$\bx_a$};
+				\fill (3,2) circle (2pt) node[right] at (3.6,2.7) {$\bx_b$};
+				\draw[->,blue,thick] (3,2) -- (3.6,2.4) node[right]{\small $\bn$};
+				\draw[->,red!70!black,thick] (0,0) -- (0.5,0.35)
+				node[above left]{\small $\bu_a$};
+				\draw[->,red!70!black,thick] (3,2) -- (3.4,2.6)
+				node[above]{\small $\bu_b$};
+				\node[below] at (1.9,0.9) {\small $l,\;a,\;v$};
+			\end{tikzpicture}
+		\end{center}
+		\column{0.48\textwidth}
+		Current length and direction of the rod:
+		\[
+		l = \|\bx_b - \bx_a\|, \quad
+		\bn = \frac{\bx_b - \bx_a}{l}
+		\]
+		Stretch and strain:
+		\[
+		\lambda = \frac{l}{L}, \qquad
+		\varepsilon = \ln\lambda = \ln\frac{l}{L}
+		\]
+		$\lambda$ is the stretch ratio. $\varepsilon$ is logarithmic (Hencky) strain. It is work-conjugate to Kirchhoff stress $\tau$ as we will see.
+	\end{columns}
+\end{frame}
+
+\begin{frame}{Linearization of Kinematic Descriptors}
+	For building the tangent matrix $\bK$, we need to know how $l$, $\bn$, and $\varepsilon$ are changing when we move the nodes by a small amount $\bu = (\bu_a, \bu_b)$.
+	
+	\textbf{Current length} $l = \|\bx_b - \bx_a\|$; we can use the trick $Dl^2[\bu] = 2l\,Dl[\bu]$:
+	\[
+	Dl(\bx)[\bu] = \bn \cdot (\bu_b - \bu_a)
+	\]
+	So the length is only changing by the component of relative displacement that is along the rod direction.
+
+	\textbf{Inverse length}:
+	\[
+	Dl^{-1}(\bx)[\bu] = -l^{-2}\,\bn \cdot (\bu_b - \bu_a)
+	\]
+	\textbf{Logarithmic strain} $\varepsilon = \ln l - \ln L$ ($L$ is constant, so it drops out):
+	\[
+	D\varepsilon(\bx)[\bu] = \frac{1}{l}\,\bn \cdot (\bu_b - \bu_a)
+	\]
+	All of these are going directly into $DR(\bx_k)[\bu] = \bK\bu$ for Newton-Raphson.
+\end{frame}
+
+\subsection{Work Conjugacy}
+
+\begin{frame}{Work Conjugacy: Kirchhoff Stress and Logarithmic Strain (1/2)}
+	The internal forces at the nodes come from Cauchy stress $\sigma$ times the current area $a$:
+	\[
+	\bT_a = -\sigma a\,\bn, \qquad \bT_b = +\sigma a\,\bn.
+	\]
+	Now let us see the work done per unit \emph{initial} volume $V$ when the rod is stretching by $dl$. We are going step by step:
+	\[
+	\frac{1}{V}\,\bT_b \cdot dl\,\bn
+	= \frac{\sigma a}{V}\,dl
+	= \frac{\sigma \underbrace{a\cdot l}_{v}}{V}\cdot\frac{dl}{l}
+	= \underbrace{\frac{v}{V}}_{J}\,\sigma\;\underbrace{\frac{dl}{l}}_{d\varepsilon}
+	= \underbrace{J\sigma}_{\displaystyle\tau}\;d\varepsilon
+	= \tau\,d\varepsilon.
+	\]
+	What we did: work = force $\times$ distance. Force is $\sigma a$, distance is $dl$. Then we multiply and divide by $l$ so we get $dl/l$. We recognize $a \cdot l = v$ (volume) and $v/V = J$.
+	
+	\end{frame}
+
+\begin{frame}{Work Conjugacy: Kirchhoff Stress and Logarithmic Strain (2/2)}
+	\begin{block}{Work Conjugate Pair}
+		Kirchhoff stress $\tau = J\sigma$ and logarithmic strain rate $d\varepsilon = dl/l$
+		are \textbf{work conjugate} with respect to the initial volume $V$.
+	\end{block}
+	
+	If we assume a simple constitutive law $\tau = E\varepsilon = E\ln\lambda$, then we can write a stored energy:
+	\[
+	\Psi = \int_L^l \tau\,d\varepsilon = \tfrac{1}{2}E(\ln\lambda)^2,
+	\qquad
+	\tau = \frac{d\Psi}{d\varepsilon}.
+	\]
+	$\Psi$ is depending only on the stretch $\lambda = l/L$, not on the loading path. This is what makes the material \textbf{hyperelastic}.
+\end{frame}
+
+\begin{frame}{Alternative Stress and Strain Measures}
+	We have several stress measures and several strain rate measures. The important thing is: we must \textbf{pair them correctly}. If we do it right, each pair is giving the \emph{same} internal virtual work per unit initial volume.
+	\vspace{0.2cm}
+	\begin{center}
+		\renewcommand{\arraystretch}{1.45}
+		\begin{tabular}{lcc}
+			\toprule
+			\textbf{Configuration} & \textbf{Stress measure} & \textbf{Conjugate strain rate} \\
+			\midrule
+			Spatial (current vol.) & Cauchy $\sigma_{ij}$ & Rate of deformation $d_{ij}$ \\
+			Reference (initial vol.) & Kirchhoff $\tau_{ij} = J\sigma_{ij}$ & Rate of deformation $d_{ij}$ \\
+			Material (initial vol.) & 2nd Piola-Kirchhoff $S_{IJ}$ & Green-Lagrange rate $\dot{E}_{IJ}$ \\
+			Two-point & 1st Piola-Kirchhoff $P_{iI}$ & Deformation gradient rate $\dot{F}_{iI}$ \\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	\vspace{0.2cm}
+	All four of these pairs are giving the same number:
+	\[
+	\dot{w}_0 = \sigma_{ij}\,d_{ij}\,J = \tau_{ij}\,d_{ij} = S_{IJ}\,\dot{E}_{IJ} = P_{iI}\,\dot{F}_{iI}.
+	\]
+	\alert{If we mix them (for example $\sigma_{ij}$ with $\dot{E}_{IJ}$), we will get wrong result.} The choice of pair is driving the whole framework of Chapters 4 to 8.
+\end{frame}
+
+\subsection{Truss Tangent Stiffness}
+
+\begin{frame}{Linearization of the Internal Force Vector}
+	The nodal force at $b$ is $\bT_b = \frac{V\tau}{l}\,\bn$. If we use $\tau = E\ln\lambda$:
+	\[
+	\bT_b = \frac{VE\ln\lambda}{l}\,\bn.
+	\]
+	Now we linearize $\bT_b$, meaning we are asking: how is this force changing when we move the nodes? The result has two parts:
+	\[
+	D\bT_b[\bu] =
+	\underbrace{\frac{V}{v}\frac{d\tau}{d\varepsilon}\frac{a}{l}\,\bn\otimes\bn}_{\text{material stiffness}}
+	\cdot(\bu_b-\bu_a)
+	+
+	\underbrace{\frac{\sigma a}{l}\!\left(\bI - 2\,\bn\otimes\bn\right)}_{\text{geometric stiffness}}
+	\cdot(\bu_b-\bu_a).
+	\]
+	\begin{itemize}
+		\item \textbf{Material stiffness}: this part is about the material itself. Stiffer material means the rod is pushing back harder along its axis. It is controlled by $d\tau/d\varepsilon$.
+		\item \textbf{Geometric stiffness}: even if we freeze the material, the force \emph{direction} is changing when the rod rotates. This part is controlled by the current stress $\sigma$.
+	\end{itemize}
+	Both of these terms are appearing again in the same form for 3D continua (Chapter 8).
+\end{frame}
+
+\begin{frame}{Derivation of the Tangent Stiffness Matrix (1/2)}
+	\textbf{Goal:} We want $D\bT_b[\bu]$, where $\bT_b = \frac{V\tau}{l}\bn$. This is a product of several quantities, so we differentiate them one by one.
+	
+	\textbf{Step 1: $\bn$ is changing:} We have $\bn = (\bx_b-\bx_a)/l$. When nodes move, $\bn$ is rotating:
+	\[
+	D\bn[\bu] = \frac{1}{l}(\bI - \bn\otimes\bn)(\bu_b - \bu_a).
+	\]
+	The $(\bI - \bn\otimes\bn)$ part is removing the component along $\bn$ because length change does not rotate $\bn$.
+	
+	\textbf{Step 2: $\tau/l$ is changing:} By chain rule using our previous results:
+	\[
+	D\!\left(\frac{\tau}{l}\right)[\bu]
+	= \frac{1}{l^2}\!\left(\frac{d\tau}{d\varepsilon} - \tau\right)\bn\cdot(\bu_b - \bu_a).
+	\]
+	
+	\end{frame}
+
+\begin{frame}{Derivation of the Tangent Stiffness Matrix (2/2)}
+	\textbf{Step 3: Putting together} with product rule $D(fg) = (Df)g + f(Dg)$:
+	\[
+	D\bT_b[\bu]
+	= V\!\left[D\!\left(\frac{\tau}{l}\right)\bn + \frac{\tau}{l}\,D\bn\right]
+	\]
+	
+	\begin{alertblock}{Element Tangent Stiffness (Eq.\ 3.28a,b)}
+		\[
+		\bK^{(e)}_{bb} = \frac{V}{l^2}
+		\!\left[\left(\frac{d\tau}{d\varepsilon} - \tau\right)\bn\otimes\bn + \tau\,\bI\right]
+		= k\,\bn\otimes\bn + \frac{\sigma a}{l}(\bI - \bn\otimes\bn),
+		\quad k = \frac{V}{v}\frac{d\tau}{d\varepsilon}\frac{a}{l} - \frac{2\sigma a}{l}.
+		\]
+	\end{alertblock}
+\end{frame}
+
+
+
+% =========================================================================
+\section{Kinematics of Continua}
+% =========================================================================
+
+\subsection{The Deformation Gradient}
+
+\begin{frame}{The Deformation Gradient}
+In 1D, the stretch $\lambda = l/L$ was telling us everything. But in 3D, different directions can stretch and rotate differently, so we are needing something more.
+
+\textbf{Think of two nearby particles:} $P$ at $\bX$ and $Q$ at $\bX + d\bX$.
+
+After deformation, $P$ is moving to $\bx = \boldsymbol{\phi}(\bX,t)$, and $Q$ is moving to $\bx + d\bx = \boldsymbol{\phi}(\bX + d\bX, t)$.
+
+Since they are close to each other, we can use Taylor expansion:
+\[
+  dx_i = \phi_i(\bX + d\bX) - \phi_i(\bX) \approx \frac{\partial \phi_i}{\partial X_I}\,dX_I
+\]
+
+\begin{alertblock}{The Deformation Gradient}
+\[
+  \boxed{F_{iI} = \frac{\partial x_i}{\partial X_I} = \frac{\partial \phi_i}{\partial X_I}}
+  \qquad\Rightarrow\qquad dx_i = F_{iI}\,dX_I
+\]
+$\bF$ is telling us how a small material fiber $d\bX$ is mapping to its deformed version $d\bx$. It is capturing \emph{all} local deformation: stretching, shearing, and rotation.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{Properties of the Deformation Gradient}
+Look at the indices: $F_{iI}$. The first index $i$ is living in the \textbf{current} (spatial) configuration. The second $I$ is living in the \textbf{initial} (material) configuration.
+
+So $\bF$ is like a translator between two different languages. It takes a vector from the material frame and gives us a vector in the spatial frame:
+\[
+  \underbrace{dx_i}_{\text{spatial}} = \underbrace{F_{iI}}_{\text{bridge}}\;\underbrace{dX_I}_{\text{material}}
+\]
+
+\textbf{Push forward (material $\to$ spatial):}
+\[
+  dx_i = F_{iI}\,dX_I \qquad \text{(push $d\bX$ forward to $d\bx$)}
+\]
+
+\textbf{Pull back (spatial $\to$ material):}
+\[
+  dX_I = (F^{-1})_{Ii}\,dx_i \qquad \text{(pull $d\bx$ back to $d\bX$)}
+\]
+
+\vspace{0.2cm}
+$\bF$ is \emph{not} symmetric and it is \emph{not} a pure spatial or pure material tensor. It is living between two worlds.
+\end{frame}
+
+\begin{frame}{Examples of Simple Deformations}
+
+\textbf{Example 1: Simple shear:} $x_1 = X_1 + \gamma X_2$, $x_2 = X_2$, $x_3 = X_3$.
+\[
+  F_{iI} = \begin{pmatrix} 1 & \gamma & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}, \qquad J = \det\bF = 1 \;\;\text{(isochoric)}
+\]
+The off-diagonal $\gamma$ is representing the layer sliding. Volume is not changing ($J=1$).
+
+\textbf{Example 2: Equibiaxial stretch:} $x_1 = \lambda X_1$, $x_2 = \lambda X_2$, $x_3 = X_3/\lambda^2$.
+\[
+  F_{iI} = \begin{pmatrix} \lambda & 0 & 0 \\ 0 & \lambda & 0 \\ 0 & 0 & 1/\lambda^2 \end{pmatrix}, \qquad J = 1 \;\;\text{(volume preserving)}
+\]
+
+\textbf{Example 3: Rigid rotation by $\theta$:}
+\[
+  F_{iI} = Q_{iI} = \begin{pmatrix} \cos\theta & -\sin\theta & 0 \\ \sin\theta & \cos\theta & 0 \\ 0 & 0 & 1 \end{pmatrix}, \qquad J = 1,\quad\text{no stretching}
+\]
+Here $\bF$ is just a rotation matrix. No deformation is happening, only rotation.
+\end{frame}
+
+\subsection{Strain Tensors}
+
+\begin{frame}{Motivation for Nonlinear Strain Measures}
+
+We saw that linear strain is failing for rotations. So what property should a good strain measure have?
+
+\textbf{Requirement:} Strain must be zero for any rigid body motion (translation + rotation).
+
+\textbf{The idea:} We measure how \emph{squared lengths} are changing. Why squared? Because squared lengths are using dot products, and dot products are not caring about rotations!
+
+\begin{block}{Scalar Product Change}
+\[
+  \underbrace{dx_{1,i}\,dx_{2,i}}_{\text{current dot product}} = \underbrace{F_{kI}\,dX_{1,I}}_{dx_{1,k}}\;\underbrace{F_{kJ}\,dX_{2,J}}_{dx_{2,k}} = dX_{1,I}\;\underbrace{F_{kI}F_{kJ}}_{C_{IJ}}\;dX_{2,J}
+\]
+\end{block}
+
+So the \textbf{right Cauchy-Green tensor} $C_{IJ} = F_{kI}\,F_{kJ}$ is measuring how dot products are changing. For a single fiber ($d\bX_1 = d\bX_2 = d\bX$):
+\[
+  dl^2 = C_{IJ}\,dX_I\,dX_J, \qquad dL^2 = \delta_{IJ}\,dX_I\,dX_J
+\]
+\end{frame}
+
+\begin{frame}{Green-Lagrange and Almansi Strain Tensors}
+
+\textbf{Green-Lagrange strain} (this is a material tensor, living in the initial configuration):
+\[
+  \frac{1}{2}(dl^2 - dL^2) = \frac{1}{2}(C_{IJ} - \delta_{IJ})\,dX_I\,dX_J = E_{IJ}\,dX_I\,dX_J
+\]
+\[
+  \boxed{E_{IJ} = \frac{1}{2}(C_{IJ} - \delta_{IJ}) = \frac{1}{2}(F_{kI}F_{kJ} - \delta_{IJ})}
+\]
+
+\textbf{Let us check: Rigid rotation:} If $\phi$ is a rotation $\bQ$, then $F_{iI} = Q_{iI}$, so $C_{IJ} = Q_{kI}Q_{kJ} = \delta_{IJ}$ $\Rightarrow$ $E_{IJ} = 0$. \checkmark \; It is working!
+
+\vspace{0.2cm}
+We can also define strain in the spatial (current) configuration using the \textbf{left Cauchy-Green tensor} $b_{ij} = F_{iK}F_{jK}$:
+
+\textbf{Almansi strain} (spatial tensor):
+\[
+  e_{ij} = \frac{1}{2}(\delta_{ij} - (b^{-1})_{ij})
+\]
+
+$E_{IJ}$ and $e_{ij}$ are measuring the \emph{same} deformation. The difference is only which configuration they are living in. They are connected by push-forward/pull-back:
+\[
+  e_{ij} = (F^{-1})_{Ii}\,E_{IJ}\,(F^{-1})_{Jj} \qquad\text{(push forward of $\bE$)}
+\]
+\end{frame}
+
+\begin{frame}{Strain in Terms of Displacements}
+
+Since $x_i = X_i + u_i$ (using same basis for simplicity), we have $F_{iI} = \delta_{iI} + \frac{\partial u_i}{\partial X_I}$.
+
+\begin{block}{Proof}
+\begin{align*}
+  E_{IJ} &= \frac{1}{2}(F_{kI}F_{kJ} - \delta_{IJ}) \\
+  &= \frac{1}{2}\left[(\delta_{kI} + u_{k,I})(\delta_{kJ} + u_{k,J}) - \delta_{IJ}\right] \\
+  &= \frac{1}{2}\left[\delta_{IJ} + u_{I,J} + u_{J,I} + u_{k,I}\,u_{k,J} - \delta_{IJ}\right]
+\end{align*}
+\[
+  \boxed{E_{IJ} = \frac{1}{2}\left(\frac{\partial u_I}{\partial X_J} + \frac{\partial u_J}{\partial X_I} + \frac{\partial u_k}{\partial X_I}\frac{\partial u_k}{\partial X_J}\right)}
+\]
+\end{block}
+
+Compare this with linear strain: $\varepsilon_{IJ} = \frac{1}{2}(u_{I,J} + u_{J,I})$. The difference is the \textbf{quadratic term} $u_{k,I}u_{k,J}$. This is exactly the term that is making $E_{IJ}$ work correctly for rotations. Remember our example from the first chapter, this term is fixing that problem.
+\end{frame}
+
+\subsection{Polar Decomposition}
+
+\begin{frame}{Polar Decomposition Theorem}
+\small
+\textbf{Question:} Can we separate how much stuff is stretching from how much it is rotating?
+
+\begin{block}{Polar Decomposition Theorem}
+Every $\bF$ with $J = \det\bF > 0$ can be written uniquely as:
+\[
+  F_{iI} = R_{i\alpha}\,U_{\alpha I} \quad\text{(first stretch, then rotate)}, \qquad
+  F_{iI} = V_{i\beta}\,R_{\beta I} \quad\text{(first rotate, then stretch)}
+\]
+\end{block}
+
+\textbf{What are these?}
+$\bR$ is orthogonal ($R_{ki}R_{kj} = \delta_{ij}$, $\det\bR = 1$). It is a pure rotation. \;
+$\bU$ is symmetric positive definite (material stretch). \;
+$\bV$ is symmetric positive definite (spatial stretch).
+
+\textbf{How to compute:} We know $C_{IJ} = U_{KI}\,U_{KJ}$, so $\bU^2 = \bC$. We find eigenvalues $\lambda_\alpha^2$ of $\bC$ and take square roots:
+\[
+  U_{IJ} = \sum_{\alpha=1}^{3}\lambda_\alpha\,N_{\alpha,I}\,N_{\alpha,J}, \qquad V_{ij} = \sum_{\alpha=1}^{3}\lambda_\alpha\,n_{\alpha,i}\,n_{\alpha,j}
+\]
+where $n_{\alpha,i} = R_{i\beta}\,N_{\beta,\alpha}$ (the rotation is mapping material principal directions to spatial ones).
+\end{frame}
+
+\begin{frame}{Geometric Interpretation of Polar Decomposition}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.75]
+  % Original
+  \draw[thick, fill=blue!10] (0,0) rectangle (2,2);
+  \node at (1,1) {\footnotesize $d\bX$};
+  \node[below] at (1,0) {\small Initial};
+
+  % Arrow to stretched
+  \draw[->, thick] (2.5,1) -- (3.5,1) node[midway, above] {\small $\bU$};
+
+  % Stretched (ellipse-like)
+  \draw[thick, fill=green!10] (4,0) -- (6.5,0) -- (6.5,1.5) -- (4,1.5) -- cycle;
+  \node at (5.25,0.75) {\footnotesize stretched};
+  \node[below] at (5.25,0) {\small $\bU\,d\bX$};
+
+  % Arrow to rotated
+  \draw[->, thick] (7,0.75) -- (8,0.75) node[midway, above] {\small $\bR$};
+
+  % Final (rotated)
+  \draw[thick, fill=red!10, rotate around={30:(10,0.5)}] (9,0) -- (11.5,0) -- (11.5,1.5) -- (9,1.5) -- cycle;
+  \node[rotate=30] at (10.25,1.2) {\footnotesize $d\bx = \bF\,d\bX$};
+  \node[below] at (10.5,-0.3) {\small Current};
+\end{tikzpicture}
+\end{center}
+
+\vspace{0.3cm}
+\textbf{Why this is important:} Since $\bC = \bU^2 = \bF^T\bF$, the rotation $\bR$ is getting filtered out:
+\[
+  C_{IJ} = F_{kI}F_{kJ} = (R_{k\alpha}U_{\alpha I})(R_{k\beta}U_{\beta J}) = \underbrace{R_{k\alpha}R_{k\beta}}_{\delta_{\alpha\beta}}U_{\alpha I}U_{\beta J} = U_{\alpha I}U_{\alpha J}
+\]
+
+This is why $\bC$ (and $\bE$) are \textbf{objective}: they are not seeing rotations at all. And this is \emph{the} reason we are building constitutive laws using $\bC$, not $\bF$.
+\end{frame}
+
+\subsection{Distortional Deformation Gradient}
+
+\begin{frame}[shrink=5]{Distortional Component of the Deformation Gradient}
+	In many problems like plasticity or nearly incompressible elasticity, we are needing to separate the deformation into a \textbf{volume changing (volumetric)} part and a \textbf{shape changing (isochoric/distortional)} part.
+	
+	Since $J = \det \bF$ gives the volume change, we can define a purely distortional deformation gradient $\hat{\bF}$:
+	\[
+	\boxed{\hat{\bF} = J^{-1/3}\,\bF}
+	\]
+	
+	\textbf{Proof of Isochoric Nature:}
+	Let us check that $\hat{\bF}$ is really preserving volume. We are calculating its determinant. Because $\bF$ is a $3\times3$ matrix, any scalar $c$ that we are factoring out is giving us an exponent of $3$ ($\det(c\bF) = c^3 \det\bF$):
+	\[
+	\det \hat{\bF} = \det (J^{-1/3}\bF) = (J^{-1/3})^3 \det \bF = J^{-1} J = 1. \qquad\blacksquare
+	\]
+	
+	\textbf{Associated Strain Measures:}
+	We can then define pure distortional Cauchy-Green tensors:
+	\[
+	\hat{\bC} = \hat{\bF}^T\hat{\bF} = J^{-2/3}\bC, \qquad \hat{\mathbf{b}} = \hat{\bF}\hat{\bF}^T = J^{-2/3}\mathbf{b}
+	\]
+	These tensors are isolating the distortion completely. We are using them a lot when we are building strain energy potentials for rubber like materials.
+\end{frame}
+
+\subsection{Volume Change, Area Change, and Velocity}
+
+\begin{frame}{Volume Change (1/2)}
+
+\begin{block}{Volume Change: The Jacobian}
+Take three material fibers $d\bX_1, d\bX_2, d\bX_3$ forming a small box (volume $dV$). After deformation, each fiber becomes $d\bx_\alpha = \bF\,d\bX_\alpha$. The volume of the deformed box is:
+\[
+  dv = d\bx_1\cdot(d\bx_2\times d\bx_3) = \det\bF \cdot dV
+\]
+\[
+  \boxed{J = \det F_{iI} = \frac{dv}{dV} > 0}
+\]
+\end{block}
+
+\end{frame}
+
+\begin{frame}{Area Change and Mass Conservation (2/2)}
+	
+\textbf{Nanson's formula} (how area elements are changing. We are proving this on next slide):
+\[
+  \boxed{n_i\,da = J\,(F^{-1})_{Ii}\,N_I\,dA}
+\]
+
+\textbf{Mass conservation} is simple: $\rho_0\,dV = \rho\,dv$ $\Rightarrow$ $\rho = \rho_0 / J$.
+
+\textbf{What does $J$ mean physically?}
+\begin{itemize}
+\item $J > 1$: material is expanding; $J < 1$: material is compressing; $J = 1$: volume is preserved (isochoric)
+\item $J \to 0$: material is collapsing to zero volume (not physical, $\bF$ becomes singular)
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Nanson's Formula: Proof}
+
+\textbf{Goal:} Show that $n_i\,da = J\,(F^{-1})_{Ii}\,N_I\,dA$.
+
+\textbf{The trick:} Take a material area element $\bN\,dA$ and an arbitrary fiber $d\bX$. Together they are forming a thin sliver with volume:
+\[
+  dV_{\text{sliver}} = N_I\,dA\,dX_I
+\]
+
+After deformation, this same sliver has volume:
+\[
+  dv_{\text{sliver}} = n_i\,da\,dx_i = n_i\,da\,F_{iI}\,dX_I
+\]
+
+But we also know $dv_{\text{sliver}} = J\,dV_{\text{sliver}} = J\,N_I\,dA\,dX_I$. Since $dX_I$ is arbitrary:
+\[
+  n_i\,da\,F_{iI} = J\,N_I\,dA
+\]
+
+Multiply both sides by $(F^{-1})_{Ij}$:
+\[
+  n_i\,da\,\underbrace{F_{iI}(F^{-1})_{Ij}}_{\delta_{ij}} = J\,(F^{-1})_{Ij}\,N_I\,dA \quad\Rightarrow\quad n_j\,da = J\,(F^{-1})_{Ij}\,N_I\,dA \qquad\blacksquare
+\]
+\end{frame}
+
+\begin{frame}{Velocity Gradient and Rate of Deformation (1/2)}
+
+\begin{block}{Velocity Gradient}
+The velocity gradient is telling us how velocity is varying in the current configuration:
+\[
+  l_{ij} = \frac{\partial v_i}{\partial x_j} = \dot{F}_{iK}(F^{-1})_{Kj}
+\]
+We split it into symmetric and skew parts:
+\[
+  l_{ij} = \underbrace{d_{ij}}_{\text{rate of deformation}} + \underbrace{w_{ij}}_{\text{spin tensor}}
+\]
+$d_{ij}$ is the symmetric part. It is capturing how fast things are stretching. $w_{ij}$ is the skew part. It is capturing how fast things are spinning.
+\[
+  d_{ij} = \frac{1}{2}(l_{ij} + l_{ji}), \qquad w_{ij} = \frac{1}{2}(l_{ij} - l_{ji})
+\]
+\end{block}
+
+\end{frame}
+
+\begin{frame}{Velocity Gradient and Rate of Deformation (2/2)}
+	
+\textbf{Important identity:} $\dot{J} = J\,d_{kk} = J\,\tr\bd = J\,\dive\mathbf{v}$. This is saying that the rate of volume change is related to the divergence of velocity.
+
+\vspace{0.2cm}
+$d_{ij}$ is the push-forward of $\dot{E}_{IJ}$: $\;d_{ij} = (F^{-1})_{Ii}\,\dot{E}_{IJ}\,(F^{-1})_{Jj}$.
+\end{frame}
+
+\subsection{Linearized Kinematics}
+
+\begin{frame}{Linearization of Kinematic Measures}
+If the configuration changes by $\bu$, how do $\bF$, $\bE$, $J$ change?
+
+\begin{align}
+  DF_{iI}[\bu] &= \frac{\partial u_i}{\partial X_I} \qquad\text{(just the gradient of $\bu$ w.r.t.\ $\bX$)} \\[6pt]
+  DE_{IJ}[\bu] &= \frac{1}{2}\left(\frac{\partial u_k}{\partial X_I}F_{kJ} + F_{kI}\frac{\partial u_k}{\partial X_J}\right)
+\end{align}
+
+\textbf{Proof of $DJ[\bu] = J\,\dive\bu$:}
+
+$DJ[\bu] = \frac{d}{d\epsilon}\big|_0 \det(\bF + \epsilon\nabla_0\bu)$. Using the identity $D\det\mathbf{A}[\mathbf{H}] = \det\mathbf{A}\;\tr(\mathbf{A}^{-1}\mathbf{H})$:\vspace{-2pt}
+\[
+  DJ[\bu] = J\;\underbrace{(F^{-1})_{Ii}\frac{\partial u_i}{\partial X_I}}_{\text{chain rule: } = \partial u_i/\partial x_i} = J\,\frac{\partial u_i}{\partial x_i} = J\,\dive\bu \qquad\blacksquare
+\]
+\end{frame}
+
+\begin{frame}{Proof of $DE_{IJ}[\bu]$}
+
+\textbf{Goal:} Linearize $E_{IJ} = \frac{1}{2}(F_{kI}F_{kJ} - \delta_{IJ})$ w.r.t.\ a perturbation $\bu$.
+
+\textbf{Step 1:} Perturb $\bx \to \bx + \epsilon\bu$, so $F_{kI} \to F_{kI} + \epsilon\frac{\partial u_k}{\partial X_I}$.
+
+\textbf{Step 2:} Substitute into $E_{IJ}$:
+\begin{align*}
+  E_{IJ}(\epsilon) &= \frac{1}{2}\left[\left(F_{kI} + \epsilon\frac{\partial u_k}{\partial X_I}\right)\left(F_{kJ} + \epsilon\frac{\partial u_k}{\partial X_J}\right) - \delta_{IJ}\right]
+\end{align*}
+
+\textbf{Step 3:} Differentiate w.r.t.\ $\epsilon$ at $\epsilon = 0$:
+\[
+  DE_{IJ}[\bu] = \frac{1}{2}\left(\frac{\partial u_k}{\partial X_I}F_{kJ} + F_{kI}\frac{\partial u_k}{\partial X_J}\right) \qquad\blacksquare
+\]
+
+\textbf{Spatial interpretation:} Using $\frac{\partial u_k}{\partial X_I} = \frac{\partial u_k}{\partial x_j}F_{jI}$:
+\[
+  DE_{IJ}[\bu] = F_{kI}\underbrace{\frac{1}{2}\left(\frac{\partial u_k}{\partial x_j} + \frac{\partial u_j}{\partial x_k}\right)}_{\varepsilon_{kj}(\bu)}F_{jJ}
+\]
+So $DE_{IJ} = F_{kI}\,\varepsilon_{kj}\,F_{jJ}$: the symmetric gradient of $\bu$ pulled back by $\bF$.
+\end{frame}
+
+% -------------------------------------------------------------------------
+\subsection{The Spin Tensor}
+% -------------------------------------------------------------------------
+
+\begin{frame}{Decomposition of the Velocity Gradient}
+
+We already know that the velocity gradient $l_{ij} = \partial v_i / \partial x_j = \dot{F}_{iK}(F^{-1})_{Kj}$ is not symmetric in general. So we split it into symmetric and antisymmetric parts:
+\[
+  \boxed{l_{ij} = d_{ij} + w_{ij}}
+\]
+where $d_{ij}$ is the \textbf{rate of deformation tensor} (symmetric part) and $w_{ij}$ is the \textbf{spin tensor} (antisymmetric part):
+\[
+  d_{ij} = \tfrac{1}{2}(l_{ij} + l_{ji}), \qquad w_{ij} = \tfrac{1}{2}(l_{ij} - l_{ji}).
+\]
+
+So $d_{ij} = d_{ji}$ and $w_{ij} = -w_{ji}$. What do they mean physically? $d_{ij}$ is capturing how fast things are stretching and shearing. $w_{ij}$ is capturing how fast things are rotating. If we have a rigid body motion ($d_{ij} = 0$), then the velocity gradient is only spin: $l_{ij} = w_{ij}$.
+\end{frame}
+
+\begin{frame}{The Spin Tensor and Rotation Rate}
+
+Why do we call $w_{ij}$ the spin tensor? Let us connect it to the time derivative of the rotation tensor $R_{i\alpha}$ from polar decomposition $F_{iI} = R_{i\alpha}\,U_{\alpha I}$.
+
+\textbf{Step 1.} We write $w_{ij}$ using $l_{ij} = \dot{F}_{iK}(F^{-1})_{Kj}$:
+\[
+  w_{ij} = \tfrac{1}{2}\bigl(\dot{F}_{iK}(F^{-1})_{Kj} - (F^{-1})_{Ki}\dot{F}_{jK}\bigr).
+\]
+
+\textbf{Step 2.} We differentiate $F_{iI} = R_{i\alpha}\,U_{\alpha I}$ in time:
+\[
+  \dot{F}_{iI} = \dot{R}_{i\alpha}\,U_{\alpha I} + R_{i\alpha}\,\dot{U}_{\alpha I}.
+\]
+
+\textbf{Step 3.} The inverse is $(F^{-1})_{Ij} = (U^{-1})_{I\beta}\,R_{j\beta}$ (because $R$ is orthogonal). After substituting and doing the algebra:
+\[
+  \boxed{w_{ij} = \dot{R}_{i\alpha}\,R_{j\alpha} + \tfrac{1}{2}\,R_{i\alpha}\bigl(\dot{U}_{\alpha\gamma}(U^{-1})_{\gamma\beta} - (U^{-1})_{\alpha\gamma}\dot{U}_{\gamma\beta}\bigr)R_{j\beta}}
+\]
+\end{frame}
+
+\begin{frame}{Antisymmetry of the Rotation Rate Tensor}
+
+Since $R$ is orthogonal, we have $R_{i\alpha}\,R_{j\alpha} = \delta_{ij}$. If we differentiate this in time:
+\[
+  \dot{R}_{i\alpha}\,R_{j\alpha} + R_{i\alpha}\,\dot{R}_{j\alpha} = 0.
+\]
+
+So:
+\[
+  \boxed{R_{i\alpha}\,\dot{R}_{j\alpha} = -\dot{R}_{i\alpha}\,R_{j\alpha}}
+\]
+
+This is telling us that $\Omega_{ij} = \dot{R}_{i\alpha}\,R_{j\alpha}$ is antisymmetric ($\Omega_{ji} = -\Omega_{ij}$), which makes sense because the rate of rotation should be a skew tensor.
+
+\vspace{0.2cm}
+So the spin tensor is:
+\[
+  w_{ij} = \dot{R}_{i\alpha}\,R_{j\alpha} + \tfrac{1}{2}\,R_{i\alpha}\bigl(\dot{U}_{\alpha\gamma}(U^{-1})_{\gamma\beta} - (U^{-1})_{\alpha\gamma}\dot{U}_{\gamma\beta}\bigr)R_{j\beta}.
+\]
+
+The second term is vanishing when $\dot{U}$ and $U^{-1}$ commute, meaning $\dot{U}_{\alpha\gamma}(U^{-1})_{\gamma\beta} = (U^{-1})_{\alpha\gamma}\dot{U}_{\gamma\beta}$.
+\end{frame}
+
+\begin{frame}{Conditions for Equivalence of Spin and Rotation Rate}
+
+The second term in the spin tensor is vanishing when $\dot{U}$ and $U$ have the same eigenvectors. This is happening when the \textbf{Lagrangian triad} $N_{\alpha,I}$ is not changing in time.
+
+\textbf{Proof.} If $\dot{N}_{\alpha,I} = 0$, then:
+\[
+  \dot{U}_{\alpha I} = \sum_{\gamma=1}^{3}\dot{\lambda}_\gamma\,N_{\gamma,\alpha}\,N_{\gamma,I}, \qquad
+  (U^{-1})_{\alpha I} = \sum_{\gamma=1}^{3}\lambda_\gamma^{-1}\,N_{\gamma,\alpha}\,N_{\gamma,I}.
+\]
+
+If we contract them, both $\dot{U}\cdot U^{-1}$ and $U^{-1}\cdot\dot{U}$ are giving the same result:
+\[
+  \sum_{\mu}\lambda_\mu^{-1}\dot{\lambda}_\mu\,N_{\mu,\alpha}\,N_{\mu,\beta}.
+\]
+
+So the commutator is zero and we get:
+\[
+  \boxed{w_{ij} = \dot{R}_{i\alpha}\,R_{j\alpha} \qquad \text{(constant Lagrangian triad)}}
+\]
+
+This is including rigid body motion ($\dot{U}_{\alpha I} = 0$) and things like extension of a cylindrical rod.
+\end{frame}
+
+\begin{frame}{The Angular Velocity Vector}
+
+Since $w_{ij}$ is antisymmetric, it has only three independent components. We can represent them as a vector. This is the \textbf{angular velocity vector} $\omega_i$:
+\[
+  w_{ij} = -\varepsilon_{ijk}\,\omega_k,
+\]
+where $\varepsilon_{ijk}$ is the Levi-Civita symbol. The components are:
+\[
+  \omega_1 = w_{32}, \qquad \omega_2 = w_{13}, \qquad \omega_3 = w_{21}.
+\]
+
+\textbf{For rigid body motion:} When $d_{ij} = 0$, we have $l_{ij} = w_{ij}$. The relative velocity of a nearby particle is:
+\[
+  dv_i = w_{ij}\,dx_j = -\varepsilon_{ijk}\,\omega_k\,dx_j = (\boldsymbol{\omega} \times d\mathbf{x})_i.
+\]
+
+This is giving us the classical formula $d\mathbf{v} = \boldsymbol{\omega} \times d\mathbf{x}$ for rigid body rotation.
+\end{frame}
+
+% -------------------------------------------------------------------------
+\subsection{Strain Rates in Principal Directions}
+% -------------------------------------------------------------------------
+
+\begin{frame}{Material Strain Rate: Constant Lagrangian Principal Directions}
+
+If the Lagrangian triad $N_{\alpha,I}$ is not changing in time, then the strain rate is simple:
+\[
+  \boxed{\dot{E}_{IJ} = \sum_{\alpha=1}^{3}\tfrac{1}{2}\frac{d(\lambda_\alpha^2)}{dt}\,N_{\alpha,I}\,N_{\alpha,J}}
+\]
+
+We can push this forward using $d_{ij} = (F^{-1})_{Ii}\,\dot{E}_{IJ}\,(F^{-1})_{Jj}$. Noting $(F^{-1})_{Ii}\,N_{\alpha,I} = \lambda_\alpha^{-1}\,n_{\alpha,i}$:
+\[
+  d_{ij} = \sum_{\alpha=1}^{3}\frac{d(\ln\lambda_\alpha)}{dt}\,n_{\alpha,i}\,n_{\alpha,j}.
+\]
+
+Here $\frac{1}{2\lambda^2}\frac{d(\lambda^2)}{dt} = \frac{\dot{\lambda}}{\lambda} = \frac{d(\ln\lambda)}{dt}$. So $d_{ij}$ is giving us rates of \emph{logarithmic} (Hencky) stretches.
+\end{frame}
+
+\begin{frame}{Material Strain Rate: General Case}
+
+If the triad $N_{\alpha,I}$ is also changing in time ($\dot{N}_{\alpha,I} \neq 0$), then we get extra terms:
+\[
+  \dot{E}_{IJ} = \sum_{\alpha=1}^{3}\tfrac{1}{2}\frac{d(\lambda_\alpha^2)}{dt}\,N_{\alpha,I}\,N_{\alpha,J}
+  + \sum_{\alpha=1}^{3}\tfrac{1}{2}\lambda_\alpha^2\bigl(\dot{N}_{\alpha,I}\,N_{\alpha,J} + N_{\alpha,I}\,\dot{N}_{\alpha,J}\bigr).
+\]
+
+We can write the triad rotation as $\dot{N}_{\alpha,I} = \sum_\beta W_{\alpha\beta}\,N_{\beta,I}$ where $W_{\alpha\beta} = -W_{\beta\alpha}$ is a skew tensor. If we substitute:
+\[
+  \boxed{\dot{E}_{IJ} = \sum_{\alpha=1}^{3}\tfrac{1}{2}\frac{d(\lambda_\alpha^2)}{dt}\,N_{\alpha,I}\,N_{\alpha,J}
+  + \sum_{\substack{\alpha,\beta=1\\\alpha\neq\beta}}^{3}\tfrac{1}{2}W_{\alpha\beta}(\lambda_\alpha^2 - \lambda_\beta^2)\,N_{\alpha,I}\,N_{\beta,J}}
+\]
+
+The first sum is giving the stretching part, the second sum is giving shear contributions from the rotation of the principal axes. We do not need an explicit formula for $W_{\alpha\beta}$ in the hyperelastic theory of Chapter~6.
+\end{frame}
+
+% -------------------------------------------------------------------------
+\subsection{Rate of Volume Change}
+% -------------------------------------------------------------------------
+
+\begin{frame}{Material Rate of Change of Volume}
+
+We know $dv = J\,dV$ where $J = \det F_{iI}$. The question is: how fast is $J$ changing?
+
+\textbf{Result:} $\dot{J} = J\,d_{kk} = J\,\mathrm{tr}\,\mathbf{d} = J\,\mathrm{div}\,\mathbf{v}$.
+
+\textbf{Proof.} We use the identity $\frac{d}{dt}(\det \mathbf{A}) = \det\mathbf{A}\;\mathrm{tr}(\mathbf{A}^{-1}\dot{\mathbf{A}})$ with $\mathbf{A} = \mathbf{F}$:
+\[
+  \dot{J} = J\,(F^{-1})_{Ij}\,\dot{F}_{jI}.
+\]
+
+We recognize that $(F^{-1})_{Ij}\,\dot{F}_{jI} = l_{jj} = d_{jj} + w_{jj}$. But $w_{jj} = 0$ because antisymmetric tensors have zero trace. So:
+\[
+  \boxed{\dot{J} = J\,l_{jj} = J\,d_{jj} = J\,\frac{\partial v_j}{\partial x_j} = J\,\mathrm{div}\,\mathbf{v}} \qquad\blacksquare
+\]
+
+For \textbf{isochoric} (volume-preserving) motion, $\dot{J} = 0$, so $\mathrm{div}\,\mathbf{v} = 0$.
+\end{frame}
+
+\begin{frame}{Derivative of the Matrix Determinant}
+
+We used the identity $\frac{d}{dt}\det\mathbf{A} = \det\mathbf{A}\;\mathrm{tr}(\mathbf{A}^{-1}\dot{\mathbf{A}})$ on the previous slide. Let us see why it is true.
+
+\textbf{Proof.} The derivative of $\det\mathbf{A}$ with respect to $A_{kl}$ is:
+\[
+  \frac{\partial(\det\mathbf{A})}{\partial A_{kl}} = \mathrm{cof}(A)_{kl} = (\det\mathbf{A})\,(A^{-1})_{lk}.
+\]
+
+Now we apply chain rule:
+\[
+  \frac{d}{dt}(\det\mathbf{A}) = \frac{\partial(\det\mathbf{A})}{\partial A_{kl}}\,\dot{A}_{kl}
+  = (\det\mathbf{A})\,(A^{-1})_{lk}\,\dot{A}_{kl}
+  = (\det\mathbf{A})\;\mathrm{tr}(\mathbf{A}^{-1}\dot{\mathbf{A}}). \qquad\blacksquare
+\]
+\end{frame}
+
+\begin{frame}{Rate of Volume Change in Material Description}
+
+We can also write $\dot{J}$ using material tensors. Start from $\dot{J} = J\,d_{kk}$ and use $d_{ij} = (F^{-1})_{Ii}\,\dot{E}_{IJ}\,(F^{-1})_{Jj}$:
+\begin{align*}
+  \dot{J} &= J\,d_{jj} = J\,(F^{-1})_{Ij}\,\dot{E}_{IJ}\,(F^{-1})_{Jj} \\
+  &= J\,(F^{-1})_{Ij}\,(F^{-1})_{Jj}\,\dot{E}_{IJ} \\
+  &= J\,(C^{-1})_{IJ}\,\dot{E}_{IJ}
+\end{align*}
+where we used $(C^{-1})_{IJ} = (F^{-1})_{Ij}(F^{-1})_{Jj}$. So:
+\[
+  \boxed{\dot{J} = J\,(C^{-1})_{IJ}\,\dot{E}_{IJ} = \tfrac{1}{2}\,J\,(C^{-1})_{IJ}\,\dot{C}_{IJ}}
+\]
+
+Here we used $\dot{E}_{IJ} = \tfrac{1}{2}\dot{C}_{IJ}$ (because $\delta_{IJ}$ is constant). This result will be important for incompressible hyperelasticity in Chapter~6.
+\end{frame}
+
+\begin{frame}{Conservation of Mass in Rate Form}
+
+We know $\rho = \rho_0/J$, which means $\rho\,J = \rho_0$ is constant. If we differentiate this in time:
+\[
+  \dot{\rho}\,J + \rho\,\dot{J} = 0.
+\]
+
+Dividing by $J$ and using $\dot{J}/J = \mathrm{div}\,\mathbf{v}$:
+\[
+  \boxed{\frac{d\rho}{dt} + \rho\,\frac{\partial v_j}{\partial x_j} = 0} \qquad\text{(material form)}
+\]
+
+For the spatial form, expand $\frac{d\rho}{dt} = \frac{\partial\rho}{\partial t} + v_j\frac{\partial\rho}{\partial x_j}$:
+\[
+  \boxed{\frac{\partial\rho}{\partial t} + \frac{\partial(\rho\,v_j)}{\partial x_j} = 0} \qquad\text{(continuity equation)} \qquad\blacksquare
+\]
+\end{frame}
+
+% -------------------------------------------------------------------------
+\subsection{Rigid Body Motions and Objectivity}
+% -------------------------------------------------------------------------
+
+\begin{frame}{The Concept of Objectivity}
+
+Imagine a body that has deformed to some current configuration $x_i = \phi_i(X_I, t)$. Now suppose we rotate the \emph{entire current configuration} by a rigid rotation $Q_{ij}$:
+\[
+  \tilde{x}_i = Q_{ij}\,x_j.
+\]
+
+The key idea: an observer rotating with the body should not see any change in the physics (distances, stress state, etc.). Quantities that are transforming correctly under such rotations are called \textbf{objective}.
+
+\vspace{0.2cm}
+\textbf{Objective vector:} $a_i$ is objective if $\tilde{a}_i = Q_{ij}\,a_j$ (it is rotating with the body).
+
+\textbf{Objective tensor:} $T_{ij}$ is objective if $\tilde{T}_{ij} = Q_{ik}\,T_{kl}\,Q_{jl}$ (both indices rotate).
+
+\vspace{0.2cm}
+Objectivity is making sure that magnitudes and eigenvalues are preserved. For example $\tilde{a}_i\,\tilde{a}_i = a_i\,a_i$ (length does not change).
+\end{frame}
+
+\begin{frame}{Objectivity of Material Strain Tensors}
+
+Under the rotation $\tilde{x}_i = Q_{ij}\,x_j$, the deformation gradient is getting a $Q$ in front:
+\[
+  \tilde{F}_{iI} = Q_{ij}\,F_{jI}.
+\]
+
+\textbf{Right Cauchy-Green tensor:} Let us check what is happening to $C$:
+\[
+  \tilde{C}_{IJ} = \tilde{F}_{kI}\,\tilde{F}_{kJ} = Q_{km}F_{mI}\,Q_{kn}F_{nJ} = \underbrace{Q_{km}Q_{kn}}_{\delta_{mn}}F_{mI}\,F_{nJ} = C_{IJ}.
+\]
+
+So $\tilde{C}_{IJ} = C_{IJ}$. The rotation is completely gone! And since $E_{IJ} = \tfrac{1}{2}(C_{IJ} - \delta_{IJ})$, we also have $\tilde{E}_{IJ} = E_{IJ}$.
+
+Material tensors (indices only in the initial configuration) are \textbf{automatically unaffected} by rotations of the current configuration. This is exactly why we write constitutive laws using $C_{IJ}$ or $E_{IJ}$.
+\end{frame}
+
+\begin{frame}{Objectivity of Spatial Strain Tensors}
+
+\textbf{Left Cauchy-Green tensor:}
+\[
+  \tilde{b}_{ij} = \tilde{F}_{iK}\,\tilde{F}_{jK} = Q_{im}F_{mK}\,Q_{jn}F_{nK} = Q_{im}\,b_{mn}\,Q_{jn}.
+\]
+
+So $\tilde{b}_{ij} = Q_{im}\,b_{mn}\,Q_{jn}$, which is exactly the objective transformation rule. So $b_{ij}$ is objective.
+
+\textbf{Almansi strain tensor:} From $e_{ij} = \tfrac{1}{2}(\delta_{ij} - (b^{-1})_{ij})$:
+\[
+  \tilde{e}_{ij} = Q_{ik}\,e_{kl}\,Q_{jl}.
+\]
+
+The components are changing ($\tilde{e}_{ij} \neq e_{ij}$), but the physical quantity they are measuring is the same:
+\[
+  \tfrac{1}{2}(dl^2 - dL^2) = e_{ij}\,dx_i\,dx_j = \tilde{e}_{ij}\,d\tilde{x}_i\,d\tilde{x}_j.
+\]
+
+\textbf{Proof:} $\tilde{e}_{ij}\,d\tilde{x}_i\,d\tilde{x}_j = Q_{ik}e_{kl}Q_{jl}\,Q_{im}dx_m\,Q_{jn}dx_n = e_{mn}\,dx_m\,dx_n$. (The $Q$'s are cancelling because $Q$ is orthogonal.) $\;\blacksquare$
+\end{frame}
+
+\begin{frame}{Non-Objectivity of the Velocity Vector}
+
+If the rotation $Q_{ij}$ is changing in time, then the rotated velocity has an extra term:
+\[
+  \tilde{v}_i = Q_{ij}\,v_j + \dot{Q}_{ij}\,\phi_j.
+\]
+
+The $\dot{Q}_{ij}\,\phi_j$ part is ruining things. It means $\tilde{v}_i \neq Q_{ij}\,v_j$, so velocity is \textbf{not objective}. Physically this makes sense: if we are rotating, we see extra velocity (Coriolis, centrifugal effects).
+
+\vspace{0.3cm}
+\textbf{Important:} Constitutive equations must never depend on $v_i$ directly. We can only use objective quantities like $d_{ij}$.
+\end{frame}
+
+\begin{frame}{Non-Objectivity of the Velocity Gradient}
+
+Since $\tilde{F}_{iI} = Q_{ij}F_{jI}$, let us compute $\tilde{l}_{ij} = \dot{\tilde{F}}_{iK}(\tilde{F}^{-1})_{Kj}$.
+
+We differentiate: $\dot{\tilde{F}}_{iI} = \dot{Q}_{ij}F_{jI} + Q_{ij}\dot{F}_{jI}$. The inverse is $(\tilde{F}^{-1})_{Kj} = (F^{-1})_{Kl}\,Q_{jl}$. Substituting:
+\begin{align*}
+  \tilde{l}_{ij} &= (\dot{Q}_{im}F_{mK} + Q_{im}\dot{F}_{mK})(F^{-1})_{Kn}Q_{jn} \\
+  &= \dot{Q}_{im}\,Q_{jm} + Q_{im}\,l_{mn}\,Q_{jn}.
+\end{align*}
+\[
+  \boxed{\tilde{l}_{ij} = Q_{ik}\,l_{kl}\,Q_{jl} + \dot{Q}_{ik}\,Q_{jk}}
+\]
+
+The $\dot{Q}_{ik}\,Q_{jk}$ term is destroying objectivity. So $l_{ij}$ is \textbf{not} objective. $\blacksquare$
+\end{frame}
+
+\begin{frame}{Objectivity of the Rate of Deformation Tensor}
+
+Even though $l_{ij}$ is not objective, its symmetric part $d_{ij}$ \emph{is} objective. Let us show this.
+
+From $\tilde{l}_{ij} = Q_{ik}\,l_{kl}\,Q_{jl} + \dot{Q}_{ik}\,Q_{jk}$, the symmetric part is:
+\[
+  \tilde{d}_{ij} = Q_{ik}\,d_{kl}\,Q_{jl} + \tfrac{1}{2}(\dot{Q}_{ik}\,Q_{jk} + Q_{ik}\,\dot{Q}_{jk}).
+\]
+
+But we know $Q_{ik}\,Q_{jk} = \delta_{ij}$, so differentiating: $\dot{Q}_{ik}Q_{jk} + Q_{ik}\dot{Q}_{jk} = 0$. The second group is zero!
+
+\[
+  \boxed{\tilde{d}_{ij} = Q_{ik}\,d_{kl}\,Q_{jl}} \qquad\blacksquare
+\]
+
+So $d_{ij}$ is objective. The spin tensor is not: $\tilde{w}_{ij} = Q_{ik}\,w_{kl}\,Q_{jl} + \dot{Q}_{ik}\,Q_{jk}$.
+\end{frame}
+
+% -------------------------------------------------------------------------
+\subsection{Virtual Kinematics}
+% -------------------------------------------------------------------------
+
+\begin{frame}{Virtual Velocity and Virtual Rate of Deformation}
+
+For Newton-Raphson, we are testing how the system is responding to small perturbations. We freeze time and give every particle a fictitious \textbf{virtual velocity} $\delta v_i(\mathbf{x})$ that is satisfying boundary conditions. It is not real, it is just a test function.
+
+\vspace{0.2cm}
+The \textbf{virtual rate of deformation} is just the symmetric gradient of $\delta v_i$:
+\[
+  \delta d_{ij} = \tfrac{1}{2}\!\left(\frac{\partial(\delta v_i)}{\partial x_j} + \frac{\partial(\delta v_j)}{\partial x_i}\right).
+\]
+
+The \textbf{virtual velocity gradient} is $\delta l_{ij} = \frac{\partial(\delta v_i)}{\partial x_j}$, which splits into:
+\[
+  \delta l_{ij} = \delta d_{ij} + \delta w_{ij}
+\]
+just like the actual velocity gradient.
+\end{frame}
+
+% -------------------------------------------------------------------------
+\subsection{Work Conjugacy}
+% -------------------------------------------------------------------------
+
+\begin{frame}{The Concept of Work Conjugacy}
+
+We have many stress tensors and strain rate measures. The question is: which ones can we pair together?
+
+\textbf{The rule:} The internal power must be the \emph{same number} no matter which pair we use. Two tensors are \textbf{work conjugate} if contracting them gives the correct internal power:
+\[
+  \sigma_{ij}\,d_{ij} = \frac{1}{J}\,P_{iI}\,\dot{F}_{iI} = \frac{1}{J}\,S_{IJ}\,\dot{E}_{IJ}.
+\]
+
+If we mix the wrong pair (for example $\sigma_{ij}$ with $\dot{E}_{IJ}$), we get wrong answers.
+\end{frame}
+
+\begin{frame}{Proof: $\sigma_{ij}\,d_{ij} = \frac{1}{J}P_{iI}\,\dot{F}_{iI}$}
+
+\textbf{Step 1.} Since $\sigma_{ij}$ is symmetric and $w_{ij}$ is antisymmetric, $\sigma_{ij}\,w_{ij} = 0$. So:
+\[
+  \sigma_{ij}\,d_{ij} = \sigma_{ij}\,l_{ij} = \sigma_{ij}\,\dot{F}_{iK}(F^{-1})_{Kj}.
+\]
+
+\textbf{Step 2.} We use $\sigma_{ij} = \frac{1}{J}P_{iI}F_{jI}$. Substituting:
+\[
+  \sigma_{ij}\,d_{ij} = \frac{1}{J}\,P_{iI}\,F_{jI}\,\dot{F}_{iK}(F^{-1})_{Kj} = \frac{1}{J}\,P_{iI}\underbrace{F_{jI}(F^{-1})_{Kj}}_{\delta_{IK}}\dot{F}_{iK} = \frac{1}{J}\,P_{iI}\,\dot{F}_{iI}.
+\]
+\[
+  \boxed{\sigma_{ij}\,d_{ij} = \frac{1}{J}\,P_{iI}\,\dot{F}_{iI}} \qquad\blacksquare
+\]
+
+So $(\sigma_{ij},\, d_{ij})$ per current volume is the same as $(P_{iI},\, \dot{F}_{iI})$ per initial volume.
+\end{frame}
+
+\begin{frame}{Proof: $P_{iI}\,\dot{F}_{iI} = S_{IJ}\,\dot{E}_{IJ}$}
+
+\textbf{Step 1.} The relation between $P$ and $S$ is:
+\[
+  P_{iI} = F_{iK}\,S_{KI}, \qquad S_{IJ} = S_{JI}.
+\]
+
+\textbf{Step 2.} Substituting into $P_{iI}\,\dot{F}_{iI}$:
+\[
+  P_{iI}\,\dot{F}_{iI} = F_{iK}\,S_{KI}\,\dot{F}_{iI} = S_{KI}\,F_{iK}\,\dot{F}_{iI}.
+\]
+
+\textbf{Step 3.} We know $\dot{E}_{IJ} = \tfrac{1}{2}(\dot{F}_{kI}\,F_{kJ} + F_{kI}\,\dot{F}_{kJ})$. Contracting with $S_{IJ}$, its symmetry combines the two terms:
+\[
+  S_{IJ}\,\dot{E}_{IJ} = S_{IJ}\,F_{kI}\,\dot{F}_{kJ}.
+\]
+
+Relabeling indices, this is the same as $S_{KI}\,F_{iK}\,\dot{F}_{iI}$:
+\[
+  \boxed{P_{iI}\,\dot{F}_{iI} = S_{IJ}\,\dot{E}_{IJ}} \qquad\blacksquare
+\]
+\end{frame}
+
+\begin{frame}{Summary of Work-Conjugate Pairs}
+
+Putting it all together, the internal power per unit \emph{initial} volume can be written as:
+\[
+  \boxed{J\,\sigma_{ij}\,d_{ij} = P_{iI}\,\dot{F}_{iI} = S_{IJ}\,\dot{E}_{IJ}}
+\]
+
+\renewcommand{\arraystretch}{1.4}
+\begin{center}
+\begin{tabular}{lll}
+\hline
+\textbf{Stress} & \textbf{Conjugate rate} & \textbf{Configuration} \\
+\hline
+Cauchy $\sigma_{ij}$ & Rate of deformation $d_{ij}$ & Spatial (current) \\
+1st Piola-Kirchhoff $P_{iI}$ & Deformation gradient rate $\dot{F}_{iI}$ & Two-point \\
+2nd Piola-Kirchhoff $S_{IJ}$ & Green-Lagrange rate $\dot{E}_{IJ}$ & Material (initial) \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{0.2cm}
+\textbf{Why does this matter?} When we write a strain energy $\Psi(E_{IJ})$, the work-conjugate stress is $S_{IJ} = \partial\Psi/\partial E_{IJ}$. Wrong pairing $\to$ wrong stress.
+\end{frame}
+
+% -------------------------------------------------------------------------
+\subsection{The Principle of Virtual Work}
+% -------------------------------------------------------------------------
+
+\begin{frame}{Principle of Virtual Power}
+
+Start from equilibrium: $\frac{\partial\sigma_{ij}}{\partial x_j} + f_i = 0$. Multiply by $\delta v_i$, integrate over $v$, do integration by parts. Since $\sigma_{ij}$ is symmetric, the spin part drops out ($\sigma_{ij}\,\delta w_{ij} = 0$):
+
+\[
+  \boxed{\underbrace{\int_v \sigma_{ij}\,\delta d_{ij}\;dv}_{\text{internal virtual power}} = \underbrace{\int_v f_i\,\delta v_i\;dv + \int_{\partial v_\sigma}\!t_i\,\delta v_i\;da}_{\text{external virtual power}}}
+\]
+
+Left side = internal virtual work. Right side = external virtual work. This is the virtual work principle.
+\end{frame}
+
+\begin{frame}{Material Description of Virtual Power}
+
+Using $dv = J\,dV$ and the work conjugacy results, we can write the same equation over the \emph{initial} volume $V$ (which is known and fixed):
+\[
+  \int_v \sigma_{ij}\,\delta d_{ij}\;dv = \int_V S_{IJ}\,\delta\dot{E}_{IJ}\;dV.
+\]
+
+Here $\delta\dot{E}_{IJ}$ comes from replacing $v_i$ with $\delta v_i$ in $\dot{E}_{IJ}$.
+
+\vspace{0.2cm}
+The full material form is:
+\[
+  \boxed{\int_V S_{IJ}\,\delta\dot{E}_{IJ}\;dV = \int_V f_{0,i}\,\delta v_i\;dV + \int_{\partial V_\sigma}\!t_{0,i}\,\delta v_i\;dA}
+\]
+where $f_{0,i} = J f_i$ and $t_{0,i}\,dA = t_i\,da$ are forces per unit initial volume/area. This is the starting point for FE discretization.
+\end{frame}
+
+\begin{frame}{The Lie Derivative}
+
+One question: is $d_{ij}$ simply the time derivative of Almansi strain $e_{ij}$? The answer is \textbf{no}. $d_{ij}$ is actually the \textbf{Lie derivative} of $e_{ij}$.
+
+The Lie derivative is doing three things:
+\begin{enumerate}
+\item Pull the spatial tensor back to the material configuration (using $\bF$)
+\item Take the time derivative there (where it is safe to do)
+\item Push the result forward again
+\end{enumerate}
+
+\textbf{Let us check:} Pull-back of $e_{ij}$ is $F_{kI}\,e_{kl}\,F_{lJ} = E_{IJ}$. Time derivative gives $\dot{E}_{IJ}$. Push forward:
+\[
+  \mathcal{L}_\phi[e]_{ij} = (F^{-1})_{Ii}\,\dot{E}_{IJ}\,(F^{-1})_{Jj} = d_{ij}. \qquad\blacksquare
+\]
+
+The Lie derivative is the correct time derivative for spatial tensors.
+\end{frame}
+
+
+
+% =========================================================================
+\section{Stress and Equilibrium}
+% =========================================================================
+
+\subsection{Cauchy Stress Tensor}
+
+\begin{frame}{The Traction Vector}
+	
+	Imagine we are cutting through a deformed body at some point $p$. We are exposing a small surface with area $\Delta a$ and outward normal $n_j$. The material on one side is pushing with force $\Delta p_i$. The \textbf{traction vector} is:
+	\[
+	t_i(\mathbf{n}) = \lim_{\Delta a \to 0}\frac{\Delta p_i}{\Delta a}.
+	\]
+	
+	By Newton's third law, if we are flipping the cut direction, the force is also flipping:
+	\[
+	t_i(-\mathbf{n}) = -t_i(\mathbf{n}).
+	\]
+	
+	$t_i$ is depending on both the point $p$ and the cut direction $n_j$. Cauchy's theorem is telling us that this dependence is \emph{linear}.
+\end{frame}
+
+\begin{frame}{Cauchy's Theorem: Statement and Setup}
+	
+	\textbf{Result:} There is a tensor $\sigma_{ij}(\mathbf{x})$ (the Cauchy stress tensor) such that:
+	\[
+	\boxed{t_i = \sigma_{ij}\,n_j}
+	\]
+	
+	\textbf{Proof idea:} We are taking a tiny tetrahedron at point $p$. Three faces are along the coordinate planes (normals $-\mathbf{e}_1$, $-\mathbf{e}_2$, $-\mathbf{e}_3$). The oblique face is having normal $n_j$ and area $da$. Projected areas: $da_k = n_k\,da$.
+	
+	Force balance on this tetrahedron:
+	\[
+	t_i(\mathbf{n})\,da + \sum_{j=1}^{3}t_i(-\mathbf{e}_j)\,da_j + f_i\,dv = 0.
+	\]
+	
+	As we are shrinking the tetrahedron ($\Delta a \to 0$), the volume term $f_i\,dv$ is going to zero faster than the area terms (because $dv/da \to 0$).
+\end{frame}
+
+\begin{frame}{Cauchy's Theorem: Completing the Proof}
+	
+	We are dividing by $da$, using $t_i(-\mathbf{e}_j) = -t_i(\mathbf{e}_j)$ and $da_j = n_j\,da$, and letting $dv/da \to 0$:
+	\[
+	t_i(\mathbf{n}) = \sum_{j=1}^{3}t_i(\mathbf{e}_j)\,n_j.
+	\]
+	
+	Now we are defining $\sigma_{ij} = t_i(\mathbf{e}_j)$ (the $i$-th force component on the face with normal $\mathbf{e}_j$). Then:
+	\[
+	t_i(\mathbf{n}) = \sigma_{ij}\,n_j. \qquad\blacksquare
+	\]
+	
+	So $\sigma_{ij}$ is the force per unit area. The diagonal entries ($\sigma_{11}$, $\sigma_{22}$, $\sigma_{33}$) are \textbf{normal stresses}. The off-diagonal entries are \textbf{shear stresses}. Note that we have not shown $\sigma_{ij} = \sigma_{ji}$ yet. That is coming from rotational equilibrium.
+\end{frame}
+
+\begin{frame}{Principal Stresses and Principal Directions}
+	
+	Since $\sigma_{ij}$ is symmetric (we will prove this soon), we can find its eigenvalues and eigenvectors:
+	\[
+	\sigma_{ij}\,m_{\alpha,j} = \sigma_{\alpha\alpha}\,m_{\alpha,i}, \qquad
+	\sigma_{ij} = \sum_{\alpha=1}^{3}\sigma_{\alpha\alpha}\,m_{\alpha,i}\,m_{\alpha,j}.
+	\]
+	
+	$\sigma_{\alpha\alpha}$ are the \textbf{principal stresses} and $m_{\alpha,i}$ are the \textbf{principal directions}. On these planes, there is only normal stress (no shear).
+	
+	\vspace{0.15cm}
+	$\sigma_{ij}$ is a \textbf{spatial} tensor (both indices in current configuration). We will introduce material stress measures later.
+\end{frame}
+
+\begin{frame}{Objectivity of the Cauchy Stress Tensor}
+	
+	We need to check that $\sigma_{ij}$ is objective. Under a rotation $Q_{ij}$, the traction and normal are rotating: $\tilde{t}_i = Q_{ij}\,t_j$, $\tilde{n}_i = Q_{ij}\,n_j$.
+	
+	Using $t_i = \sigma_{ij}\,n_j$ and $\tilde{t}_i = \tilde{\sigma}_{ij}\,\tilde{n}_j$:
+	\[
+	Q_{ij}\,\sigma_{jk}\,n_k = \tilde{\sigma}_{ij}\,Q_{jk}\,n_k.
+	\]
+	
+	Since this must hold for arbitrary $n_k$:
+	\[
+	\boxed{\tilde{\sigma}_{ij} = Q_{ik}\,\sigma_{kl}\,Q_{jl}}
+	\]
+	
+	So $\sigma_{ij}$ is objective. But be careful: the time derivative $\dot{\sigma}_{ij}$ is \textbf{not} objective.
+\end{frame}
+
+\subsection{Equilibrium}
+
+\begin{frame}{Translational Equilibrium}
+	
+	For a body in equilibrium, the total force must be zero:
+	\[
+	\int_{\partial v}t_i\,da + \int_v f_i\,dv = 0.
+	\]
+	
+	We substitute $t_i = \sigma_{ij}\,n_j$ and apply the divergence theorem:
+	\[
+	\int_v\!\left(\frac{\partial\sigma_{ij}}{\partial x_j} + f_i\right)dv = 0.
+	\]
+	
+	Since this must hold for \emph{every} subregion:
+	\[
+	\boxed{\frac{\partial\sigma_{ij}}{\partial x_j} + f_i = 0} \qquad\blacksquare
+	\]
+	
+	This is the local equilibrium equation in the current configuration.
+\end{frame}
+
+\begin{frame}{Rotational Equilibrium and Symmetry of Stress}
+	
+	\textbf{Result:} $\sigma_{ij} = \sigma_{ji}$ (symmetric).
+	
+	\textbf{Proof.} Balance of angular momentum (no body couples) is requiring zero total moment:
+	\[
+	\int_{\partial v}\varepsilon_{ijk}\,x_j\,\sigma_{kl}\,n_l\,da + \int_v\varepsilon_{ijk}\,x_j\,f_k\,dv = 0.
+	\]
+	
+	After Gauss theorem and simplification, translational equilibrium kills most terms. What is left:
+	\[
+	\int_v\varepsilon_{ijk}\,\sigma_{kj}\,dv = 0 \quad\forall\;\text{subregion} \quad\Rightarrow\quad \boxed{\sigma_{ij} = \sigma_{ji}} \quad\blacksquare
+	\]
+\end{frame}
+
+\subsection{The Principle of Virtual Work}
+
+\begin{frame}{From Strong Form to Weak Form}
+	
+	The equation $\frac{\partial\sigma_{ij}}{\partial x_j} + f_i = 0$ is a pointwise statement. For FEM, we need an integral (weak) form.
+	
+	The idea is simple: multiply by a test function $\delta v_i$ (virtual velocity) and integrate. After integration by parts and using $\sigma_{ij}n_j = t_i$ on the boundary:
+	\[
+	\int_v\sigma_{ij}\frac{\partial(\delta v_i)}{\partial x_j}\;dv = \int_v f_i\,\delta v_i\;dv + \int_{\partial v}t_i\,\delta v_i\;da.
+	\]
+	
+	Since $\sigma_{ij}$ is symmetric, the antisymmetric part $\delta w_{ij}$ is dropping out, and we get:
+	\[
+	\boxed{\int_v\sigma_{ij}\,\delta d_{ij}\;dv = \int_v f_i\,\delta v_i\;dv + \int_{\partial v}t_i\,\delta v_i\;da}
+	\]
+	
+	Left side = internal virtual work. Right side = external virtual work. This is the virtual work principle.
+\end{frame}
+
+\begin{frame}{Material Form of Virtual Work}
+	
+	The spatial form integrates over the \emph{current} volume $v$, which is unknown. It is better to transform everything to the \emph{initial} volume $V$ (which we know).
+	
+	Using $dv = J\,dV$ and the push-forward relation:
+	\[
+	\int_v\sigma_{ij}\,\delta d_{ij}\;dv = \int_V S_{IJ}\,\delta\dot{E}_{IJ}\;dV.
+	\]
+	
+	The material form is:
+	\[
+	\boxed{\int_V S_{IJ}\,\delta\dot{E}_{IJ}\;dV = \int_V f_{0,i}\,\delta v_i\;dV + \int_{\partial V}t_{0,i}\,\delta v_i\;dA}
+	\]
+	where $f_{0,i} = J\,f_i$ and $t_{0,i}\,dA = t_i\,da$. All integrals are now over the known initial domain.
+\end{frame}
+
+\subsection{Alternative Stress Tensors}
+
+\begin{frame}{The Kirchhoff Stress Tensor}
+	
+	The simplest alternative stress is just Cauchy stress scaled by $J$:
+	\[
+	\tau_{ij} = J\,\sigma_{ij}.
+	\]
+	
+	It is work-conjugate to $d_{ij}$ with respect to \emph{initial} volume (not current volume). It is symmetric like $\sigma_{ij}$, and for isochoric deformations ($J=1$), $\tau_{ij} = \sigma_{ij}$.
+\end{frame}
+
+\begin{frame}{First Piola-Kirchhoff Stress Tensor}
+	
+	The \textbf{first Piola-Kirchhoff stress} is:
+	\[
+	P_{iI} = J\,\sigma_{ij}\,(F^{-1})_{Ij}.
+	\]
+	It is work-conjugate to $\dot{F}_{iI}$. Physically, it is representing the current force per unit \emph{initial} area.
+	
+	Look at the indices: $P_{iI}$ has one spatial index ($i$) and one material index ($I$). It is a \textbf{two-point tensor}, just like $F_{iI}$. This means $P_{iI}$ is \textbf{not symmetric}.
+\end{frame}
+
+\begin{frame}{Second Piola-Kirchhoff Stress Tensor}
+	
+	To get a stress that is living entirely in the initial configuration, we pull back the spatial index of $P_{iI}$:
+	\[
+	S_{IJ} = J\,(F^{-1})_{Ii}\,\sigma_{ij}\,(F^{-1})_{Jj}.
+	\]
+	
+	$S_{IJ}$ is the \textbf{second Piola-Kirchhoff stress tensor}. Both indices are material. It is work-conjugate to $\dot{E}_{IJ}$.
+	
+	\vspace{0.15cm}
+	\textbf{Symmetry:} Since $\sigma_{ij} = \sigma_{ji}$, we have $S_{IJ} = S_{JI}$.
+	
+	\vspace{0.15cm}
+	\textbf{Objectivity:} Under rotation $\tilde{F}_{iI} = Q_{ij}\,F_{jI}$, all $Q$ factors are cancelling and we get $\tilde{S}_{IJ} = S_{IJ}$. So $S$ is not changing with rotations at all.
+\end{frame}
+
+\begin{frame}{Summary of Stress Tensors}
+	
+	\renewcommand{\arraystretch}{1.5}
+	\begin{center}
+		\begin{tabular}{lcccc}
+			\hline
+			\textbf{Tensor} & \textbf{Symbol} & \textbf{Index type} & \textbf{Symmetric?} & \textbf{Conjugate rate} \\
+			\hline
+			Cauchy & $\sigma_{ij}$ & spatial/spatial & yes & $d_{ij}$ (per $dv$) \\
+			Kirchhoff & $\tau_{ij} = J\,\sigma_{ij}$ & spatial/spatial & yes & $d_{ij}$ (per $dV$) \\
+			1st Piola-Kirchhoff & $P_{iI}$ & spatial/material & no & $\dot{F}_{iI}$ (per $dV$) \\
+			2nd Piola-Kirchhoff & $S_{IJ}$ & material/material & yes & $\dot{E}_{IJ}$ (per $dV$) \\
+			\hline
+		\end{tabular}
+	\end{center}
+	
+	To get Cauchy back from material tensors:
+	\[
+	\sigma_{ij} = J^{-1}\,F_{iI}\,S_{IJ}\,F_{jJ} = J^{-1}\,P_{iI}\,F_{jI} = J^{-1}\,\tau_{ij}.
+	\]
+	
+	Constitutive laws are most naturally written using $S_{IJ}$ and $C_{IJ}$, because they are both symmetric and invariant under rotations.
+\end{frame}
+
+\subsection{Objective Stress Rates}
+
+\begin{frame}[shrink=2]{Objective Stress Rates (Lie Derivative)}
+	If we try to use the standard time derivative of Cauchy stress $\dot{\sigma}_{ij}$ in rate constitutive laws, we are getting a problem because it is \textbf{not objective}. It is changing abruptly if the body is rigidly rotating.
+	
+	Instead, we are pulling back the stress to the material frame, taking the time derivative there, and pushing it forward again. The result is the \textbf{Truesdell rate} $\breve{\sigma}_{ij}$:
+	\[
+	\breve{\sigma}_{ij} = J^{-1} \mathcal{L}_\phi (\dot{S}_{IJ})
+	\]
+	\textbf{Derivation (indicial form):} We are starting from $\sigma_{ij} = J^{-1}F_{iI}S_{IJ}F_{jJ}$. If we rearrange: $S_{IJ} = J (F^{-1})_{Ii} \sigma_{ij} (F^{-1})_{Jj}$. 
+	
+	We are taking the material time derivative to get $\dot{S}_{IJ}$. Then we push $\dot{S}_{IJ}$ forward by $F_{kI}$ and scale by $J^{-1}$. This is using product rules to expand $J$ and $\bF^{-1}$ through the spatial velocity gradient $l_{ij}$:
+	\[
+	\boxed{\breve{\sigma}_{ij} = J^{-1} F_{iI} \dot{S}_{IJ} F_{jJ} = \dot{\sigma}_{ij} - l_{ik}\sigma_{kj} - \sigma_{ik}l_{jk} + \sigma_{ij} l_{kk} }
+	\]
+	\emph{Why is this important?} This Lie derivative rate is inherently objective. And it is \emph{exactly} the stress rate that is conjugated to the strain rate $d_{ij}$ in large deformation Eulerian tangent computations.
+\end{frame}
+
+% =========================================================================
+\section{Large Elasto-Plastic Deformations}
+% =========================================================================
+
+\begin{frame}{Introduction to Elasto-Plasticity}
+	\textbf{Multiplicative Decomposition of Stretch:} In classical elasticity, everything is depending directly on the continuous mapping $\bF$. But when materials are yielding and permanently flowing (plasticity), we are splitting $\bF$ into an elastic and a plastic part (Kroner-Lee decomposition):
+	\[
+	\boxed{ \bF = \bF^e \bF^p }
+	\]
+	
+	\begin{itemize}
+		\item $\bF^p$: This is the local plastic deformation. It is mapping from the initial configuration to an \emph{intermediate stress free configuration}.
+		\item $\bF^e$: This is the elastic part. It is mapping from the intermediate configuration to the current spatial configuration. It is generating the Cauchy stress.
+	\end{itemize}
+	
+	\vspace{0.3cm}
+	From this formulation, we are constructing intermediate rate kinematics ($\mathbf{l}^p = \dot{\mathbf{F}}^p (\mathbf{F}^p)^{-1}$) and we can use return mapping algorithms (like radial return or backward Euler) that are working entirely on the intermediate configuration. 
+\end{frame}
+
+% =========================================================================
+\section{Hyperelasticity}
+% =========================================================================
+
+\subsection{Hyperelastic Framework}
+
+\begin{frame}{Constitutive Laws and Hyperelasticity}
+	Equilibrium is not enough.
+	We still need material response.
+	
+	Hyperelasticity uses one energy function.
+	It is stored per unit initial volume:
+	\[
+	\boxed{P_{iI} = \frac{\partial\Psi}{\partial F_{iI}}, \qquad S_{IJ} = \frac{\partial\Psi}{\partial E_{IJ}} = 2\frac{\partial\Psi}{\partial C_{IJ}}}
+	\]
+	
+	Stress comes from differentiation.
+	So the current state is enough.
+	The loading path does not matter.
+	Elastic unloading gives the energy back.
+\end{frame}
+
+\begin{frame}{Proof: $S_{IJ} = 2\,\partial\Psi/\partial C_{IJ}$}
+	
+	\textbf{Step 1.} The rate of stored energy equals the stress power:
+	$\dot{\Psi} = S_{IJ}\,\dot{E}_{IJ}$.
+	
+	\textbf{Step 2.} If $\Psi = \Psi(C_{IJ})$, then by chain rule:
+	$\dot{\Psi} = \frac{\partial\Psi}{\partial C_{IJ}}\,\dot{C}_{IJ}$.
+	
+	\textbf{Step 3.} Since $\dot{C}_{IJ} = 2\,\dot{E}_{IJ}$:
+	\[
+	\dot{\Psi} = 2\,\frac{\partial\Psi}{\partial C_{IJ}}\,\dot{E}_{IJ}.
+	\]
+	
+	\textbf{Step 4.} Setting this equal to $S_{IJ}\,\dot{E}_{IJ}$, and since this must hold for arbitrary $\dot{E}_{IJ}$:
+	\[
+	\boxed{S_{IJ} = 2\,\frac{\partial\Psi}{\partial C_{IJ}}} \qquad\blacksquare
+	\]
+\end{frame}
+
+\begin{frame}{Objectivity and the Strain Energy Function}
+	A rigid rotation changes $\bF$.
+	It must not change the energy.
+	
+	Let $\tilde{F}_{iI} = Q_{ij}\,F_{jI}$.
+	Here $Q_{km}Q_{kn} = \delta_{mn}$.
+	Then
+	\[
+	\tilde{C}_{IJ} = \tilde{F}_{kI}\,\tilde{F}_{kJ}
+	= F_{mI}\,Q_{km}Q_{kn}\,F_{nJ}
+	= C_{IJ}.
+	\]
+	
+	So the rotation cancels out.
+	$\bC$ does not see observers.
+	This is objectivity.
+	So we write $\Psi = \Psi(C_{IJ})$.
+	Not $\Psi = \Psi(F_{iI})$.
+\end{frame}
+
+\begin{frame}{Path Independence}
+	Work becomes an energy difference:
+	\[
+	W_{A\to B} = \int_A^B S_{IJ}\,dE_{IJ} = \Psi(C_{IJ}^B) - \Psi(C_{IJ}^A).
+	\]
+	
+	Only the end states matter.
+	For a closed cycle:
+	\[
+	\oint S_{IJ}\,dE_{IJ} = 0.
+	\]
+	
+	This is path independence.
+	No energy is lost.
+	
+	The potential gives one more bonus:
+	\[
+	\mathcal{C}_{IJKL}
+	= \frac{\partial^2\Psi}{\partial E_{IJ}\,\partial E_{KL}}
+	= \frac{\partial^2\Psi}{\partial E_{KL}\,\partial E_{IJ}}
+	= \mathcal{C}_{KLIJ}.
+	\]
+	
+	So the major symmetry appears.
+	That helps Newton iterations.
+\end{frame}
+
+\subsection{Elasticity Tensors}
+
+\begin{frame}{The Material (Lagrangian) Elasticity Tensor}
+	
+	For Newton-Raphson, we need to linearize the constitutive law: if the strain changes by $\delta E_{KL}$, how is the stress changing? The answer is the \textbf{material elasticity tensor}:
+	\[
+	\boxed{\mathcal{C}_{IJKL} = \frac{\partial S_{IJ}}{\partial E_{KL}} = 4\,\frac{\partial^2\Psi}{\partial C_{IJ}\,\partial C_{KL}}}
+	\]
+	
+	so that $DS_{IJ}[\mathbf{u}] = \mathcal{C}_{IJKL}\,DE_{KL}[\mathbf{u}]$.
+	
+	\vspace{0.15cm}
+	\textbf{Symmetries.} This tensor has three symmetries:
+	
+	(i)~\textbf{Minor symmetry} in first pair: $\mathcal{C}_{IJKL} = \mathcal{C}_{JIKL}$, because $S_{IJ} = S_{JI}$.
+	
+	(ii)~\textbf{Minor symmetry} in second pair: $\mathcal{C}_{IJKL} = \mathcal{C}_{IJLK}$, because $E_{KL} = E_{LK}$.
+	
+	(iii)~\textbf{Major symmetry}: $\mathcal{C}_{IJKL} = \mathcal{C}_{KLIJ}$, because mixed partials of $\Psi$ commute.
+	
+	\vspace{0.15cm}
+	These three symmetries are reducing the number of independent components from $81$ to at most $21$ (general anisotropic). For isotropic materials, we only need $2$.
+\end{frame}
+
+\begin{frame}{Proof of the Major Symmetry}
+	
+	The major symmetry $\mathcal{C}_{IJKL} = \mathcal{C}_{KLIJ}$ is coming directly from the existence of the potential $\Psi$. For a non-hyperelastic material, this would not hold.
+	
+	\textbf{Proof.} From the definition $\mathcal{C}_{IJKL} = \frac{\partial^2\Psi}{\partial E_{IJ}\,\partial E_{KL}}$:
+	\[
+	\mathcal{C}_{IJKL} = \frac{\partial}{\partial E_{KL}}\!\left(\frac{\partial\Psi}{\partial E_{IJ}}\right) = \frac{\partial^2\Psi}{\partial E_{IJ}\,\partial E_{KL}}.
+	\]
+	
+	By Schwarz's theorem (we can swap the order of differentiation for a smooth $\Psi$):
+	\[
+	\frac{\partial^2\Psi}{\partial E_{IJ}\,\partial E_{KL}} = \frac{\partial^2\Psi}{\partial E_{KL}\,\partial E_{IJ}} = \mathcal{C}_{KLIJ}. \qquad\blacksquare
+	\]
+	
+	\vspace{0.2cm}
+	\textbf{Why does this matter?} Major symmetry is making the global tangent stiffness matrix symmetric. This is cutting the computational cost roughly in half (we can use Cholesky instead of LU factorization).
+\end{frame}
+
+\begin{frame}{The Spatial (Eulerian) Elasticity Tensor}
+	
+	The material elasticity tensor $\mathcal{C}_{IJKL}$ is living in the initial configuration. To get its spatial version, we push-forward with $\bF$:
+	\[
+	\boxed{c_{ijkl} = J^{-1}\,F_{iI}\,F_{jJ}\,F_{kK}\,F_{lL}\,\mathcal{C}_{IJKL}}
+	\]
+	
+	The $J^{-1}$ is converting from per-unit-initial-volume to per-unit-current-volume.
+	
+	\vspace{0.15cm}
+	\textbf{Index structure.} Each material index ($I,J,K,L$) on $\mathcal{C}_{IJKL}$ is getting contracted with one $F$, so we end up with four spatial indices ($i,j,k,l$) on $c_{ijkl}$.
+	
+	\vspace{0.15cm}
+	\textbf{Symmetries carry over:}
+	\[
+	c_{ijkl} = c_{jikl} = c_{ijlk} = c_{klij}.
+	\]
+	
+	This spatial tensor is relating an objective rate of Cauchy stress to the rate of deformation: $\overset{\circ}{\sigma}_{ij} = c_{ijkl}\,d_{kl}$, where $\overset{\circ}{\sigma}_{ij}$ is an appropriate objective stress rate (like the Truesdell rate). This is the spatial version of $\dot{S}_{IJ} = \mathcal{C}_{IJKL}\,\dot{E}_{KL}$.
+\end{frame}
+
+\subsection{Isotropic Hyperelasticity}
+
+\begin{frame}[shrink=6]{Isotropy and Invariant Dependence}
+	Start with polar decomposition:
+	\[
+	\bF = \bR\,\bU, \qquad \bC = \bF^T\bF = \bU^2.
+	\]
+	
+	So $\bC$ does not see $\bR$.
+	A pure rotation changes $\bR$ only.
+	The stretches stay in $\bU$.
+	
+	The principal directions satisfy
+	\[
+	\bC\,\bN_\alpha = \lambda_\alpha^2\,\bN_\alpha.
+	\]
+	
+	So the eigenvalues are stretch squares:
+	\[
+	\lambda_1^2,\qquad \lambda_2^2,\qquad \lambda_3^2.
+	\]
+	
+	Isotropy means no preferred direction.
+	So a basis rotation changes nothing:
+	\[
+	\Psi(\bC) = \Psi(\bQ^T\,\bC\,\bQ).
+	\]
+	
+	Then $\Psi$ can depend only on scalars:
+	\begin{align*}
+	I_C &= \tr\bC = \lambda_1^2 + \lambda_2^2 + \lambda_3^2,\\
+	II_C &= \tr(\bC^2) = \lambda_1^4 + \lambda_2^4 + \lambda_3^4,\\
+	III_C &= \det\bC = \lambda_1^2\lambda_2^2\lambda_3^2 = J^2.
+	\end{align*}
+	
+	So $\Psi = \Psi(I_C,\,II_C,\,III_C)$.
+	Equivalently, $\Psi = \Psi(\lambda_1,\,\lambda_2,\,\lambda_3)$.
+	This form must be symmetric.
+\end{frame}
+
+\begin{frame}{Derivatives of the Invariants with Respect to $C_{IJ}$}
+	Chain rule needs three derivatives.
+	
+	\textbf{First scalar:}
+	\[
+	\frac{\partial I_C}{\partial C_{IJ}} = \delta_{IJ}.
+	\]
+	
+	\textbf{Second scalar:}
+	\[
+	\frac{\partial II_C}{\partial C_{IJ}} = 2\,C_{IJ}.
+	\]
+	
+	\textbf{Third scalar:}
+	\[
+	\frac{\partial III_C}{\partial C_{IJ}} = III_C\,(C^{-1})_{IJ}.
+	\]
+	
+	These are the only ingredients.
+	Then we can build $S_{IJ}$.
+\end{frame}
+
+\begin{frame}{Derivative of the Determinant of a Tensor}
+	
+	We used this identity on the previous slide. Let us see why it is true.
+	
+	\textbf{Proof.} We write the determinant using the Levi-Civita symbol:
+	\[
+	\det\mathbf{A} = \tfrac{1}{6}\,\varepsilon_{PQR}\,\varepsilon_{STU}\,A_{PS}\,A_{QT}\,A_{RU}.
+	\]
+	
+	If we differentiate with respect to $A_{IJ}$:
+	\[
+	\frac{\partial(\det\mathbf{A})}{\partial A_{IJ}} = \tfrac{1}{6}\,\varepsilon_{PQR}\,\varepsilon_{STU}\bigl(\delta_{PI}\delta_{SJ}\,A_{QT}\,A_{RU} + A_{PS}\,\delta_{QI}\delta_{TJ}\,A_{RU} + A_{PS}\,A_{QT}\,\delta_{RI}\delta_{UJ}\bigr).
+	\]
+	
+	Each of the three terms is giving $\tfrac{1}{6}\cdot 6\cdot\mathrm{cof}(A)_{IJ}/3$ by symmetry, so we get the cofactor formula:
+	\[
+	\frac{\partial(\det\mathbf{A})}{\partial A_{IJ}} = \mathrm{cof}(A)_{IJ}.
+	\]
+	
+	Since $(A^{-1})_{JI} = \mathrm{cof}(A)_{IJ}/\det\mathbf{A}$:
+	\[
+	\boxed{\frac{\partial(\det\mathbf{A})}{\partial A_{IJ}} = (\det\mathbf{A})\,(A^{-1})_{JI}} \qquad\blacksquare
+	\]
+	
+	For symmetric $C_{IJ} = C_{JI}$, this is simplifying to $\partial III_C/\partial C_{IJ} = III_C\,(C^{-1})_{IJ}$.
+\end{frame}
+
+\begin{frame}{Second Piola-Kirchhoff Stress for Isotropic Materials}
+	Now apply chain rule:
+	\[
+	\boxed{S_{IJ} = 2\left[\frac{\partial\Psi}{\partial I_C}\,\delta_{IJ} + \frac{\partial\Psi}{\partial II_C}\bigl(2\,C_{IJ}\bigr) + \frac{\partial\Psi}{\partial III_C}\,III_C\,(C^{-1})_{IJ}\right]}
+	\]
+	
+	So $S_{IJ}$ uses only three tensors:
+	\[
+	\delta_{IJ}, \qquad C_{IJ}, \qquad (C^{-1})_{IJ}.
+	\]
+	
+	Only scalar coefficients change.
+	They come from the invariants.
+	
+	Push-forward gives the spatial stress:
+	\[
+	\sigma_{ij} = J^{-1}F_{iI}\,S_{IJ}\,F_{jJ}.
+	\]
+	
+	Then the tensor basis changes as
+	\[
+	\delta_{IJ} \to b_{ij}, \qquad C_{IJ} \to (b^2)_{ij}, \qquad (C^{-1})_{IJ} \to \delta_{ij}.
+	\]
+	
+	So isotropic Cauchy stress is built from
+	$\delta_{ij}$, $b_{ij}$, and $(b^2)_{ij}$.
+\end{frame}
+
+\begin{frame}{Proof: $\partial II_C/\partial C_{IJ} = 2\,C_{IJ}$}
+	
+	\textbf{Goal.} Differentiate $II_C = \tr\bC\bC = C_{KL}\,C_{KL}$ with respect to $C_{IJ}$.
+	
+	Since $\bC$ is symmetric, we can directly differentiate $C_{KL}\,C_{KL}$ using the product rule:
+	\[
+	\frac{\partial (C_{KL}\,C_{KL})}{\partial C_{IJ}} = \frac{\partial C_{KL}}{\partial C_{IJ}}\,C_{KL} + C_{KL}\,\frac{\partial C_{KL}}{\partial C_{IJ}}
+	\]
+	
+	We know the fundamental derivative is $\frac{\partial C_{KL}}{\partial C_{IJ}} = \delta_{KI}\,\delta_{LJ}$ (assuming symmetry is handled implicitly or $C_{IJ}$ is treated as independent components before summing).
+	
+	\textbf{Evaluating:}
+	\[
+	\frac{\partial II_C}{\partial C_{IJ}} = \delta_{KI}\,\delta_{LJ}\,C_{KL} + C_{KL}\,\delta_{KI}\,\delta_{LJ} = C_{IJ} + C_{IJ} = 2\,C_{IJ}. \qquad\blacksquare
+	\]
+\end{frame}
+
+\begin{frame}{Proof: Spatial Form of Isotropic Stress}
+	To obtain the Cauchy stress $\sigma_{ij}$, we push-forward $S_{IJ}$:
+	\[
+	\sigma_{ij} = J^{-1}F_{iI}\,S_{IJ}\,F_{jJ}
+	\]
+	Substitute the isotropic form of $S_{IJ} = 2\left[\frac{\partial\Psi}{\partial I_C}\delta_{IJ} + 2\frac{\partial\Psi}{\partial II_C}C_{IJ} + \frac{\partial\Psi}{\partial III_C}III_C(C^{-1})_{IJ}\right]$:
+	
+	\textbf{Term 1:} $\delta_{IJ} \to F_{iI}\delta_{IJ}F_{jJ} = F_{iI}F_{jI} = b_{ij}$ (Left Cauchy-Green tensor)
+	
+	\textbf{Term 2:} $C_{IJ} \to F_{iI} C_{IJ} F_{jJ} = F_{iI}(F_{kI}F_{kJ})F_{jJ} = (F_{iI}F_{kI})(F_{jJ}F_{kJ}) = b_{ik}b_{kj} = (\mathbf{b}^2)_{ij}$
+	
+	\textbf{Term 3:} $(C^{-1})_{IJ} \to F_{iI} (C^{-1})_{IJ} F_{jJ} = F_{iI} (F^{-1}_{KI}F^{-1}_{KJ}) F_{jJ} = \delta_{iK}\delta_{jK} = \delta_{ij}$
+	
+	\textbf{Spatial Cauchy Stress:}
+	\[
+	\boxed{\sigma_{ij} = 2J^{-1}\left[\frac{\partial\Psi}{\partial III_C}III_C\,\delta_{ij} + \frac{\partial\Psi}{\partial I_C}b_{ij} + 2\frac{\partial\Psi}{\partial II_C}(\mathbf{b}^2)_{ij}\right]}
+	\]
+\end{frame}
+
+\begin{frame}[shrink=20]{Proof: Derivative of the Inverse Tensor}
+	For the material elasticity tensor, we need the derivative $\frac{\partial (C^{-1})_{IJ}}{\partial C_{KL}}$.
+	
+	\textbf{Goal.} Start from the identity $C^{-1}_{IM} C_{MJ} = \delta_{IJ}$.
+	
+	Differentiate both sides with respect to $C_{KL}$ using the product rule:
+	\[
+	\frac{\partial (C^{-1}_{IM})}{\partial C_{KL}} C_{MJ} + C^{-1}_{IM} \frac{\partial C_{MJ}}{\partial C_{KL}} = 0
+	\]
+	Substitute the fundamental derivative $\frac{\partial C_{MJ}}{\partial C_{KL}} = \frac{1}{2}(\delta_{MK}\delta_{JL} + \delta_{ML}\delta_{JK})$ (accounting for symmetry):
+	\[
+	\frac{\partial (C^{-1}_{IM})}{\partial C_{KL}} C_{MJ} + \frac{1}{2} C^{-1}_{IM} (\delta_{MK}\delta_{JL} + \delta_{ML}\delta_{JK}) = 0
+	\]
+	Multiply both sides by $(C^{-1})_{JP}$:
+	\[
+	\frac{\partial (C^{-1}_{IP})}{\partial C_{KL}} = - \frac{1}{2} \left[ C^{-1}_{IK} C^{-1}_{PL} + C^{-1}_{IL} C^{-1}_{PK} \right]
+	\]
+	Renaming indices $P \to J$:
+	\[
+	\boxed{ \frac{\partial (C^{-1})_{IJ}}{\partial C_{KL}} = - \frac{1}{2} \left[ (C^{-1})_{IK} (C^{-1})_{JL} + (C^{-1})_{IL} (C^{-1})_{JK} \right] }
+	\]
+\end{frame}
+
+\begin{frame}[shrink=15]{Elasticity Tensor for Isotropic Materials}
+	The material elasticity tensor is $\mathcal{C}_{IJKL} = 2 \frac{\partial S_{IJ}}{\partial C_{KL}}$.
+	
+	Differentiating the isotropic stress $S_{IJ}$ requires applying chain rule and product rule to the invariants and the tensors $\delta_{IJ}$, $C_{IJ}$, and $(C^{-1})_{IJ}$:
+	
+	\[
+	S_{IJ} = 2\left(\Psi_I\,\delta_{IJ} + 2\Psi_{II}C_{IJ} + \Psi_{III} III_C (C^{-1})_{IJ}\right) \quad (\text{where } \Psi_I = \frac{\partial \Psi}{\partial I_C})
+	\]
+	
+	Using our derived identities:
+	\begin{itemize}
+		\item $\frac{\partial \delta_{IJ}}{\partial C_{KL}} = 0$
+		\item $\frac{\partial C_{IJ}}{\partial C_{KL}} = \frac{1}{2}(\delta_{IK}\delta_{JL} + \delta_{IL}\delta_{JK})$
+		\item $\frac{\partial (C^{-1})_{IJ}}{\partial C_{KL}} = -\frac{1}{2}((C^{-1})_{IK}(C^{-1})_{JL} + (C^{-1})_{IL}(C^{-1})_{JK})$
+	\end{itemize}
+	
+	The full chain rule expansion yields the covariant elasticity tensor:
+	\[
+	\mathcal{C}_{IJKL} = 4 \left( \dots \text{chain rule on } \Psi_I, \Psi_{II}, \Psi_{III} \text{ yielding } \delta_{IJ}\delta_{KL} \text{ etc.} \right) + 4\Psi_{II}(\delta_{IK}\delta_{JL} + \delta_{IL}\delta_{JK}) 
+	\]
+	\[
+	\qquad - 2\Psi_{III} III_C \left( (C^{-1})_{IK}(C^{-1})_{JL} + (C^{-1})_{IL}(C^{-1})_{JK} \right)
+	\]
+	This tensor fully describes the exact tangent behavior needed for the Newton-Raphson global matrix assembly.
+\end{frame}
+
+\begin{frame}{Compressible Neo-Hookean Material}
+	This model is very common.
+	It uses $I_C$ and $J$:
+	\[
+	\Psi(I_C, J) = \frac{\mu}{2}(I_C - 3) - \mu \ln J + \frac{\lambda}{2}(\ln J)^2
+	\]
+	\iffalse
+	Here $\mu$ and $\lambda$ are the classical Lamé parameters from linear elasticity.
+	
+	\fi
+	
+	Here $\mu$ and $\lambda$ are Lame constants.
+	Also $J = \lambda_1\lambda_2\lambda_3$.
+	
+	The needed derivatives are:
+	\[
+	\frac{\partial \Psi}{\partial I_C} = \frac{\mu}{2}, \qquad \frac{\partial \Psi}{\partial II_C} = 0
+	\]
+	and
+	\[
+	\frac{\partial \Psi}{\partial III_C} = \left( -\frac{\mu}{J} + \lambda \frac{\ln J}{J} \right) \frac{\partial J}{\partial III_C} = \frac{\lambda \ln J - \mu}{2 III_C}
+	\]
+	
+	Substitute them into isotropic stress:
+	\[
+	\boxed{S_{IJ} = \mu\left(\delta_{IJ} - (C^{-1})_{IJ}\right) + \lambda \ln J\, (C^{-1})_{IJ}}
+	\]
+\end{frame}
+
+% =========================================================================
+\section{Linearized Equilibrium Equations}
+% =========================================================================
+
+\subsection{Linearized Internal Virtual Work}
+
+\begin{frame}{Linearization of the Virtual Work}
+	
+	The virtual work principle from Chapter~5 is:
+	\[
+	\delta W(\boldsymbol{\phi}, \delta\mathbf{v}) = \int_v \sigma_{ij}\,\delta d_{ij}\;dv - \int_v f_i\,\delta v_i\;dv - \int_{\partial v} t_i\,\delta v_i\;da = 0.
+	\]
+	
+	This is a \emph{nonlinear} equation in $\boldsymbol{\phi}$ because $\sigma_{ij}$, $\delta d_{ij}$, and the domain $v$ all depend on the unknown configuration. To solve it with Newton-Raphson, we need to linearize: if we move the configuration by a small $\mathbf{u}$, how much is $\delta W$ changing?
+	\[
+	D\delta W(\boldsymbol{\phi}, \delta\mathbf{v})[\mathbf{u}] = \left.\frac{d}{d\epsilon}\right|_{\epsilon=0}\delta W(\boldsymbol{\phi} + \epsilon\mathbf{u},\, \delta\mathbf{v}).
+	\]
+	
+	This linearization is giving us the \textbf{tangent operator}, which after discretization becomes the tangent stiffness matrix $\bK$ in the Newton-Raphson system $\mathbf{K}\mathbf{u} = -\mathbf{R}$.
+	
+	It splits naturally into internal and external parts:
+	\[
+	D\delta W[\mathbf{u}] = D\delta W_{\mathrm{int}}[\mathbf{u}] - D\delta W_{\mathrm{ext}}[\mathbf{u}].
+	\]
+\end{frame}
+
+\begin{frame}{Linearized Internal Virtual Work: Two Parts}
+	
+	The internal virtual work is $\delta W_{\mathrm{int}} = \int_v \sigma_{ij}\,\delta d_{ij}\;dv$. When we linearize it with respect to $\mathbf{u}$, we get two terms:
+	\[
+	\boxed{D\delta W_{\mathrm{int}}(\boldsymbol{\phi}, \delta\mathbf{v})[\mathbf{u}] = \int_v \delta d_{ij}\,c_{ijkl}\,\varepsilon_{kl}\;dv + \int_v \sigma_{ij}\frac{\partial(\delta v_k)}{\partial x_i}\frac{\partial u_k}{\partial x_j}\;dv}
+	\]
+	where $\varepsilon_{kl} = \tfrac{1}{2}\bigl(\frac{\partial u_k}{\partial x_l} + \frac{\partial u_l}{\partial x_k}\bigr)$ is the symmetric gradient of $\mathbf{u}$.
+	
+	\textbf{First integral: Constitutive (material) part:} This is capturing how strain changes are producing stress changes through the material tangent $c_{ijkl}$.
+	
+	\textbf{Second integral: Initial stress (geometric) part:} This is accounting for the effect of the existing stress $\sigma_{ij}$ during the geometry change. This can be negative under compression, and this is leading to buckling.
+\end{frame}
+
+\subsection{Linearized External Virtual Work: Pressure Loading}
+
+\begin{frame}{Surface Pressure: Setup}
+	
+	Let us consider a body with a uniform normal pressure $p$ acting on a surface $a$ with outward normal $n_i$. The traction is $t_i = p\,n_i$, and the external virtual work is:
+	\[
+	\delta W_{\mathrm{ext}}^p(\boldsymbol{\phi}, \delta\mathbf{v}) = \int_a p\,n_i\,\delta v_i\;da.
+	\]
+	
+	Unlike body forces, pressure loading is \textbf{deformation dependent}. Both the area $da$ and normal $n_i$ are changing as the body is deforming. This must contribute to the tangent stiffness.
+	
+	To linearize, we use a surface parameterization $(\xi, \eta)$. The position on the surface is $x_i = x_i(\xi, \eta)$. The tangent vectors are $\frac{\partial x_i}{\partial \xi}$ and $\frac{\partial x_i}{\partial \eta}$, and the oriented area element is:
+	\[
+	n_i\,da = \varepsilon_{ijk}\frac{\partial x_j}{\partial \xi}\frac{\partial x_k}{\partial \eta}\;d\xi\,d\eta.
+	\]
+\end{frame}
+
+\begin{frame}{Pressure Virtual Work in Parameter Plane}
+	
+	If we substitute the expression for $n_i\,da$ into the virtual work, we are getting rid of $n_i$ and $da$ separately:
+	\[
+	\delta W_{\mathrm{ext}}^p(\boldsymbol{\phi}, \delta\mathbf{v}) = \int_{A_\xi} p\,\delta v_i\,\varepsilon_{ijk}\frac{\partial x_j}{\partial \xi}\frac{\partial x_k}{\partial \eta}\;d\xi\,d\eta.
+	\]
+	
+	Or in vector notation using the triple product:
+	\[
+	\delta W_{\mathrm{ext}}^p = \int_{A_\xi} p\,\delta\mathbf{v}\cdot\!\left(\frac{\partial\mathbf{x}}{\partial\xi}\times\frac{\partial\mathbf{x}}{\partial\eta}\right)d\xi\,d\eta.
+	\]
+	
+	Now the only things depending on the displacement are the tangent vectors $\frac{\partial x_i}{\partial\xi}$ and $\frac{\partial x_i}{\partial\eta}$. Their linearizations are simple:
+	\[
+	D\!\left(\frac{\partial x_i}{\partial\xi}\right)[\mathbf{u}] = \frac{\partial u_i}{\partial\xi}, \qquad D\!\left(\frac{\partial x_i}{\partial\eta}\right)[\mathbf{u}] = \frac{\partial u_i}{\partial\eta}.
+	\]
+	
+	We are assuming the pressure $p$ is staying constant (not depending on the deformation).
+\end{frame}
+
+\begin{frame}{Linearization of the Pressure Virtual Work}
+	
+	We apply the product rule to differentiate $\delta\mathbf{v}\cdot\bigl(\frac{\partial\mathbf{x}}{\partial\xi}\times\frac{\partial\mathbf{x}}{\partial\eta}\bigr)$ with respect to $\mathbf{u}$. Since the cross product is linear in each argument:
+	
+	\[
+	D\delta W_{\mathrm{ext}}^p(\boldsymbol{\phi},\delta\mathbf{v})[\mathbf{u}] = \int_{A_\xi}p\left[\frac{\partial\mathbf{x}}{\partial\xi}\cdot\!\left(\frac{\partial\mathbf{u}}{\partial\eta}\times\delta\mathbf{v}\right) - \frac{\partial\mathbf{x}}{\partial\eta}\cdot\!\left(\frac{\partial\mathbf{u}}{\partial\xi}\times\delta\mathbf{v}\right)\right]d\xi\,d\eta.
+	\]
+	
+	In index notation:
+	\[
+	D\delta W_{\mathrm{ext}}^p[\mathbf{u}] = \int_{A_\xi}p\,\varepsilon_{ijk}\left[\frac{\partial x_i}{\partial\xi}\frac{\partial u_j}{\partial\eta}\,\delta v_k - \frac{\partial x_i}{\partial\eta}\frac{\partial u_j}{\partial\xi}\,\delta v_k\right]d\xi\,d\eta.
+	\]
+	
+	This expression is \textbf{not symmetric} in $\mathbf{u}$ and $\delta\mathbf{v}$. Swapping them gives a different result. The discretization gives an unsymmetric tangent matrix contribution.
+\end{frame}
+
+\begin{frame}{Symmetrization of the Pressure Stiffness}
+	
+	For the common case where the boundary $\partial a$ of the loaded surface is having \textbf{fixed or prescribed positions} ($u_i = 0$ and $\delta v_i = 0$ on $\partial a$), we can symmetrize the expression.
+	
+	\textbf{The trick:} We do a cyclic permutation of the triple product and integrate by parts over the parameter domain. This gives an alternative expression:
+	\begin{align*}
+		D\delta W_{\mathrm{ext}}^p[\mathbf{u}] &= \int_{A_\xi}p\left[\frac{\partial\mathbf{x}}{\partial\xi}\cdot\!\left(\frac{\partial\delta\mathbf{v}}{\partial\eta}\times\mathbf{u}\right) - \frac{\partial\mathbf{x}}{\partial\eta}\cdot\!\left(\frac{\partial\delta\mathbf{v}}{\partial\xi}\times\mathbf{u}\right)\right]d\xi\,d\eta \\
+		&\quad+ \oint_{\partial A_\xi}p\,(\mathbf{u}\times\delta\mathbf{v})\cdot\!\left(\nu_\eta\frac{\partial\mathbf{x}}{\partial\xi} - \nu_\xi\frac{\partial\mathbf{x}}{\partial\eta}\right)dl,
+	\end{align*}
+	where $\boldsymbol{\nu} = (\nu_\xi, \nu_\eta)^T$ is the outward normal to $\partial A_\xi$ in the parameter plane.
+	
+	When $u_i = 0$ and $\delta v_i = 0$ on $\partial A_\xi$, the boundary integral is vanishing. Then we get the symmetric form by averaging the two expressions.
+\end{frame}
+
+\begin{frame}{Symmetric Pressure Stiffness: Final Form}
+	
+	Taking half of each expression and adding them:
+	\begin{align*}
+		D\delta W_{\mathrm{ext}}^p[\mathbf{u}] &= \frac{1}{2}\int_{A_\xi}p\,\frac{\partial x_i}{\partial\xi}\,\varepsilon_{ijk}\left[\frac{\partial u_j}{\partial\eta}\,\delta v_k + \frac{\partial(\delta v_j)}{\partial\eta}\,u_k\right]d\xi\,d\eta \\
+		&\quad- \frac{1}{2}\int_{A_\xi}p\,\frac{\partial x_i}{\partial\eta}\,\varepsilon_{ijk}\left[\frac{\partial u_j}{\partial\xi}\,\delta v_k + \frac{\partial(\delta v_j)}{\partial\xi}\,u_k\right]d\xi\,d\eta.
+	\end{align*}
+	
+	Now the symmetry is clear: if we swap $u_j \leftrightarrow \delta v_j$, the integrand is staying the same (using $\varepsilon_{ijk} = -\varepsilon_{ikj}$ and relabeling dummy indices).
+	
+	\vspace{0.15cm}
+	\textbf{Note:} This symmetrization is only working when the boundary of the pressure-loaded surface is fixed. If $\partial a$ is free, we must use the full unsymmetric form.
+\end{frame}
+
+\begin{frame}{Symmetrization Identity Proof}
+	
+	\textbf{Goal.} Starting from the unsymmetric expression, get the alternative form by integration by parts.
+	
+	\textbf{Step 1.} Apply cyclic permutation to each triple product:
+	\[
+	\frac{\partial x_i}{\partial\xi}\,\varepsilon_{ijk}\,\frac{\partial u_j}{\partial\eta}\,\delta v_k = \varepsilon_{ijk}\,\frac{\partial u_j}{\partial\eta}\,\delta v_k\,\frac{\partial x_i}{\partial\xi} = \varepsilon_{jki}\,\delta v_k\,\frac{\partial x_i}{\partial\xi}\,\frac{\partial u_j}{\partial\eta}.
+	\]
+	
+	\textbf{Step 2.} Integrate by parts in $\eta$ on the $\frac{\partial u_j}{\partial\eta}$ term:
+	\[
+	\int_{A_\xi}\frac{\partial}{\partial\eta}\!\left(\delta v_k\,\frac{\partial x_i}{\partial\xi}\,u_j\right)\varepsilon_{jki}\,d\xi\,d\eta = \int_{A_\xi}\varepsilon_{jki}\left[\frac{\partial(\delta v_k)}{\partial\eta}\frac{\partial x_i}{\partial\xi}\,u_j + \delta v_k\frac{\partial^2 x_i}{\partial\xi\partial\eta}\,u_j + \delta v_k\frac{\partial x_i}{\partial\xi}\frac{\partial u_j}{\partial\eta}\right]d\xi\,d\eta.
+	\]
+	
+	\textbf{Step 3.} The left-hand side converts to a boundary integral by the divergence theorem. After doing the same for the $\frac{\partial}{\partial\xi}$ term and using $\frac{\partial^2 x_i}{\partial\xi\partial\eta} = \frac{\partial^2 x_i}{\partial\eta\partial\xi}$ (the mixed-derivative terms are cancelling out), we arrive at the identity from the previous slide. $\qquad\blacksquare$
+\end{frame}
+
+% =========================================================================
+\section{Discretization and Solution}
+% =========================================================================
+
+\subsection{Finite Element Interpolation}
+
+\begin{frame}{Isoparametric Interpolation}
+	One geometry map defines the element.
+	The same shape functions interpolate fields:
+	\[
+	x_i = \sum_{a=1}^{n}N_a\,x_{a,i}, \qquad \delta v_i = \sum_{a=1}^{n}N_a\,\delta v_{a,i}, \qquad u_i = \sum_{a=1}^{n}N_a\,u_{a,i},
+	\]
+	
+	Gradients come from differentiation:
+	\[
+	\frac{\partial(\delta v_i)}{\partial x_j} = \sum_{a=1}^{n}\delta v_{a,i}\,\frac{\partial N_a}{\partial x_j}, \qquad \frac{\partial u_i}{\partial x_j} = \sum_{b=1}^{n}u_{b,i}\,\frac{\partial N_b}{\partial x_j}.
+	\]
+	
+	Then chain rule moves from $\xi_k$ to $x_j$:
+	\[
+	\frac{\partial N_a}{\partial x_j}
+	=
+	\frac{\partial N_a}{\partial \xi_k}\,
+	\frac{\partial \xi_k}{\partial x_j},
+	\qquad
+	J_{kj} = \frac{\partial x_j}{\partial \xi_k}.
+	\]
+	
+	So the Jacobian connects both spaces.
+\end{frame}
+
+\begin{frame}{The Virtual Rate of Deformation and the $B$ Matrix}
+	
+	The virtual rate of deformation $\delta d_{ij} = \tfrac{1}{2}\bigl(\frac{\partial(\delta v_i)}{\partial x_j} + \frac{\partial(\delta v_j)}{\partial x_i}\bigr)$ is interpolated as:
+	\[
+	\delta d_{ij} = \sum_{a=1}^{n}\frac{1}{2}\left(\delta v_{a,i}\frac{\partial N_a}{\partial x_j} + \delta v_{a,j}\frac{\partial N_a}{\partial x_i}\right).
+	\]
+	
+	In Voigt notation, we collect the six independent components into a vector $\delta\mathbf{d} = [\delta d_{11},\,\delta d_{22},\,\delta d_{33},\,2\delta d_{12},\,2\delta d_{13},\,2\delta d_{23}]^T$, and write it as:
+	\[
+	\delta\mathbf{d} = \sum_{a=1}^{n}\mathbf{B}_a\,\delta\mathbf{v}_a,
+	\]
+	where $\mathbf{B}_a$ is the $6\times 3$ strain-displacement matrix built from $\frac{\partial N_a}{\partial x_j}$. The symmetric gradient $\varepsilon_{ij}$ of $\mathbf{u}$ has the same interpolation: $\boldsymbol{\varepsilon} = \sum_{b=1}^{n}\mathbf{B}_b\,\mathbf{u}_b$.
+	
+	$\mathbf{B}_a$ is the key matrix in element-level computations. It is connecting nodal quantities to the local strain field.
+\end{frame}
+
+\subsection{Constitutive Component of the Tangent Matrix}
+
+\begin{frame}{Constitutive Tangent: Indicial Derivation}
+	
+	The constitutive part of the linearized internal virtual work for element $(e)$, linking nodes $a$ and $b$, is:
+	\[
+	D\delta W_c^{(e)}(\boldsymbol{\phi},\,N_a\delta\mathbf{v}_a)[N_b\mathbf{u}_b] = \int_{v^{(e)}}\frac{1}{2}\bigl(\delta v_{a,i}\tfrac{\partial N_a}{\partial x_j} + \delta v_{a,j}\tfrac{\partial N_a}{\partial x_i}\bigr)\,c_{ijkl}\,\frac{1}{2}\bigl(u_{b,k}\tfrac{\partial N_b}{\partial x_l} + u_{b,l}\tfrac{\partial N_b}{\partial x_k}\bigr)\;dv.
+	\]
+	
+	Using the minor symmetries $c_{ijkl} = c_{jikl} = c_{ijlk}$, this is simplifying to:
+	\[
+	D\delta W_c^{(e)} = \delta v_{a,i}\left(\int_{v^{(e)}}\frac{\partial N_a}{\partial x_j}\,c_{ijkl}\,\frac{\partial N_b}{\partial x_l}\;dv\right)u_{b,k}.
+	\]
+	
+	\textbf{Proof.} When we expand the product of the two symmetric brackets, we get four cross-terms. Each one is giving $\frac{\partial N_a}{\partial x_j}\,c_{ijkl}\,\frac{\partial N_b}{\partial x_l}\,\delta v_{a,i}\,u_{b,k}$ after relabeling dummy indices and using the minor symmetries. Factor: $\tfrac{1}{2}\cdot\tfrac{1}{2}\cdot 4 = 1$. $\;\blacksquare$
+	
+	So the \textbf{constitutive tangent} is:
+	\[
+	\boxed{[K_{c,ab}^{(e)}]_{ik} = \int_{v^{(e)}}\sum_{j,l=1}^{3}\frac{\partial N_a}{\partial x_j}\,c_{ijkl}\,\frac{\partial N_b}{\partial x_l}\;dv, \qquad i,k = 1,2,3}
+	\]
+\end{frame}
+
+\begin{frame}{Proof of the Simplification via Minor Symmetries}
+	
+	\textbf{Goal.} Show that $\tfrac{1}{2}(\delta v_{a,i}\frac{\partial N_a}{\partial x_j} + \delta v_{a,j}\frac{\partial N_a}{\partial x_i})\,c_{ijkl}\,\tfrac{1}{2}(u_{b,k}\frac{\partial N_b}{\partial x_l} + u_{b,l}\frac{\partial N_b}{\partial x_k}) = \delta v_{a,i}\frac{\partial N_a}{\partial x_j}\,c_{ijkl}\,\frac{\partial N_b}{\partial x_l}\,u_{b,k}$.
+	
+	\textbf{Step 1.} Expand the product into four terms:
+	\begin{align*}
+		&\phantom{{}={}} \tfrac{1}{4}\,\delta v_{a,i}\frac{\partial N_a}{\partial x_j}\,c_{ijkl}\,u_{b,k}\frac{\partial N_b}{\partial x_l}
+		+ \tfrac{1}{4}\,\delta v_{a,i}\frac{\partial N_a}{\partial x_j}\,c_{ijkl}\,u_{b,l}\frac{\partial N_b}{\partial x_k} \\
+		&+ \tfrac{1}{4}\,\delta v_{a,j}\frac{\partial N_a}{\partial x_i}\,c_{ijkl}\,u_{b,k}\frac{\partial N_b}{\partial x_l}
+		+ \tfrac{1}{4}\,\delta v_{a,j}\frac{\partial N_a}{\partial x_i}\,c_{ijkl}\,u_{b,l}\frac{\partial N_b}{\partial x_k}.
+	\end{align*}
+	
+	\textbf{Step 2.} In the second term, relabel $k\leftrightarrow l$ and use $c_{ijlk} = c_{ijkl}$. In the third, relabel $i\leftrightarrow j$ and use $c_{jikl} = c_{ijkl}$. In the fourth, relabel both. Each term is becoming the same as the first one.
+	
+	\textbf{Step 3.} Four identical terms adding up: $4\times\tfrac{1}{4} = 1$ times the first:
+	\[
+	\delta v_{a,i}\frac{\partial N_a}{\partial x_j}\,c_{ijkl}\frac{\partial N_b}{\partial x_l}\,u_{b,k}. \qquad\blacksquare
+	\]
+\end{frame}
+
+\begin{frame}{Constitutive Tangent: Matrix Form (1/2)}
+	
+	We can rewrite the indicial expression in matrix form. If we are using $\boldsymbol{\varepsilon} = \sum_{b=1}^{n}\mathbf{B}_b\,\mathbf{u}_b$, the constitutive part is becoming:
+	\[
+	D\delta W_c(\boldsymbol{\phi},\delta\mathbf{v})[\mathbf{u}] = \int_v \delta\mathbf{d}^T\,\mathbf{D}\,\boldsymbol{\varepsilon}\;dv,
+	\]
+	where $\mathbf{D}$ is the $6\times 6$ spatial constitutive matrix built from $c_{ijkl}$. The symmetries of $c_{ijkl}$ are making $\mathbf{D}$ symmetric:
+	\[
+	\mathbf{D} = \begin{pmatrix} c_{1111} & c_{1122} & c_{1133} & c_{1112} & c_{1113} & c_{1123} \\ & c_{2222} & c_{2233} & c_{2212} & c_{2213} & c_{2223} \\ & & c_{3333} & c_{3312} & c_{3313} & c_{3323} \\ & & & c_{1212} & c_{1213} & c_{1223} \\ & \mathrm{sym.} & & & c_{1313} & c_{1323} \\ & & & & & c_{2323}\end{pmatrix}
+	\]
+	
+	\end{frame}
+
+\begin{frame}{Constitutive Tangent: Matrix Form (2/2)}
+	
+The element constitutive tangent matrix linking nodes $a$ and $b$ is:
+	\[
+	\boxed{\mathbf{K}_{c,ab}^{(e)} = \int_{v^{(e)}}\mathbf{B}_a^T\,\mathbf{D}\,\mathbf{B}_b\;dv}
+	\]
+	This looks exactly like the linear elastic stiffness $\int\bB^T\bD\bB\,dv$, except now $\bB$ and $\bD$ are evaluated in the current configuration.
+\end{frame}
+
+\begin{frame}{Neo-Hookean Constitutive Matrix}
+	
+	For a compressible neo-Hookean material, at the initial configuration ($\bF = \bI$, $J = 1$), the spatial elasticity tensor is reducing to $c_{ijkl} = \lambda\,\delta_{ij}\delta_{kl} + \mu(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk})$. The constitutive matrix looks like:
+	\[
+	\mathbf{D} = \begin{pmatrix} \lambda' + 2\mu' & \lambda' & \lambda' & 0 & 0 & 0 \\ \lambda' & \lambda' + 2\mu' & \lambda' & 0 & 0 & 0 \\ \lambda' & \lambda' & \lambda' + 2\mu' & 0 & 0 & 0 \\ 0 & 0 & 0 & \mu' & 0 & 0 \\ 0 & 0 & 0 & 0 & \mu' & 0 \\ 0 & 0 & 0 & 0 & 0 & \mu' \end{pmatrix}
+	\]
+	where $\lambda' = \lambda/J$ and $\mu' = (\mu - \lambda\ln J)/J$.
+	
+	At $J = 1$, we get $\lambda' = \lambda$ and $\mu' = \mu$, which is the standard linear elastic matrix. The $1/J$ and $\ln J/J$ corrections are encoding the geometric nonlinearity of the neo-Hookean model.
+\end{frame}
+
+\subsection{Initial Stress Component of the Tangent Matrix}
+
+\begin{frame}{Initial Stress (Geometric) Tangent: Derivation}
+	
+	The second term in the linearized internal virtual work involves the existing stress $\sigma_{ij}$:
+	\[
+	D\delta W_\sigma(\boldsymbol{\phi},\delta\mathbf{v})[\mathbf{u}] = \int_v \sigma_{ij}\frac{\partial(\delta v_k)}{\partial x_i}\frac{\partial u_k}{\partial x_j}\;dv.
+	\]
+	
+	If we substitute the FE interpolations $\frac{\partial(\delta v_k)}{\partial x_i} = \sum_a \delta v_{a,k}\frac{\partial N_a}{\partial x_i}$ and $\frac{\partial u_k}{\partial x_j} = \sum_b u_{b,k}\frac{\partial N_b}{\partial x_j}$:
+	\[
+	D\delta W_\sigma^{(e)} = \sum_{a,b}\delta v_{a,k}\left(\int_{v^{(e)}}\frac{\partial N_a}{\partial x_i}\,\sigma_{ij}\,\frac{\partial N_b}{\partial x_j}\;dv\right)u_{b,k}.
+	\]
+	
+	\textbf{Notice:} The integral is a \textbf{scalar}. The factor $\delta v_{a,k}\,u_{b,k}$ tells us the $3\times 3$ submatrix is proportional to $\delta_{km}$.
+\end{frame}
+
+\begin{frame}{Initial Stress Tangent: Final Form}
+	
+	From the derivation, the element initial stress tangent matrix is:
+	\[
+	D\delta W_\sigma^{(e)}(\boldsymbol{\phi},\,N_a\delta\mathbf{v}_a)[N_b\mathbf{u}_b] = \delta v_{a,k}\,[K_{\sigma,ab}^{(e)}]_{km}\,u_{b,m},
+	\]
+	where:
+	\[
+	\boxed{[K_{\sigma,ab}^{(e)}]_{km} = \left(\int_{v^{(e)}}\sum_{i,j=1}^{3}\frac{\partial N_a}{\partial x_i}\,\sigma_{ij}\,\frac{\partial N_b}{\partial x_j}\;dv\right)\delta_{km}, \qquad k,m = 1,2,3}
+	\]
+	
+	In matrix form:
+	\[
+	\mathbf{K}_{\sigma,ab}^{(e)} = \left(\int_{v^{(e)}}\nabla N_a \cdot \boldsymbol{\sigma}\,\nabla N_b\;dv\right)\mathbf{I},
+	\]
+	where $\nabla N_a = (\frac{\partial N_a}{\partial x_1},\frac{\partial N_a}{\partial x_2},\frac{\partial N_a}{\partial x_3})^T$ and $\mathbf{I}$ is the $3\times 3$ identity.
+	
+	\vspace{0.15cm}
+	The $(\text{scalar})\times\mathbf{I}$ structure means all three displacement components are coupled equally by the geometric stiffness.
+\end{frame}
+
+\begin{frame}{Physical Interpretation of the Two Tangent Parts}
+	
+	\renewcommand{\arraystretch}{1.5}
+	\begin{center}
+	\begin{tabular}{lcc}
+		\hline
+		& \textbf{Constitutive} $\bK_c$ & \textbf{Initial stress} $\bK_\sigma$ \\
+		\hline
+		Depends on & Material tangent $c_{ijkl}$ & Current stress $\sigma_{ij}$ \\
+		Captures & Strain $\to$ stress changes & Geometry change under existing stress \\
+		Linear analog & $\int\bB^T\bD\bB\;dv$ & (no linear analog) \\
+		Buckling? & No & Yes (compressive $\sigma \to$ negative $\bK_\sigma$) \\
+		\hline
+	\end{tabular}
+	\end{center}
+	
+	\vspace{0.2cm}
+	$\bK_c$ is the direct generalization of the linear elastic stiffness to nonlinear. $\bK_\sigma$ is responsible for \textbf{buckling}: compressive stresses can make the total tangent matrix singular.
+\end{frame}
+
+\subsection{External Force Component}
+
+\begin{frame}{Pressure Stiffness: Discretization}
+	
+	Going back to the symmetrized pressure linearization from Chapter~8, we now discretize using the isoparametric surface interpolation $x_i(\xi,\eta) = \sum_{a=1}^{n}N_a\,x_{a,i}$.
+	
+	The contribution from surface element $(e)$ linking nodes $a$ and $b$ is:
+	\[
+	D\delta W_{\mathrm{ext}}^{p(e)}(\boldsymbol{\phi},\,N_a\delta\mathbf{v}_a)[N_b\mathbf{u}_b] = (\delta v_{a,i}\,\varepsilon_{ijk}\,u_{b,j})\,k_{p,ab,k} = \delta\mathbf{v}_a\cdot\mathbf{K}_{p,ab}^{(e)}\,\mathbf{u}_b,
+	\]
+	where the pressure stiffness coefficients $k_{p,ab,k}$ are:
+	\[
+	k_{p,ab,k} = \frac{1}{2}\int_{A_\xi}p\,\frac{\partial x_k}{\partial\xi}\!\left(\frac{\partial N_a}{\partial\eta}N_b - \frac{\partial N_b}{\partial\eta}N_a\right)d\xi\,d\eta - \frac{1}{2}\int_{A_\xi}p\,\frac{\partial x_k}{\partial\eta}\!\left(\frac{\partial N_a}{\partial\xi}N_b - \frac{\partial N_b}{\partial\xi}N_a\right)d\xi\,d\eta.
+	\]
+	
+	The $3\times 3$ tangent submatrix is built using the alternating tensor:
+	\[
+	\boxed{[K_{p,ab}^{(e)}]_{ij} = \sum_{k=1}^{3}\varepsilon_{ijk}\,k_{p,ab,k}, \qquad i,j = 1,2,3}
+	\]
+	
+	This $[K_{p,ab}^{(e)}]_{ij}$ is antisymmetric in $i,j$ for each $(a,b)$ pair, but the full assembled matrix is symmetric after summing over all node pairs.
+\end{frame}
+
+\begin{frame}{Symmetry Properties of the Pressure Stiffness}
+	
+	There is a nice property: $k_{p,aa,k} = 0$ for any node $a$. This is because the terms are canceling each other.
+	
+	\textbf{Proof.} Setting $b = a$ in the expression for $k_{p,ab,k}$:
+	\[
+	k_{p,aa,k} = \frac{1}{2}\int_{A_\xi}p\,\frac{\partial x_k}{\partial\xi}\underbrace{\left(\frac{\partial N_a}{\partial\eta}N_a - \frac{\partial N_a}{\partial\eta}N_a\right)}_{=\,0}d\xi\,d\eta - (\text{similarly zero}) = 0. \qquad\blacksquare
+	\]
+	
+	So $\mathbf{K}_{p,aa}^{(e)} = \mathbf{0}$: there is no self-stiffness from pressure loading. The pressure stiffness is only coming from coupling between \emph{different} nodes. This makes sense: if we translate a flat element uniformly, the normal is not changing, so there is no stiffness.
+\end{frame}
+
+\subsection{Assembly of the Tangent Matrix}
+
+\begin{frame}{Element Tangent Matrix}
+	
+	The total element tangent matrix linking nodes $a$ and $b$ within element $(e)$ is just adding up all three contributions:
+	\[
+	\boxed{\mathbf{K}_{ab}^{(e)} = \mathbf{K}_{c,ab}^{(e)} + \mathbf{K}_{\sigma,ab}^{(e)} - \mathbf{K}_{p,ab}^{(e)}}
+	\]
+	
+	In index notation:
+	\[
+	[K_{ab}^{(e)}]_{ij} = \int_{v^{(e)}}\sum_{k,l}\frac{\partial N_a}{\partial x_k}\,c_{ikjl}\,\frac{\partial N_b}{\partial x_l}\;dv + \left(\int_{v^{(e)}}\sum_{k,l}\frac{\partial N_a}{\partial x_k}\,\sigma_{kl}\,\frac{\partial N_b}{\partial x_l}\;dv\right)\delta_{ij} - [K_{p,ab}^{(e)}]_{ij}.
+	\]
+	
+	The minus sign before $\mathbf{K}_{p,ab}^{(e)}$ is because the pressure is an \emph{external} force: in the Newton-Raphson system $D\delta W_{\mathrm{int}} - D\delta W_{\mathrm{ext}} = 0$, the external part enters with a negative sign.
+	
+	Each $\mathbf{K}_{ab}^{(e)}$ is a $3\times 3$ matrix (in 3D). The total linearized virtual work for the element is $D\delta W^{(e)} = \delta\mathbf{v}_a\cdot\mathbf{K}_{ab}^{(e)}\,\mathbf{u}_b$.
+\end{frame}
+
+\begin{frame}{Global Assembly}
+	
+	The global tangent stiffness matrix $\bK$ is assembled from element contributions using the standard FE assembly. Three stages:
+	
+	\textbf{Stage (i): Element overlap.} For a given node pair $(a,b)$, we sum over all elements $e = 1,\ldots,m_{a,b}$ that contain both $a$ and $b$:
+	\[
+	\mathbf{K}_{ab} = \sum_{e=1}^{m_{a,b}}\mathbf{K}_{ab}^{(e)}.
+	\]
+	
+	\textbf{Stage (ii): Row assembly.} For a given node $a$, we sum contributions from all nodes $b = 1,\ldots,n_a$ connected to $a$:
+	\[
+	D\delta W(\boldsymbol{\phi},\,N_a\delta\mathbf{v}_a)[\mathbf{u}] = \sum_{b=1}^{n_a}\delta\mathbf{v}_a\cdot\mathbf{K}_{ab}\,\mathbf{u}_b.
+	\]
+	
+	\textbf{Stage (iii): Full assembly.} Sum over all nodes $a = 1,\ldots,N$:
+	\[
+	D\delta W(\boldsymbol{\phi},\delta\mathbf{v})[\mathbf{u}] = \sum_{a=1}^{N}\sum_{b=1}^{n_a}\delta\mathbf{v}_a\cdot\mathbf{K}_{ab}\,\mathbf{u}_b = \delta\mathbf{v}^T\mathbf{K}\mathbf{u}.
+	\]
+\end{frame}
+
+\begin{frame}{The Global Tangent Matrix}
+	
+	The assembled global tangent stiffness matrix has a block structure:
+	\[
+	\mathbf{K} = \begin{pmatrix} \mathbf{K}_{11} & \mathbf{K}_{12} & \cdots & \mathbf{K}_{1N} \\ \mathbf{K}_{21} & \mathbf{K}_{22} & \cdots & \mathbf{K}_{2N} \\ \vdots & \vdots & \ddots & \vdots \\ \mathbf{K}_{N1} & \mathbf{K}_{N2} & \cdots & \mathbf{K}_{NN}\end{pmatrix},
+	\]
+	where each $\mathbf{K}_{ab}$ is a $3\times 3$ submatrix and $N$ is the total number of nodes. The global matrix is $3N\times 3N$.
+	
+	\vspace{0.15cm}
+	\textbf{Symmetry.} The major symmetry of $c_{ijkl}$ is making $\bK_{c,ab} = \bK_{c,ba}^T$. The initial stress matrix is also symmetric because $\sigma_{ij} = \sigma_{ji}$. The pressure matrix is symmetric after assembly when the boundary is closed. So $\bK = \bK^T$.
+	
+	\vspace{0.15cm}
+	The Newton-Raphson iteration at step $k$ solves:
+	\[
+	\boxed{\mathbf{K}(\mathbf{x}_k)\,\Delta\mathbf{u} = -\mathbf{R}(\mathbf{x}_k), \qquad \mathbf{x}_{k+1} = \mathbf{x}_k + \Delta\mathbf{u}}
+	\]
+	With a consistent tangent (the one we derived), this is converging quadratically.
+\end{frame}
+
+\begin{frame}{Proof: Symmetry of the Initial Stress Tangent}
+	
+	\textbf{Claim.} $[K_{\sigma,ab}^{(e)}]_{km} = [K_{\sigma,ba}^{(e)}]_{mk}$.
+	
+	\textbf{Proof.} From the definition:
+	\[
+	[K_{\sigma,ab}^{(e)}]_{km} = \left(\int_{v^{(e)}}\frac{\partial N_a}{\partial x_i}\,\sigma_{ij}\,\frac{\partial N_b}{\partial x_j}\;dv\right)\delta_{km}.
+	\]
+	
+	If we swap $a\leftrightarrow b$ and $k\leftrightarrow m$:
+	\[
+	[K_{\sigma,ba}^{(e)}]_{mk} = \left(\int_{v^{(e)}}\frac{\partial N_b}{\partial x_i}\,\sigma_{ij}\,\frac{\partial N_a}{\partial x_j}\;dv\right)\delta_{mk}.
+	\]
+	
+	Since $\sigma_{ij} = \sigma_{ji}$, we can relabel $i\leftrightarrow j$ in the integral:
+	\[
+	\int_{v^{(e)}}\frac{\partial N_b}{\partial x_i}\,\sigma_{ij}\,\frac{\partial N_a}{\partial x_j}\;dv = \int_{v^{(e)}}\frac{\partial N_b}{\partial x_j}\,\sigma_{ji}\,\frac{\partial N_a}{\partial x_i}\;dv = \int_{v^{(e)}}\frac{\partial N_a}{\partial x_i}\,\sigma_{ij}\,\frac{\partial N_b}{\partial x_j}\;dv.
+	\]
+	
+	And $\delta_{km} = \delta_{mk}$, so $[K_{\sigma,ab}^{(e)}]_{km} = [K_{\sigma,ba}^{(e)}]_{mk}$. $\qquad\blacksquare$
+\end{frame}
+
+\end{document}

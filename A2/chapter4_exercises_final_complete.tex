@@ -1,0 +1,214 @@
+\documentclass[12pt,a4paper]{article}
+
+% ========== PACKAGES ==========
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning,calc,3d}
+
+% ========== PAGE SETUP ==========
+\geometry{margin=2.5cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1em}
+\linespread{1.3}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textit{Full Solution Set}}
+\fancyhead[R]{\textit{Bonet \& Wood Ch 4 Exercises 1-6}}
+\fancyfoot[C]{\thepage}
+
+% ========== CUSTOM COMMANDS ==========
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\tens}[1]{\bm{#1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\parder}[2]{\frac{\partial #1}{\partial #2}}
+
+\begin{document}
+
+\begin{center}
+    \LARGE\textbf{Lineer Olmayan Surekli Ortamlar Mekanigi: \\ Egzersizlerin Tam Analitik Cozumleri (1-6)}\\[1em]
+    \large\textit{Detayli Matematiksel Ispatlar ve Gorsellestirme}\\[0.5em]
+    \today
+\end{center}
+
+\vspace{1cm}
+\hrule
+\vspace{1cm}
+
+\section{Egzersiz 1: Tek Eksenli Gerinim Olculeri}
+
+\textbf{Soru:} Tek eksenli gerinim durumu icin Muhendislik, Green ve Almansi gerinimlerini uzama orani $\lambda$ cinsinden ifade edin ve kucuk gerinim limitinde ($\lambda \to 1$) esitlendiklerini gosterin.
+
+\textbf{Analitik Cozum:}
+
+Tek eksenli deformasyonda deformasyon gradyani $\tens{F} = \text{diag}[\lambda, 1, 1]$ seklindedir. Uzama orani $\lambda = l/L$ olarak tanimlanir.
+
+\textbf{1. Muhendislik Gerinimi ($\varepsilon_E$):}
+Tanim geregi boydaki goreceli degisimdir:
+\begin{equation}
+    \varepsilon_E = \frac{l - L}{L} = \frac{l}{L} - 1 = \lambda - 1.
+\end{equation}
+
+\textbf{2. Green (Lagrangian) Gerinimi ($\varepsilon_G$):}
+Enerji eslenigi 2. Piola-Kirchhoff gerilmesi olan bu gerinim, karesel boy farklari uzerinden tanimlanir:
+\begin{equation}
+    \varepsilon_G = \frac{l^2 - L^2}{2L^2} = \frac{1}{2} \left[ \left(\frac{l}{L}\right)^2 - 1 \right] = \frac{1}{2} (\lambda^2 - 1).
+\end{equation}
+
+\textbf{3. Almansi (Eulerian) Gerinimi ($\varepsilon_A$):}
+Uzaysal konfigurasyonda tanimli olan bu gerinim:
+\begin{equation}
+    \varepsilon_A = \frac{l^2 - L^2}{2l^2} = \frac{1}{2} \left[ 1 - \left(\frac{L}{l}\right)^2 \right] = \frac{1}{2} (1 - \lambda^{-2}).
+\end{equation}
+
+\textbf{Kucuk Gerinim Limiti:}
+Kucuk gerinimler icin $\lambda = 1 + \varepsilon$ yazalim ($\varepsilon \ll 1$).
+\begin{itemize}
+    \item $\varepsilon_E = (1+\varepsilon) - 1 = \varepsilon$.
+    \item $\varepsilon_G = \frac{1}{2}((1+\varepsilon)^2 - 1) = \frac{1}{2}(1 + 2\varepsilon + \varepsilon^2 - 1) \approx \varepsilon$.
+    \item $\varepsilon_A = \frac{1}{2}(1 - (1+\varepsilon)^{-2}) \approx \frac{1}{2}(1 - (1 - 2\varepsilon)) = \varepsilon$.
+\end{itemize}
+Sonuc olarak $\lim_{\varepsilon \to 0} \varepsilon_E = \lim_{\varepsilon \to 0} \varepsilon_G = \lim_{\varepsilon \to 0} \varepsilon_A = \varepsilon$.
+
+\section{Egzersiz 2: Artimsal Deformasyon Gradyani}
+
+\textbf{Soru:} $t$ ve $t+\Delta t$ anlarindaki deformasyon gradyanlari $\tens{F}_t$ ve $\tens{F}_{t+\Delta t}$ ise, artimsal deformasyon gradyaninin $\Delta\tens{F} = \tens{F}_{t+\Delta t} \tens{F}_t^{-1}$ oldugunu gosterin.
+
+\textbf{Analitik Cozum:}
+
+Surekli ortamlar mekaniginde hareket, bir malzeme noktasinin konumu $\vect{x}$'in referans konumu $\vect{X}$'e bagliligi olarak ifade edilir.
+\begin{equation}
+    d\vect{x}_t = \tens{F}_t d\vect{X}, \quad d\vect{x}_{t+\Delta t} = \tens{F}_{t+\Delta t} d\vect{X}.
+\end{equation}
+Burada $d\vect{X}$ zamandan bagimsizdir. Ilk denklemden $d\vect{X}$'i cekelim (tersini alarak):
+\begin{equation}
+    d\vect{X} = \tens{F}_t^{-1} d\vect{x}_t.
+\end{equation}
+Bunu ikinci denkleme yerlestirelim:
+\begin{equation}
+    d\vect{x}_{t+\Delta t} = \tens{F}_{t+\Delta t} (\tens{F}_t^{-1} d\vect{x}_t) = (\tens{F}_{t+\Delta t} \tens{F}_t^{-1}) d\vect{x}_t.
+\end{equation}
+Artimsal deformasyon gradyani $\Delta\tens{F}$, tanimi geregi $d\vect{x}_{t+\Delta t} = \Delta\tens{F} d\vect{x}_t$ oldugundan:
+\begin{equation}
+    \Delta\tens{F} = \tens{F}_{t+\Delta t} \tens{F}_t^{-1}.
+\end{equation}
+
+\section{Egzersiz 3: Alan Orani (Area Ratio)}
+
+\textbf{Soru:} Nanson formulunu kullanarak $\frac{da}{dA} = J \sqrt{\vect{N} \cdot \tens{C}^{-1} \vect{N}}$ oldugunu ispatlayin.
+
+\textbf{Analitik Cozum:}
+
+Nanson formulu: $da \, \vect{n} = J \tens{F}^{-T} (\vect{N} dA)$.
+Esitligin her iki yaninin karesini (ic carpimini) alalim:
+\begin{equation}
+    (da)^2 (\underbrace{\vect{n} \cdot \vect{n}}_{1}) = J^2 (dA)^2 (\tens{F}^{-T}\vect{N}) \cdot (\tens{F}^{-T}\vect{N}).
+\end{equation}
+Vektor cebri kurali $(\tens{A}\vect{u})\cdot\vect{v} = \vect{u}\cdot(\tens{A}^T\vect{v})$ kullanilirsa:
+\begin{align}
+    (\tens{F}^{-T}\vect{N}) \cdot (\tens{F}^{-T}\vect{N}) &= \vect{N} \cdot [(\tens{F}^{-T})^T (\tens{F}^{-T})] \vect{N} \\
+    &= \vect{N} \cdot [\tens{F}^{-1} \tens{F}^{-T}] \vect{N} \\
+    &= \vect{N} \cdot [(\tens{F}^T \tens{F})^{-1}] \vect{N} \\
+    &= \vect{N} \cdot \tens{C}^{-1} \vect{N}.
+\end{align}
+Sonuc olarak:
+\begin{equation}
+    \left(\frac{da}{dA}\right)^2 = J^2 (\vect{N} \cdot \tens{C}^{-1} \vect{N}) \implies \frac{da}{dA} = J \sqrt{\vect{N} \cdot \tens{C}^{-1} \vect{N}}.
+\end{equation}
+
+\section{Egzersiz 5: Polar Ayrisim Diyagrami}
+
+\textbf{Soru:} $d\vect{x} = \tens{V}(\tens{R} d\vect{X})$ denklemini yorumlayan bir diyagram ciziniz. (Sol Polar Ayrisim).
+
+Bu ayrisim, deformasyonun kinematik olarak once bir rijit cisim donmesi ($\tens{R}$), ardindan uzaysal eksenlerde bir uzama ($\tens{V}$) seklinde gerceklestigini ifade eder.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.4, >=latex]
+
+    % --- Konfigurasyon 1: Baslangic (Time = 0) ---
+    \coordinate (O) at (0,0);
+    \draw[->, thick] (O) -- (2,0) node[right] {$\vect{N}_1$};
+    \draw[->, thick] (O) -- (0,2) node[above] {$\vect{N}_2$};
+    
+    % Vektor dX
+    \draw[->, very thick, blue] (O) -- (1.5, 0.8) node[midway, above left] {$d\vect{X}$};
+    \node at (0, -0.5) [below] {Reference $\vect{X}$};
+
+    % --- Donusum Oku (R) ---
+    \draw[->, thick, bend left=30] (2.2, 1) to node[above] {$\tens{R}$} (5.8, 1);
+
+    % --- Konfigurasyon 2: Ara Durum (Rotated) ---
+    \begin{scope}[xshift=8cm]
+        \coordinate (o) at (0,0);
+        
+        % Triad n (Donmus Eksenler) - 30 derece donmus
+        \draw[->, thick] (o) -- (1.732, 1) node[right] {$\vect{n}_1 = \tens{R}\vect{N}_1$};
+        \draw[->, thick] (o) -- (-1, 1.732) node[above] {$\vect{n}_2 = \tens{R}\vect{N}_2$};
+        
+        % Donmus Vektor RdX
+        % (1.5, 0.8) -> 30 deg rot -> x=0.89, y=1.44
+        \draw[->, thick, purple, dashed] (o) -- (0.89, 1.44) node[midway, left] {$\tens{R}d\vect{X}$};
+        
+        % Son Vektor dx = V(RdX)
+        % n1 yonunde 1.5, n2 yonunde 0.5 uzama (V'nin ozdegerleri)
+        % RdX bilesenleri N sisteminde (1.5, 0.8) idi.
+        % dx = 1.5*1.5*n1 + 0.5*0.8*n2 = 2.25*n1 + 0.4*n2
+        % n1=(0.866, 0.5), n2=(-0.5, 0.866)
+        % dx = (1.95 + (-0.2), 1.125 + 0.346) = (1.75, 1.47)
+        \coordinate (dx) at (1.75, 1.47);
+        \draw[->, very thick, red] (o) -- (dx) node[midway, right] {$d\vect{x}$};
+        
+        % Izdusumler (Vektorel bilesenler)
+        \draw[dashed, red] (dx) -- ($(o)!(dx)!(1.732, 1)$) node[midway, right] {};
+        \coordinate (proj_n1) at ($(o)!(dx)!(1.732, 1)$);
+        \draw[dashed, red] (o) -- (proj_n1) node[pos=0.7, below right] {\small $\lambda_1 (d\vect{X}\cdot\vect{N}_1)$};
+        
+        \node at (0, -0.5) [below] {Spatial $\vect{x}$};
+        
+        \node at (-3, 2) [draw, fill=white] {$\impliedby \tens{V}$ (Stretch)};
+    \end{scope}
+
+\end{tikzpicture}
+\end{center}
+
+\section{Egzersiz 6: Sifir Uzama Kosulu (Zero Extension)}
+
+\textbf{Soru:} Bir elementsel malzeme vektoru $d\vect{X} = \vect{N} dL$'nin boyunun degismemesi (zero extension) kosulunun $\vect{N} \cdot \tens{C} \vect{N} = 1$ oldugunu gosteriniz.
+
+\textbf{Analitik Cozum:}
+
+Deformasyon oncesi karesel uzunluk:
+\begin{equation}
+    dL^2 = d\vect{X} \cdot d\vect{X}.
+\end{equation}
+
+Deformasyon sonrasi karesel uzunluk $dl^2$:
+\begin{align}
+    dl^2 &= d\vect{x} \cdot d\vect{x} \\
+         &= (\tens{F}d\vect{X}) \cdot (\tens{F}d\vect{X}) \\
+         &= d\vect{X} \cdot (\tens{F}^T \tens{F} d\vect{X}) \\
+         &= d\vect{X} \cdot \tens{C} d\vect{X}.
+\end{align}
+
+"Sifir uzama" kosulu, uzunlugun degismemesi anlamina gelir, yani $dl = dL$ veya $dl^2 = dL^2$.
+Yukaridaki esitlige $d\vect{X} = dL \vect{N}$ koyalim:
+\begin{equation}
+    dl^2 = (dL \vect{N}) \cdot \tens{C} (dL \vect{N}) = dL^2 (\vect{N} \cdot \tens{C} \vect{N}).
+\end{equation}
+Eger $dl^2 = dL^2$ ise:
+\begin{equation}
+    dL^2 = dL^2 (\vect{N} \cdot \tens{C} \vect{N}).
+\end{equation}
+$dL \neq 0$ oldugu icin sadelesir ve istenen kosul elde edilir:
+\begin{equation}
+    \boxed{\vect{N} \cdot \tens{C} \vect{N} = 1}
+\end{equation}
+Bu denklem, deformasyon altinda boyu sabit kalan malzeme liflerinin yonlerini ($\vect{N}$) tanimlayan kuadratik bir formdur.
+
+\end{document}

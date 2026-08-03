@@ -1,0 +1,84 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{graphicx}
+\geometry{a4paper, margin=1in}
+
+\begin{document}
+
+\section*{Problem 14-8 Analysis}
+
+\subsection*{1. Input Data}
+
+\textbf{Nodes:}
+\[ 1(0,0), 2(2,0), 3(4,0), 4(2,2), 5(0,2) \]
+
+\textbf{Coordinates ($XY$):}
+\[
+XY = \begin{bmatrix}
+0.0 & 0.0 \\
+2.0 & 0.0 \\
+4.0 & 0.0 \\
+2.0 & 2.0 \\
+0.0 & 2.0
+\end{bmatrix} \quad
+NC = \begin{bmatrix}
+1 & 2 \\
+2 & 3 \\
+4 & 3 \\
+2 & 4 \\
+1 & 4 \\
+5 & 4
+\end{bmatrix} \quad
+BC = \begin{bmatrix}
+1 & 1 & 1 \\
+5 & 1 & 1
+\end{bmatrix}
+\]
+
+\textbf{External Forces ($FEXT$):}
+\[
+FEXT = \begin{bmatrix}
+3 & 0 & -30000
+\end{bmatrix}
+\]
+
+\subsection*{2. Exact Solution (Direct Stiffness Method)}
+
+\textbf{Reactions:}
+\[ R_1 = (60.00, 30.00) \text{ kN}, \quad R_5 = (-60.00, 0.00) \text{ kN} \]
+
+\textbf{Requested Values:}
+\begin{itemize}
+    \item \textbf{Vertical Displacement at Joint 2:} $u_{2y} = -0.966 \text{ mm}$ ($\downarrow$)
+    \item \textbf{Force in Member 5 (1-4):} $F_5 = 42.43 \text{ kN (C)}$
+\end{itemize}
+
+\subsection*{3. Element Forces Table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{llcc}
+\toprule
+\textbf{Member} & \textbf{Nodes} & \textbf{Force (kN)} & \textbf{State} \\
+\midrule
+1 & 1-2 & 30.00 & C \\
+2 & 2-3 & 30.00 & C \\
+3 & 4-3 & 42.43 & T \\
+4 & 2-4 & 0.00 & - \\
+5 & 1-4 & 42.43 & C \\
+6 & 5-4 & 60.00 & T \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{ch14p8_deformed.png}
+    \caption{Deformed Shape of Truss 14-8}
+    \label{fig:deformed}
+\end{figure}
+
+\end{document}

@@ -1,0 +1,111 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{tikz}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,calc}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=0.55cm,y=0.55cm,line cap=round,line join=round,
+  >={Latex[length=2.4mm,width=1.5mm]},
+  faceMid/.style  ={fill=gray!20},
+  faceTop/.style  ={fill=gray!28},
+  faceFront/.style={fill=gray!16},
+  faceFix/.style  ={fill=blue!18},
+  facePull/.style ={fill=red!16},
+  faceHole/.style ={fill=gray!12},
+  meshline/.style ={draw=black!58,line width=0.20pt},
+  loadarr/.style  ={draw=red!75!black,line width=0.85pt,
+                    -{Latex[length=2.4mm,width=1.5mm]}},
+  fixarr/.style   ={draw=blue!70!black,line width=0.85pt,
+                    -{Latex[length=2.4mm,width=1.5mm]}},
+  fixHash/.style  ={draw=blue!70!black,line width=0.55pt},
+  ax/.style       ={draw=black,line width=0.7pt,
+                    -{Latex[length=2.4mm,width=1.5mm]}},
+  lab/.style      ={font=\small,inner sep=1pt}]
+
+  % --- the body, mesh, and connectivity ---------------------------------
+  \input{iso_data.tex}
+
+  % helper: cabinet projection of a 3D point (x,y,z)
+  % screen_u = x + 0.43301 z;  screen_v = y + 0.25 z
+  % (matches build_iso_data.py exactly)
+
+  % ---- prescribed displacement arrows on the loaded face x = 5 ---------
+  % a few representative (5, y, z) points
+  \foreach \y/\z in {-0.6/0.5, -0.6/3.5, -0.6/6.5, -0.6/9.5,
+                     -2.0/0.5, -2.0/3.5, -2.0/6.5, -2.0/9.5,
+                     -3.4/0.5, -3.4/3.5, -3.4/6.5, -3.4/9.5,
+                     -4.4/0.5, -4.4/3.5, -4.4/6.5, -4.4/9.5}{
+    \pgfmathsetmacro{\uu}{5.0 + 0.43301*\z}
+    \pgfmathsetmacro{\vv}{\y  + 0.25000*\z}
+    \draw[loadarr] (\uu,\vv) -- ++(0.95,0.18);
+  }
+
+  % ---- ENCASTRE indication on the (hidden) face x = 0 ------------------
+  % blue hash-marks along the back-left edge to mark the encastre face
+  \foreach \z in {0.5,1.5,2.5,3.5,4.5,5.5,6.5,7.5,8.5,9.5}{
+    \pgfmathsetmacro{\uu}{0 + 0.43301*\z}
+    \pgfmathsetmacro{\vv}{0 + 0.25*\z}
+    \draw[fixHash] (\uu,\vv) -- ++(-0.55,-0.10);
+  }
+  \foreach \z in {0.5,1.5,2.5,3.5,4.5,5.5,6.5,7.5,8.5,9.5}{
+    \pgfmathsetmacro{\uu}{0 + 0.43301*\z}
+    \pgfmathsetmacro{\vv}{-5 + 0.25*\z}
+    \draw[fixHash] (\uu,\vv) -- ++(-0.55,-0.10);
+  }
+
+  % ENCASTRE label, anchored to the left of the body
+  \pgfmathsetmacro{\uEnc}{0 + 0.43301*5}
+  \pgfmathsetmacro{\vEnc}{-2.5 + 0.25*5}
+  \node[lab,blue!70!black,anchor=east] at (\uEnc-0.95,\vEnc)
+    {\textsc{Encastre} ($x = 0$)};
+
+  % loaded face label
+  \pgfmathsetmacro{\uPul}{5 + 0.43301*10}
+  \pgfmathsetmacro{\vPul}{-2.5 + 0.25*10}
+  \node[lab,red!70!black,anchor=west,align=left] at (\uPul+0.55,\vPul-0.40)
+    {loaded face $x = 5$\\$u_x = 2,\ u_y = 1$};
+
+  % ---- the through-thickness hole rim (z = 0 opening, visible) ----------
+  \draw[draw=black!90,line width=0.55pt]
+    plot[domain=0:360,smooth cycle,samples=80]
+    ({2.5 + 0.5*cos(\x)},{-2.5 + 0.5*sin(\x)});
+
+  \node[lab,anchor=south,fill=white,inner sep=0.5pt] at (2.5,-1.92)
+    {\scriptsize hole, $r = 0.5$};
+
+  % ---- block edges (overdraw on top of the mesh fills for crispness) ---
+  % front face z = 0
+  \draw[draw=black!88,line width=0.45pt]
+    (0,0) -- (5,0) -- (5,-5) -- (0,-5) -- cycle;
+  % top edges of loaded and front faces meeting along x = 5
+  \draw[draw=black!88,line width=0.45pt]
+    (5,0)  -- ({5+4.3301},{0+2.5});
+  \draw[draw=black!88,line width=0.45pt]
+    (5,-5) -- ({5+4.3301},{-5+2.5});
+  % the y = 0 face edges going back
+  \draw[draw=black!88,line width=0.45pt]
+    (0,0) -- ({0+4.3301},{0+2.5});
+  % back edge of y = 0 face
+  \draw[draw=black!88,line width=0.45pt]
+    ({0+4.3301},{0+2.5}) -- ({5+4.3301},{0+2.5});
+  % back edge of x = 5 face
+  \draw[draw=black!88,line width=0.45pt]
+    ({5+4.3301},{0+2.5}) -- ({5+4.3301},{-5+2.5});
+
+  % ---- coordinate triad ------------------------------------------------
+  \coordinate (Otri) at (-1.5,-6.20);
+  \draw[ax] (Otri) -- ++(1.0,0)        node[right,lab]{$x$};
+  \draw[ax] (Otri) -- ++(0,1.0)        node[above,lab]{$y$};
+  \draw[ax] (Otri) -- ++({0.43301*1.0},{0.25*1.0})
+                                       node[above right,lab]{$z$};
+  \node[lab,anchor=north east] at (Otri) {$O$};
+
+  % ---- dimension labels ------------------------------------------------
+  \node[lab,anchor=north]      at (2.5,-5.10)             {$5$};
+  \node[lab,anchor=west]       at ({5+0.16},-2.5)         {$5$};
+  \node[lab,anchor=north west] at ({5+0.43301*5+0.10},
+                                   {-5+0.25*5-0.10})      {$10$};
+
+\end{tikzpicture}
+\end{document}

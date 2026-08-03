@@ -1,0 +1,51 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{figure-common.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round,>=Latex,
+  every node/.style={font=\small}]
+\path[use as bounding box] (0.72,0.52) rectangle (7.48,6.78);
+
+\coordinate (O)  at (4.10,0.96);
+\coordinate (p)  at (4.10,3.18);
+\coordinate (q)  at (6.15,3.82);
+\coordinate (dv) at (2.48,3.54);
+
+% Angular velocity axis
+\draw[black,line width=0.72pt] (O) -- (p);
+\draw[arr] (p) -- ++(0,3.32) node[above] {$\boldsymbol{\omega}$};
+
+% Rotation plane ellipse.
+\fill[gray!6] (p) ellipse[x radius=2.30,y radius=0.50];
+% Back half: dashed
+\draw[gray!56,dash pattern=on 3.2pt off 2.2pt,line width=0.64pt]
+  ($(p)+(-2.30,0)$)
+  arc[start angle=180,end angle=360,x radius=2.30,y radius=0.50];
+% Front half: solid
+\draw[gray!56,line width=0.66pt]
+  ($(p)+(2.30,0)$)
+  arc[start angle=0,end angle=180,x radius=2.30,y radius=0.50];
+
+% Relative position vector dx  (p -> q)
+\draw[thinarr] (p) -- (q);
+\node[lab] at (5.32,3.42) {$d\bm x$};
+
+% Relative velocity dv = omega x dx
+\draw[thinarr] (p) -- (dv);
+\node[lab,align=left] at (1.92,4.02)
+  {$d\bm v=\boldsymbol{\omega}\times d\bm x$};
+
+% Particle markers
+\fill[dot]  (p) circle (1.30pt);
+\node[lab]  at ($(p)+(0.30,-0.30)$) {$p$};
+\draw[black,line width=0.64pt] (q) circle (1.48pt);
+\node[lab]  at ($(q)+(0.28,0.30)$)  {$q$};
+
+% Rotation arc at q showing direction of circular motion
+% Arc: starts lower-right of q, sweeps counter-clockwise (upward-leftward)
+\draw[black!68,line width=0.64pt,
+      -{Latex[length=2.3mm,width=1.40mm]}]
+  (6.62,3.28) arc[start angle=8,end angle=100,radius=0.84];
+
+\end{tikzpicture}
+\end{document}

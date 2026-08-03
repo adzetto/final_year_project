@@ -1,0 +1,155 @@
+\documentclass[12pt,a4paper]{article}
+
+% ========== PACKAGES ==========
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning,calc,decorations.markings}
+
+% ========== PAGE SETUP ==========
+\geometry{margin=2.5cm}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{1em}
+\linespread{1.3}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textit{Mathematical Analysis}}
+\fancyhead[R]{\textit{Bonet \& Wood Ch 4 Exercises 1-6}}
+\fancyfoot[C]{\thepage}
+
+% ========== CUSTOM COMMANDS ==========
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\tens}[1]{\bm{#1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\parder}[2]{\frac{\partial #1}{\partial #2}}
+
+\begin{document}
+
+\begin{center}
+    \LARGE\textbf{Lineer Olmayan Surekli Ortamlar Mekanigi: \\ Egzersizlerin Analitik ve Tensorel Cozumleri (1-6)}\\[1em]
+    \large\textit{Bonet \& Wood, Bolum 4}\\[0.5em]
+    \today
+\end{center}
+
+\vspace{1cm}
+
+Bu dokuman, 4. bolumdeki egzersizlerin (1-6) cozumlerini, detayli matematiksel turetimler ve gorsel aciklamalarla sunmaktadir.
+
+% ... (Onceki Egzersiz 1, 2, 3, 4 metinleri buraya gelecek, asagida sadece yeni kisimlar ve ozet gosterilmistir) ...
+
+% ==============================================================================
+\section{Egzersiz 5: Sol Kutupsal Ayrisim ($\tens{F}=\tens{V}\tens{R}$) Diyagrami}
+% ==============================================================================
+
+Soru, $d\vect{x} = \tens{V}(\tens{R} d\vect{X})$ denklemini yorumlayan bir diyagram cizilmesini istemektedir. Bu denklem, deformasyonun kinematik olarak iki adimda gerceklestigini ifade eder:
+\begin{enumerate}
+    \item \textbf{Rijit Cisim Donmesi:} Malzeme vektoru $d\vect{X}$, once $\tens{R}$ ortogonal tensoru ile dondurulur. Bu islem sonucu elde edilen vektor $\tens{R}d\vect{X}$, baslangic vektoru ile ayni boydadir ancak yonu degismistir. Bu ara konfigurasyon, uzaysal koordinat sistemindeki asal gerilme eksenlerine hizalanmayi saglar.
+    \item \textbf{Saf Uzama (Stretch):} Dondurulmus vektor, $\tens{V}$ (Sol Cauchy-Green Uzama Tensoru) ile carpilarak uzatilir veya kisaltilir. $\tens{V}$ simetrik ve pozitif tanimli oldugu icin, bu islem cismi asal eksenleri boyunca cekistirir.
+\end{enumerate}
+
+Asagidaki diyagram bu sureci gorsellestirmektedir:
+
+\begin{center}
+\begin{tikzpicture}[scale=1.3, >=latex]
+    % --- Konfigurasyon 1: Reference (Material) ---
+    \node (P) at (0,0) [circle, fill=black, inner sep=1.5pt, label=below:$P$] {};
+    % Cisim: Daire
+    \draw [thick, fill=blue!5] (0,0) circle (1cm);
+    \node at (0,-1.5) {Referans: $d\vect{X}$};
+    
+    % Vektor dX
+    \draw [->, extremely thick, blue] (0,0) -- (0.707, 0.707) node [midway, above left] {$d\vect{X}$};
+
+    % --- Konfigurasyon 2: Rotated (Intermediate) ---
+    \begin{scope}[xshift=4.5cm]
+        % Cisim: Daire (Donme sekli degistirmez)
+        % Vektor 45 derece daha donmus olsun
+        \draw [thick, dashed, fill=gray!5] (0,0) circle (1cm);
+        \node (P_rot) at (0,0) [circle, fill=black, inner sep=1.5pt] {};
+        
+        \node at (0,-1.5) {Donmus: $\tens{R}d\vect{X}$};
+        
+        % Donmus vektor (90 dereceye geldi diyelim, R = 45 deg donme)
+        \draw [->, extremely thick, purple] (0,0) -- (0, 1.0) node [midway, left] {};
+    \end{scope}
+
+    % --- Konfigurasyon 3: Current (Spatial) ---
+    \begin{scope}[xshift=9cm]
+        % Cisim: Elips (V ile uzama)
+        % x ekseninde 1.5, y ekseninde 0.8 uzama olsun
+        \draw [thick, fill=red!5] (0,0) ellipse (0.7cm and 1.3cm);
+        \node (p) at (0,0) [circle, fill=black, inner sep=1.5pt, label=below:$p$] {};
+        
+        \node at (0,-1.5) {Guncel: $d\vect{x} = \tens{V}(\tens{R}d\vect{X})$};
+        
+        % Son vektor (Vektor de donustu)
+        \draw [->, extremely thick, red] (0,0) -- (0, 1.3) node [midway, left] {$d\vect{x}$};
+    \end{scope}
+
+    % --- Oklar (Mapping) ---
+    \draw [->, thick, bend left=30] (0.8, 1.2) to node [above] {$\tens{R}$ (Rotasyon)} (3.7, 1.2);
+    \draw [->, thick, bend left=30] (5.3, 1.2) to node [above] {$\tens{V}$ (Uzama)} (8.2, 1.2);
+    
+    % Global F oku
+    \draw [->, very thick, bend right=30] (1, -0.5) to node [below] {$\tens{F} = \tens{V}\tens{R}$} (8, -0.5);
+
+\end{tikzpicture}
+\end{center}
+
+Sekilde goruldugu uzere, $\tens{R}$ islemi daireyi daire olarak birakirken (sadece icindeki cizgiler doner), $\tens{V}$ islemi daireyi elipse donusturerek sekil degisimini gerceklestirir.
+
+% ==============================================================================
+\section{Egzersiz 6: Sifir Uzama Kosulu (Zero Extension Condition)}
+% ==============================================================================
+
+\textbf{Soru:} Bir elementsel malzeme vektoru $d\vect{X} = \vect{N} dL$'nin "sifir uzama" (zero extension) gostermesi icin sartin $\vect{N} \cdot \tens{C} \vect{N} = 1$ olmasi gerektigini gosteriniz. Burada $\tens{C} = \tens{F}^T \tens{F}$.
+
+\textbf{Cozum:}
+
+Deformasyonun temel tanimindan baslayalim. Bir malzeme vektoru $d\vect{X}$, deformasyon gradyani $\tens{F}$ ile uzaysal vektor $d\vect{x}$'e donusur:
+\begin{equation}
+    d\vect{x} = \tens{F} d\vect{X}.
+\end{equation}
+
+Bu vektorlerin uzunluklarinin karesi sirasiyla $dL^2$ ve $dl^2$ olsun. Skaler carpim tanimi geregi:
+\begin{equation}
+    dL^2 = d\vect{X} \cdot d\vect{X}, \quad dl^2 = d\vect{x} \cdot d\vect{x}.
+\end{equation}
+
+Guncel uzunlugun karesini, referans vektor cinsinden ifade edelim:
+\begin{align}
+    dl^2 &= (\tens{F} d\vect{X}) \cdot (\tens{F} d\vect{X}) \\
+         &= d\vect{X} \cdot (\tens{F}^T \tens{F} d\vect{X}) \quad \text{(Transpoz ozelligi)} \\
+         &= d\vect{X} \cdot \tens{C} d\vect{X}.
+\end{align}
+Burada $\tens{C} = \tens{F}^T \tens{F}$, Sag Cauchy-Green deformasyon tensorudur.
+
+Soruda verilen $d\vect{X} = \vect{N} dL$ ifadesini yerine koyalim. $\vect{N}$, vektoruun yonunu gosteren birim vektordur ($\vect{N} \cdot \vect{N} = 1$).
+\begin{align}
+    dl^2 &= (\vect{N} dL) \cdot \tens{C} (\vect{N} dL) \\
+         &= dL^2 (\vect{N} \cdot \tens{C} \vect{N}).
+\end{align}
+
+Uzama orani (stretch) $\lambda$, son boyun ilk boya orani olarak tanimlanir ($\lambda = dl/dL$). Yukaridaki denklemden:
+\begin{equation}
+    \lambda^2 = \left(\frac{dl}{dL}\right)^2 = \vect{N} \cdot \tens{C} \vect{N}.
+\end{equation}
+
+"Sifir uzama" (zero extension) kavrami, vektorun boyunun degismemesi demektir. Yani:
+\begin{equation}
+    dl = dL \quad \Rightarrow \quad \lambda = 1 \quad \Rightarrow \quad \lambda^2 = 1.
+\end{equation}
+
+Bu kosulu $\lambda^2$ denklemine uyguladigimizda:
+\begin{equation}
+    \vect{N} \cdot \tens{C} \vect{N} = 1
+\end{equation}
+sonucuna ulasilir. Bu denklem, deformasyon altinda boyu degismeyen malzeme liflerinin yonlerini ($\vect{N}$) tanimlar. Geometrik olarak bu, $\tens{C}$ tensorunun tanimladigi elipsoid uzerinde, orijinden uzakligi 1 birim olan noktalarin yeridir.
+
+\end{document}

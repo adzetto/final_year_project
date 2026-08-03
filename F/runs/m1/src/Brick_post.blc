@@ -1,0 +1,7 @@
+       integer maxel
+       parameter(maxel=250000) 
+
+       real*8 Brick_stress(maxel,8,6)
+       integer nbel       
+
+       COMMON/Brick_post/Brick_stress, nbel

@@ -1,0 +1,266 @@
+================================================================================
+ME / CE 402 FINAL YEAR PROJECT - REPORT PLAN
+Implementation of a 3D Hyperelastic User Element (UEL) in Abaqus
+================================================================================
+
+PROJECT IN ONE LINE
+-------------------
+A user-defined 8-node hexahedral (brick) finite element with finite-strain
+hyperelastic material laws, written in Fortran for Abaqus, verified against
+Abaqus' built-in C3D8 + *Hyperelastic, neo hooke on a 3D block-with-hole
+tension/biaxial test (val.xlsx).
+
+PRIMARY REFERENCE
+-----------------
+Bonet & Wood, "Nonlinear Continuum Mechanics for Finite Element Analysis",
+2nd Edition (Cambridge University Press). Chapter mapping shown next to each
+section. Notation in the report follows the presentation.tex slides
+(Presentation/ folder), which themselves follow the book.
+
+
+================================================================================
+CHAPTER 1 - INTRODUCTION                                              [B&W Ch.1]
+================================================================================
+Goal: a very general opening - why we care, where the project sits.
+Keep this short and audience-friendly (no derivations).
+
+1.1  Why nonlinear analysis?
+     - large rotations, large strains, geometry-dependent equilibrium
+     - examples: forging, buckling, soft tissue, rubber components
+1.2  Sources of nonlinearity
+     - material vs. geometric; this work focuses on geometric + hyperelastic
+1.3  Failure of small-strain theory
+     - rigid-rotation thought experiment (-100% strain paradox, slide 5)
+1.4  Project objectives
+     - implement a 3D UEL with finite-strain kinematics
+     - support compressible Neo-Hookean (and St. Venant-Kirchhoff for contrast)
+     - verify against Abaqus C3D8 element
+1.5  Organization of the report
+
+
+================================================================================
+CHAPTER 2 - MATHEMATICAL PRELIMINARIES                               [B&W Ch.2]
+================================================================================
+Goal: collect, in one place, the index notation and tensor calculus that the
+rest of the report leans on. Mirrors the "Mathematical Preliminaries" section
+of presentation.tex and the corresponding chapter of Bonet & Wood.
+This chapter is reference material - it is OK to be terse and use bullet form.
+
+2.1  Index and direct notation
+     - Einstein summation, free vs. dummy indices
+     - Kronecker delta d_ij, Levi-Civita symbol e_ijk
+     - row/column vs. component convention used in the report
+
+2.2  Vector and tensor algebra
+     - dot, cross, dyadic (tensor) product u (x) v
+     - 2nd-order tensors as linear maps; trace, determinant, inverse
+     - double contraction A : B = A_ij B_ij
+     - 4th-order tensors and their minor / major symmetries
+
+2.3  Eigenvalues, spectral decomposition, polar decomposition (statement)
+     - symmetric positive-definite tensors -> real positive eigenvalues
+     - F = R U = V R (used later in kinematics)
+
+2.4  Tensor analysis (calculus)
+     - gradient, divergence, curl in material and spatial frames
+     - directional derivative D f(x)[u]  (the Newton-Raphson workhorse)
+     - chain rule for tensor functions, product rule for det and inverse
+     - Gauss / divergence theorem (used for going strong -> weak form)
+
+2.5  Voigt notation
+     - 6-vector form of symmetric 2nd-order tensors
+     - 6x6 form of 4th-order tensors with minor symmetry
+     - the exact map used in the code (voigt_ij in brick_element.for)
+
+
+================================================================================
+CHAPTER 3 - NONLINEAR CONTINUUM MECHANICS BACKGROUND               [B&W Ch.3-5]
+================================================================================
+Goal: minimum theoretical toolkit needed before the implementation.
+Stay general; details that are not used in the implementation can be cited.
+
+3.1  Kinematics                                                       [B&W Ch.4]
+     - deformation map phi, material X / spatial x
+     - deformation gradient F = dx/dX, Jacobian J = det F
+     - polar decomposition F = R U = V R (mention only)
+     - left/right Cauchy-Green tensors b = F F^T, C = F^T F
+     - Green-Lagrange strain E = 1/2 (C - I)
+
+3.2  Stress measures                                                  [B&W Ch.5]
+     - Cauchy sigma (spatial)
+     - Kirchhoff tau = J*sigma
+     - 1st Piola-Kirchhoff P (two-point)
+     - 2nd Piola-Kirchhoff S (material)
+     - push-forward / pull-back relations
+
+3.3  Equilibrium equations
+     - strong form in current configuration: div(sigma) + f = 0
+     - symmetry of sigma from angular momentum balance
+
+
+================================================================================
+CHAPTER 4 - CONSTITUTIVE LAWS: ISOTROPIC HYPERELASTICITY              [B&W Ch.6]
+================================================================================
+Goal: derive what is implemented in src/material_laws.for.
+
+4.1  Fundamental concepts
+     - work conjugacy summary table (slide "Summary of Work-Conjugate Pairs")
+     - hyperelasticity: existence of a strain energy Psi(C); S = 2 dPsi/dC
+     - isotropy: Psi depends only on invariants (I_C, II_C, III_C)
+     - spatial elasticity tensor and its push-forward from material c_IJKL
+
+4.2  Compressible Neo-Hookean (the model used in verification)
+     - energy: Psi = (mu/2)(I_C - 3) - mu*ln(J) + (lambda/2)(ln J)^2
+     - derivation of Cauchy stress:
+         sigma = (mu/J)(b - I) + (lambda*ln J / J) * I
+     - derivation of spatial tangent c_spatial:
+         c_ijkl = (lambda/J) d_ij d_kl
+                + ((mu - lambda*ln J)/J) (d_ik d_jl + d_il d_jk)
+     - implementation -> subroutine neo_hookean (material_laws.for, MATID=1)
+
+4.3  Companion models implemented (for completeness, brief)
+     - St. Venant-Kirchhoff: Lagrangian S, c_mat, then push-forward
+       implementation -> subroutine st_venant (MATID=2)
+     - Abaqus-style decoupled volumetric/deviatoric Neo-Hookean
+       (used to match the *Hyperelastic, neo hooke card form)
+       implementation -> subroutine neo_hookean_abaqus (MATID=3)
+     - REMARK: model selection through JPROPS(1) read in main.for
+
+
+================================================================================
+CHAPTER 5 - VIRTUAL WORK PRINCIPLE AND LINEARIZATION                  [B&W Ch.8]
+================================================================================
+Goal: get from the strong form to the spatial linearized integral form
+that the element loops actually evaluate.
+
+5.1  Derivation of the integral (weak) form
+     - multiply div(sigma)+f=0 by virtual velocity, integrate by parts
+     - result: int(sigma:delta_d) dv = int(f.delta_v) dv + int(t.delta_v) da
+     - material form using S and dot E (mention only - not used numerically)
+
+5.2  Linearization of the spatial form (this is the form used)
+     - Newton-Raphson: K du = -R
+     - two contributions to the internal tangent:
+         (a) constitutive part:   delta_d : c_spatial : epsilon(u)
+         (b) initial-stress part: sigma : (grad delta_v)^T (grad u)
+     - REMARK: external loads are pure displacement BC in our verification,
+       so no follower-force / pressure stiffness is needed (cite slides for
+       completeness only)
+
+
+================================================================================
+CHAPTER 6 - DISCRETIZATION AND SOLUTION ALGORITHM                     [B&W Ch.9]
+================================================================================
+Goal: turn Chapter 5 into the code in src/.
+
+6.1  Element type and shape functions
+     - 8-node trilinear hexahedron (C3D8 / user element type "U1")
+     - shape function gradients dN/dxi  -> subroutine dN_dxi
+     - 2x2x2 Gauss quadrature, 8 points at +/- 1/sqrt(3), weights = 1
+       -> subroutine gauss_pts
+     - reference Jacobian J0 = dX/dxi, inverse for material gradient dN/dX
+     - spatial gradient dN/dx = F^{-T} dN/dX
+
+6.2  Element-level kernel  (src/brick_element.for : elem_calc)
+     - build F at each Gauss point from current nodal coordinates
+     - call material law -> sigma, c_spatial
+     - assemble Voigt B^T (24 x 6) and D matrix (6 x 6)
+     - internal force vector:    f^e = sum_gp ( wt * detJ0 * detF ) B^T * sigma6
+     - material stiffness:        K_c = sum_gp ( ... ) B^T D B
+     - geometric (initial-stress) stiffness:
+        K_sigma_(a,b) = sum_gp ( dN_a/dx_i * sigma_ij * dN_b/dx_j ) * I_3x3
+
+6.3  Newton-Raphson solution algorithm (general, no Abaqus-specific details)
+     - global residual R = f_int - f_ext
+     - tangent K = K_c + K_sigma (here pure-displacement, no K_p)
+     - convergence criterion (force/energy/displacement); reference Ch.5
+
+6.4  Abaqus UEL interface and integration
+     - UEL signature (RHS, AMATRX, SVARS, U, DU, COORDS, ...)
+       implementation -> SUBROUTINE UEL in src/main.for
+     - LFLAGS(3) routing for residual / stiffness assembly modes
+     - properties: PROPS = (mu, lambda), JPROPS(1) = MATID
+     - visualization trick: dummy C3D8 overlay elements (Material-1, E ~ 1e-16)
+       sharing the same nodes as the U1 elements; UEL stores stresses in a
+       common block (src/Brick_post.blc) and UVARM (src/UVARM.for) copies them
+       into UVARM(1..6) on the dummy elements so Abaqus/CAE shows S11..S23.
+     - input deck wiring: includes/elements_c3d8.inp (1..3680) and
+       includes/elements_u1.inp (3681..7360) -> see modelUEL.inp
+
+
+================================================================================
+CHAPTER 7 - VERIFICATION AND CASE STUDIES                       [B&W Ch.8 ex.]
+================================================================================
+Goal: prove the UEL is correct.
+
+7.1  Verification problem: 3D block with cylindrical hole
+     - geometry: 4452 nodes, 3680 elements, square plate w/ central hole, 3D
+       (see includes/nodes.inp, includes/elements_c3d8.inp)
+     - boundary conditions:
+         * BC_FIX_FACE  -> ENCASTRE
+         * BC_PULL_FACE -> u_x = 2.0, u_y = 1.0  (large biaxial pull)
+     - material: Neo-Hookean, mu = 76923.077, lambda = 115384.615
+     - solver: nlgeom = YES, 200 increments, full Newton
+
+7.2  Reference job: same model with built-in C3D8 + *Hyperelastic, neo hooke
+     - input file: modelABQ.inp (the C10 / D1 form is matched analytically to
+       the same mu, lambda used by the UEL)
+
+7.3  Comparison
+     - reaction-force vs. time (i.e. vs. applied displacement) curves
+     - data: val.xlsx (col 1-2 = ABQ, col 3-4 = UEL, 201 increments)
+     - typical relative error ~ 0.1-0.2 % through the entire load history
+       (e.g. at t = 1.0: F_ABQ = 3.390e6, F_UEL = 3.395e6)
+     - plot: overlay both curves; second plot of relative error vs. time
+     - sanity checks: stress field on dummy overlay (UVARM) vs. C3D8 S output
+
+7.4  Discussion
+     - sources of small differences (decoupled vol/dev split in Abaqus
+       *Hyperelastic vs. our coupled Neo-Hookean form -> already addressed by
+       neo_hookean_abaqus, MATID=3)
+     - mesh convergence (optional, if there is time)
+     - performance note (UEL vs. C3D8 wall-clock)
+
+
+================================================================================
+CHAPTER 8 - CONCLUSIONS AND FUTURE WORK
+================================================================================
+8.1  Summary of contributions
+     - working 3D finite-strain UEL with three material models
+     - clean separation: kinematics (brick_element.for) vs. material laws
+       (material_laws.for) -> easy to extend
+     - visualization workflow via overlay dummies + UVARM
+8.2  Limitations
+     - displacement BC only; no follower pressure
+     - no nearly-incompressible / mixed (u-p) formulation
+     - no plasticity
+8.3  Future work
+     - add anisotropic / fiber-reinforced models
+     - add finite-strain plasticity (multiplicative F = F^e F^p)
+     - mixed formulation / B-bar for incompressibility
+
+
+================================================================================
+APPENDICES
+================================================================================
+A.  Index notation and tensor identities used (cross-ref to slides)
+B.  Voigt convention used in the code (k <-> ij map in voigt_ij)
+C.  Build / run instructions (Abaqus + Intel Fortran), file structure
+D.  Source code listings
+     - main.for, brick_element.for, material_laws.for,
+       UVARM.for, Brick_post.blc
+E.  Input decks (modelUEL.inp, modelABQ.inp) - relevant excerpts only
+
+
+================================================================================
+WRITING NOTES
+================================================================================
+*  Keep theory short whenever the implementation does not use it (e.g. spin
+   tensor, Lie derivative, follower pressure linearization). Cite the
+   presentation slide / book section instead of re-deriving.
+*  Every theoretical block must end with one line "implemented in <file>:
+   <subroutine>" so the link between report and code is always visible.
+*  Keep the same notation as the slides: bold capitals for tensors, F, C, b,
+   sigma, S, Psi.
+*  Verification chapter is the deliverable that proves correctness - put
+   the load-displacement plot on the title page or in the abstract.

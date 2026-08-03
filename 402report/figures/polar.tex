@@ -1,0 +1,87 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{figure-common.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round,>=Latex,
+  every node/.style={font=\small},
+  block/.style={draw=black,line width=0.88pt,fill=gray!9},
+  ghostblock/.style={draw=black!44,line width=0.48pt,dash pattern=on 3pt off 2pt},
+  diag/.style={draw=black,line width=0.52pt},
+  fibre/.style={draw=black,line width=0.50pt}]
+\path[use as bounding box] (0.18,0.00) rectangle (13.65,7.25);
+
+\newcommand{\stateblock}[6]{%
+  \begin{scope}[shift={(#1,#2)},rotate=#5]
+    \fill[black!5] (-#3/2+0.12,-#4/2-0.10) rectangle (#3/2+0.12,#4/2-0.10);
+    \path[block] (-#3/2,-#4/2) rectangle (#3/2,#4/2);
+    \draw[diag] (-#3/2,-#4/2) -- (#3/2,#4/2);
+    \draw[fibre] (-#3/2,0) -- (#3/2,0);
+    \coordinate (#6-w) at (-#3/2,0);
+    \coordinate (#6-e) at (#3/2,0);
+    \coordinate (#6-n) at (0,#4/2);
+    \coordinate (#6-s) at (0,-#4/2);
+    \coordinate (#6-nw) at (-#3/2,#4/2);
+    \coordinate (#6-ne) at (#3/2,#4/2);
+    \coordinate (#6-sw) at (-#3/2,-#4/2);
+    \coordinate (#6-se) at (#3/2,-#4/2);
+  \end{scope}%
+}
+
+% Four states. The final state is exactly the stretched block rotated.
+\stateblock{1.55}{3.62}{1.50}{1.50}{0}{A}
+\stateblock{6.15}{5.52}{2.72}{1.08}{0}{B}
+\stateblock{6.15}{1.68}{1.50}{1.50}{34}{C}
+\stateblock{11.55}{3.62}{2.72}{1.08}{34}{D}
+
+\node[lab] at (1.55,2.46) {$\Omega_0$};
+\node[lab] at (6.15,6.25) {$\bm U\Omega_0$};
+\node[lab] at (6.98,0.60) {$\bm R\Omega_0$};
+\node[lab] at (12.34,2.84) {$\Omega_t$};
+
+% Faint construction frames make the two equivalent paths easier to compare.
+\draw[ghostblock] (4.79,4.98) rectangle (7.51,6.06);
+\begin{scope}[shift={(11.25,3.55)},rotate=30]
+  \draw[ghostblock] (-1.29,-0.53) rectangle (1.29,0.53);
+\end{scope}
+
+% A faint undeformed frame at the rotated-bottom state clarifies that C is rotation only.
+\begin{scope}[shift={(6.15,1.68)}]
+  \draw[ghostblock] (-0.75,-0.75) rectangle (0.75,0.75);
+\end{scope}
+
+% Upper path: U then R.
+\draw[maparrow]
+  ($(A-ne)+(0.08,0.04)$)
+  to[out=28,in=184]
+  node[pos=0.40,above left=2pt] {$\bm U$}
+  ($(B-w)+(0.00,0.10)$);
+\draw[maparrow]
+  ($(B-e)+(0.12,0.02)$)
+  to[out=-6,in=156]
+  node[pos=0.58,above right=2pt] {$\bm R$}
+  ($(D-nw)+(-0.08,0.06)$);
+
+% Lower path: R then V.
+\draw[maparrow]
+  ($(A-se)+(0.04,-0.04)$)
+  to[out=-34,in=180]
+  node[pos=0.40,below left=2pt] {$\bm R$}
+  ($(C-w)+(-0.04,0.00)$);
+\draw[maparrow]
+  ($(C-e)+(0.08,0.06)$)
+  to[out=16,in=-156]
+  node[pos=0.62,below right=2pt] {$\bm V$}
+  ($(D-sw)+(-0.08,-0.06)$);
+
+% Direct composite map, kept light and separated from the two factor paths.
+\draw[dasharr]
+  ($(A-e)+(0.10,0.06)$)
+  to[out=2,in=180]
+  node[pos=0.50,above=3pt] {$\bm F$}
+  ($(D-w)+(-0.24,0.00)$);
+
+\node[lab] at (3.92,6.62) {$\bm F=\bm R\bm U$};
+\node[lab] at (3.84,0.32) {$\bm F=\bm V\bm R$};
+
+\end{tikzpicture}
+\end{document}

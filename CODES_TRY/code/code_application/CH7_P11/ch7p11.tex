@@ -1,0 +1,105 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{graphicx}
+\geometry{a4paper, margin=1in}
+
+\begin{document}
+
+\section*{Problem 7-11 Analysis}
+
+\subsection*{1. Input Data}
+
+\textbf{Nodes:}
+\[ 1(A), 2(B), 3(F), 4(C), 5(E), 6(D) \]
+
+\textbf{Coordinates ($XY$):}
+\[
+XY = \begin{bmatrix}
+0.0 & 0.0 \\
+1.5 & 0.0 \\
+0.0 & 2.0 \\
+1.5 & 2.0 \\
+0.0 & 4.0 \\
+1.5 & 4.0
+\end{bmatrix} \quad NC = \begin{bmatrix}
+1 & 2 \\
+3 & 4 \\
+5 & 6 \\
+1 & 3 \\
+3 & 5 \\
+2 & 4 \\
+4 & 6 \\
+1 & 4 \\
+3 & 2 \\
+3 & 6 \\
+5 & 4
+\end{bmatrix} \quad BC = \begin{bmatrix}
+1 & 1 & 1 \\
+2 & 0 & 1
+\end{bmatrix} \quad (\text{Node, } u_x, u_y: 1=\text{Fixed}, 0=\text{Free})
+\]
+
+\[
+FEXT = \begin{bmatrix}
+5 & 8000 & 0 \\
+3 & 10000 & 0
+\end{bmatrix}
+\]
+
+\subsection*{2. Approximate Solution}
+
+\textbf{Assumption:} $F_{tension} = F_{compression}$
+
+\[ \sum F_x = 0 \implies 8 - 2 F_1 (3/5) = 0 \implies F_1 = 6.667 \text{ kN} \]
+\[ F_{CE} = 6.67 \text{ kN (C)}, \quad F_{DF} = 6.67 \text{ kN (T)} \]
+\[ \sum M_E = 0 \implies F_{CD}(1.5) - 6.667(4/5)(1.5) = 0 \implies F_{CD} = 5.33 \text{ kN (C)} \]
+\[ \sum M_D = 0 \implies F_{EF}(1.5) - 6.667(4/5)(1.5) = 0 \implies F_{EF} = 5.33 \text{ kN (T)} \]
+
+\[ \sum F_x = 0 \implies (8+10) - 2 F_2 (3/5) = 0 \implies F_2 = 15.0 \text{ kN} \]
+\[ F_{BF} = 15.0 \text{ kN (C)}, \quad F_{AC} = 15.0 \text{ kN (T)} \]
+\[ \sum M_F = 0 \implies F_{BC}(1.5) - 15.0(4/5)(1.5) - 8(2) = 0 \implies F_{BC} = 22.67 \text{ kN (C)} \]
+\[ \sum M_C = 0 \implies F_{AF}(1.5) - 15.0(4/5)(1.5) - 8(2) = 0 \implies F_{AF} = 22.67 \text{ kN (T)} \]
+
+\[ \text{Joint D: } \sum F_x = 0 \implies F_{DE} - 6.667(3/5) = 0 \implies F_{DE} = 4.00 \text{ kN (C)} \]
+\[ \text{Joint C: } \sum F_x = 0 \implies F_{CF} + 6.667(3/5) - 15.0(3/5) = 0 \implies F_{CF} = 5.00 \text{ kN (C)} \]
+\[ \text{Joint B: } \sum F_x = 0 \implies 15.0(3/5) - F_{AB} = 0 \implies F_{AB} = 9.00 \text{ kN (T)} \]
+
+\subsection*{3. Exact Solution (Direct Stiffness Method)}
+
+\textbf{Reactions:}
+\[ R_A = (-18.00, -34.67) \text{ kN}, \quad R_B = (0, +34.67) \text{ kN} \]
+
+\subsection*{4. Comparison}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{llccc}
+\toprule
+\textbf{Member} & \textbf{Nodes} & \textbf{Approximate (kN)} & \textbf{Code (kN)} & \textbf{Diff (\%)} \\
+\midrule
+$F_{DF}$ & 3-6 & 6.67 (T) & 5.70 (T) & -14.5 \\
+$F_{CE}$ & 5-4 & 6.67 (C) & 7.63 (C) & +14.4 \\
+$F_{AC}$ & 1-4 & 15.00 (T) & 15.48 (T) & +3.2 \\
+$F_{BF}$ & 3-2 & 15.00 (C) & 14.52 (C) & -3.2 \\
+$F_{AF}$ & 1-3 & 22.67 (T) & 22.28 (T) & -1.8 \\
+$F_{BC}$ & 2-4 & 22.67 (C) & 23.05 (C) & +1.5 \\
+$F_{EF}$ & 3-5 & 5.33 (T) & 6.11 (T) & +14.6 \\
+$F_{CD}$ & 4-6 & 5.33 (C) & 4.56 (C) & -14.4 \\
+$F_{AB}$ & 1-2 & 9.00 (T) & 8.71 (T) & -3.2 \\
+$F_{CF}$ & 3-4 & 5.00 (C) & 4.71 (C) & -5.8 \\
+$F_{DE}$ & 5-6 & 4.00 (C) & 3.42 (C) & -14.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{ch7p11_deformed.png}
+    \caption{Deformed Shape of Truss 7-11}
+    \label{fig:deformed}
+\end{figure}
+
+\end{document}

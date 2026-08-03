@@ -1,0 +1,1043 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amssymb, amsthm, bm}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{3d, arrows.meta, positioning, calc, patterns}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\tcbuselibrary{theorems, breakable, skins}
+
+% Theorem environments
+\newtcbtheorem[number within=section]{example}{Example}{
+    enhanced,
+    breakable,
+    colback=blue!5,
+    colframe=blue!75!black,
+    fonttitle=\bfseries,
+    separator sign={:},
+}{ex}
+
+\newtcbtheorem[number within=section]{remark}{Remark}{
+    enhanced,
+    breakable,
+    colback=green!5,
+    colframe=green!50!black,
+    fonttitle=\bfseries,
+}{rem}
+
+% Header/Footer setup
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Bonet \& Wood: Nonlinear Continuum Mechanics}
+\rhead{Chapter 5 Summary}
+\rfoot{\thepage}
+
+% Title format
+\titleformat{\section}
+  {\normalfont\Large\bfseries}{\thesection}{1em}{}
+
+\title{\textbf{Chapter 5: Stress and Equilibrium}\\ \large{Detailed Mathematical Treatment of Sections 5.1 -- 5.3}}
+\author{Based on Bonet \& Wood (2nd Edition)}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+%======================================================================
+\section{Introduction}
+%======================================================================
+This chapter introduces the concepts of \textbf{stress} and \textbf{equilibrium} for a deformable body undergoing finite (large) motion. The central object is the \textbf{Cauchy stress tensor} $\bm{\sigma}$, a second-order tensor field defined on the \textit{current} (deformed) configuration.
+
+\textbf{Key mathematical concepts used:}
+\begin{itemize}
+    \item Second-order tensors and their component representation.
+    \item The tensor product $\mathbf{a} \otimes \mathbf{b}$.
+    \item The divergence of a tensor field.
+    \item The Gauss Divergence Theorem.
+    \item The Levi-Civita permutation symbol $\mathcal{E}_{ijk}$.
+\end{itemize}
+
+%======================================================================
+\section{Cauchy Stress Tensor}
+%======================================================================
+
+%----------------------------------------------------------------------
+\subsection{The Traction Vector: Definition and Properties}
+%----------------------------------------------------------------------
+Let $\mathcal{B}$ denote the body in its current (deformed) configuration, occupying a region $v \subset \mathbb{R}^3$. Consider an imaginary internal surface $\mathcal{S}$ that divides $\mathcal{B}$ into two sub-regions $\mathcal{R}_1$ and $\mathcal{R}_2$.
+
+At a point $\mathbf{x} \in \mathcal{S}$, let $\mathbf{n}$ be the unit outward normal to $\mathcal{S}$ (pointing from $\mathcal{R}_1$ into $\mathcal{R}_2$). Consider a small area element $\Delta a$ centered at $\mathbf{x}$ with normal $\mathbf{n}$. Let $\Delta \mathbf{p}$ be the resultant contact force exerted by $\mathcal{R}_2$ on $\mathcal{R}_1$ across this area.
+
+\begin{tcolorbox}[colback=yellow!10, colframe=orange!80!black, title=Definition: Traction Vector]
+The \textbf{traction vector} $\mathbf{t}$ at point $\mathbf{x}$ associated with the normal $\mathbf{n}$ is defined as:
+\begin{equation}
+    \mathbf{t}(\mathbf{x}, \mathbf{n}) = \lim_{\Delta a \to 0} \frac{\Delta \mathbf{p}}{\Delta a}
+\end{equation}
+\end{tcolorbox}
+
+\noindent \textbf{Property (Newton's Third Law):}
+By the principle of action and reaction, if we consider the force exerted by $\mathcal{R}_1$ on $\mathcal{R}_2$ (associated with normal $-\mathbf{n}$), we must have:
+\begin{equation}
+    \mathbf{t}(\mathbf{x}, -\mathbf{n}) = -\mathbf{t}(\mathbf{x}, \mathbf{n})
+\end{equation}
+
+%----------------------------------------------------------------------
+\subsection{Stress Components: Traction on Coordinate Planes}
+%----------------------------------------------------------------------
+Let $\{\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3\}$ be a fixed orthonormal Cartesian basis. Define the traction vectors on planes perpendicular to each coordinate axis:
+\begin{itemize}
+    \item $\mathbf{t}(\mathbf{e}_1)$: traction on a plane with normal $\mathbf{e}_1$ (i.e., $x_1 = \text{const}$).
+    \item $\mathbf{t}(\mathbf{e}_2)$: traction on a plane with normal $\mathbf{e}_2$ (i.e., $x_2 = \text{const}$).
+    \item $\mathbf{t}(\mathbf{e}_3)$: traction on a plane with normal $\mathbf{e}_3$ (i.e., $x_3 = \text{const}$).
+\end{itemize}
+
+Each of these traction vectors can be decomposed into components along the basis:
+\begin{align}
+    \mathbf{t}(\mathbf{e}_1) &= \sigma_{11}\mathbf{e}_1 + \sigma_{21}\mathbf{e}_2 + \sigma_{31}\mathbf{e}_3 = \sum_{i=1}^{3} \sigma_{i1} \mathbf{e}_i \\
+    \mathbf{t}(\mathbf{e}_2) &= \sigma_{12}\mathbf{e}_1 + \sigma_{22}\mathbf{e}_2 + \sigma_{32}\mathbf{e}_3 = \sum_{i=1}^{3} \sigma_{i2} \mathbf{e}_i \\
+    \mathbf{t}(\mathbf{e}_3) &= \sigma_{13}\mathbf{e}_1 + \sigma_{23}\mathbf{e}_2 + \sigma_{33}\mathbf{e}_3 = \sum_{i=1}^{3} \sigma_{i3} \mathbf{e}_i
+\end{align}
+In summary, for $j = 1, 2, 3$:
+\begin{equation}
+    \mathbf{t}(\mathbf{e}_j) = \sum_{i=1}^{3} \sigma_{ij} \mathbf{e}_i
+\end{equation}
+
+\begin{remark}{Interpretation of $\sigma_{ij}$}{}
+The component $\sigma_{ij}$ represents the $i$-th component of the force per unit area acting on a surface element whose outward normal is in the $j$-th direction.
+\begin{itemize}
+    \item \textbf{First index $i$}: direction of the force component.
+    \item \textbf{Second index $j$}: direction of the outward normal to the plane.
+\end{itemize}
+Diagonal components $\sigma_{ii}$ (no sum) are \textbf{normal stresses}. Off-diagonal components $\sigma_{ij}$ ($i \neq j$) are \textbf{shear stresses}.
+\end{remark}
+
+%----------------------------------------------------------------------
+\subsection{Cauchy's Theorem: The Stress Tensor}
+%----------------------------------------------------------------------
+The key question is: Given the stress components $\sigma_{ij}$ (which describe tractions on coordinate planes), what is the traction $\mathbf{t}(\mathbf{n})$ on an \textit{arbitrary} plane with unit normal $\mathbf{n}$?
+
+This is answered by \textbf{Cauchy's Theorem}, derived using the equilibrium of an infinitesimal tetrahedron.
+
+\subsubsection{The Tetrahedron Argument}
+Consider an infinitesimal tetrahedron at point $\mathbf{x}$ with vertices at:
+\begin{itemize}
+    \item Origin $O$ (at point $\mathbf{x}$).
+    \item Point $A$ on the $\mathbf{e}_1$ axis at distance $h_1$.
+    \item Point $B$ on the $\mathbf{e}_2$ axis at distance $h_2$.
+    \item Point $C$ on the $\mathbf{e}_3$ axis at distance $h_3$.
+\end{itemize}
+The tetrahedron has four faces:
+\begin{enumerate}
+    \item Face $OBC$ with outward normal $-\mathbf{e}_1$ and area $da_1$.
+    \item Face $OAC$ with outward normal $-\mathbf{e}_2$ and area $da_2$.
+    \item Face $OAB$ with outward normal $-\mathbf{e}_3$ and area $da_3$.
+    \item Face $ABC$ (the inclined face) with outward normal $\mathbf{n}$ and area $da$.
+\end{enumerate}
+
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[scale=2.5, z={(-0.4,-0.3)}, x={(1,0)}, y={(0,1)}]
+        % Coordinates
+        \coordinate (O) at (0,0,0);
+        \coordinate (A) at (1.8,0,0);
+        \coordinate (B) at (0,1.5,0);
+        \coordinate (C) at (0,0,1.8);
+        
+        % Axes
+        \draw[->, thick] (O) -- (2.3,0,0) node[right] {$x_1$};
+        \draw[->, thick] (O) -- (0,2,0) node[above] {$x_2$};
+        \draw[->, thick] (O) -- (0,0,2.3) node[below left] {$x_3$};
+        
+        % Tetrahedron faces
+        \fill[cyan!15, opacity=0.9] (A) -- (B) -- (C) -- cycle; % Inclined face
+        \fill[gray!10, opacity=0.5] (O) -- (B) -- (C) -- cycle; % Face OBC
+        \fill[gray!10, opacity=0.5] (O) -- (A) -- (C) -- cycle; % Face OAC
+        \fill[gray!10, opacity=0.5] (O) -- (A) -- (B) -- cycle; % Face OAB
+        
+        % Edges
+        \draw[thick] (A) -- (B) -- (C) -- cycle;
+        \draw[dashed] (O) -- (A);
+        \draw[dashed] (O) -- (B);
+        \draw[dashed] (O) -- (C);
+        
+        % Labels
+        \node[below right] at (A) {$A$};
+        \node[above left] at (B) {$B$};
+        \node[below left] at (C) {$C$};
+        \node[below left] at (O) {$O$};
+        
+        % Normal vector n
+        \coordinate (centroid) at ($(A)!0.333!(B)!0.5!(C)$);
+        \draw[->, ultra thick, red] (0.6, 0.5, 0.6) -- ++(0.5, 0.4, 0.4) node[above right] {$\mathbf{n}$};
+        
+        % Traction on inclined face
+        \draw[->, thick, blue] (0.6, 0.5, 0.6) -- ++(0.6, 0.3, 0.2) node[right] {$\mathbf{t}(\mathbf{n})$};
+        
+        % Area labels
+        \node[cyan!70!black] at (0.8, 0.7, 0.5) {$da$};
+        
+        % Traction on coordinate faces (small arrows)
+        \draw[->, thick, orange] (0, 0.5, 0.6) -- ++(-0.4, 0, 0) node[left] {$\mathbf{t}(-\mathbf{e}_1)$};
+        \draw[->, thick, orange] (0.5, 0, 0.6) -- ++(0, -0.4, 0) node[below] {$\mathbf{t}(-\mathbf{e}_2)$};
+        \draw[->, thick, orange] (0.5, 0.4, 0) -- ++(0, 0, -0.4) node[below right] {$\mathbf{t}(-\mathbf{e}_3)$};
+        
+    \end{tikzpicture}
+    \caption{Cauchy Tetrahedron: forces acting on the four faces.}
+\end{figure}
+
+\subsubsection{Geometric Relations}
+The areas of the coordinate faces are projections of the inclined face area $da$:
+\begin{equation}
+    da_j = (\mathbf{n} \cdot \mathbf{e}_j) \, da = n_j \, da, \quad j = 1, 2, 3
+\end{equation}
+where $n_j$ are the components of the unit normal: $\mathbf{n} = n_1 \mathbf{e}_1 + n_2 \mathbf{e}_2 + n_3 \mathbf{e}_3$.
+
+The volume of the tetrahedron is:
+\begin{equation}
+    dv = \frac{1}{6} h_1 h_2 h_3
+\end{equation}
+As the tetrahedron shrinks uniformly ($h_i \to 0$), we have:
+\begin{equation}
+    \frac{dv}{da} \sim \mathcal{O}(h) \to 0
+\end{equation}
+
+\subsubsection{Force Balance}
+Let $\mathbf{f}$ be the body force per unit volume. The equilibrium of the tetrahedron requires:
+\begin{equation}
+    \mathbf{t}(\mathbf{n}) \, da + \mathbf{t}(-\mathbf{e}_1) \, da_1 + \mathbf{t}(-\mathbf{e}_2) \, da_2 + \mathbf{t}(-\mathbf{e}_3) \, da_3 + \mathbf{f} \, dv = \mathbf{0}
+\end{equation}
+
+Using Newton's third law: $\mathbf{t}(-\mathbf{e}_j) = -\mathbf{t}(\mathbf{e}_j)$:
+\begin{equation}
+    \mathbf{t}(\mathbf{n}) \, da - \sum_{j=1}^{3} \mathbf{t}(\mathbf{e}_j) \, da_j + \mathbf{f} \, dv = \mathbf{0}
+\end{equation}
+
+Divide by $da$ and use $da_j = n_j \, da$:
+\begin{equation}
+    \mathbf{t}(\mathbf{n}) - \sum_{j=1}^{3} \mathbf{t}(\mathbf{e}_j) \, n_j + \mathbf{f} \frac{dv}{da} = \mathbf{0}
+\end{equation}
+
+Taking the limit as the tetrahedron shrinks ($da \to 0$, hence $dv/da \to 0$):
+\begin{equation}
+    \mathbf{t}(\mathbf{n}) = \sum_{j=1}^{3} \mathbf{t}(\mathbf{e}_j) \, n_j
+\end{equation}
+
+\subsubsection{Derivation of the Stress Tensor}
+Substitute $\mathbf{t}(\mathbf{e}_j) = \sum_{i=1}^{3} \sigma_{ij} \mathbf{e}_i$:
+\begin{equation}
+    \mathbf{t}(\mathbf{n}) = \sum_{j=1}^{3} \left( \sum_{i=1}^{3} \sigma_{ij} \mathbf{e}_i \right) n_j = \sum_{i=1}^{3} \sum_{j=1}^{3} \sigma_{ij} n_j \mathbf{e}_i
+\end{equation}
+
+Now we express this using the \textbf{tensor product}. Recall that for vectors $\mathbf{a}, \mathbf{b}$, the tensor product $\mathbf{a} \otimes \mathbf{b}$ is a second-order tensor defined by its action on a vector $\mathbf{c}$:
+\begin{equation}
+    (\mathbf{a} \otimes \mathbf{b}) \mathbf{c} = (\mathbf{b} \cdot \mathbf{c}) \mathbf{a}
+\end{equation}
+
+Observe that:
+\begin{equation}
+    (\mathbf{e}_i \otimes \mathbf{e}_j) \mathbf{n} = (\mathbf{e}_j \cdot \mathbf{n}) \mathbf{e}_i = n_j \mathbf{e}_i
+\end{equation}
+
+Therefore:
+\begin{align}
+    \mathbf{t}(\mathbf{n}) &= \sum_{i,j=1}^{3} \sigma_{ij} n_j \mathbf{e}_i \\
+    &= \sum_{i,j=1}^{3} \sigma_{ij} (\mathbf{e}_j \cdot \mathbf{n}) \mathbf{e}_i \\
+    &= \sum_{i,j=1}^{3} \sigma_{ij} (\mathbf{e}_i \otimes \mathbf{e}_j) \mathbf{n} \\
+    &= \left[ \sum_{i,j=1}^{3} \sigma_{ij} (\mathbf{e}_i \otimes \mathbf{e}_j) \right] \mathbf{n}
+\end{align}
+
+\begin{tcolorbox}[colback=yellow!10, colframe=orange!80!black, title=Cauchy's Theorem]
+The traction vector on any plane is given by:
+\begin{equation}
+    \boxed{\mathbf{t}(\mathbf{n}) = \bm{\sigma} \mathbf{n}}
+\end{equation}
+where the \textbf{Cauchy stress tensor} $\bm{\sigma}$ is defined as:
+\begin{equation}
+    \boxed{\bm{\sigma} = \sum_{i,j=1}^{3} \sigma_{ij} \, \mathbf{e}_i \otimes \mathbf{e}_j}
+\end{equation}
+In matrix form:
+\begin{equation}
+    [\bm{\sigma}] = \begin{bmatrix} \sigma_{11} & \sigma_{12} & \sigma_{13} \\ \sigma_{21} & \sigma_{22} & \sigma_{23} \\ \sigma_{31} & \sigma_{32} & \sigma_{33} \end{bmatrix}
+\end{equation}
+\end{tcolorbox}
+
+%----------------------------------------------------------------------
+\subsection{Stress Objectivity}
+%----------------------------------------------------------------------
+
+\subsubsection{The Concept of Objectivity (Frame Indifference)}
+
+In continuum mechanics, we require that constitutive equations (material models) be independent of the observer. This is called the \textbf{principle of material frame indifference} or \textbf{objectivity}.
+
+Consider two observers: one in the original frame and another in a frame related by a time-dependent rigid body motion. If the second observer sees the body after a superimposed rotation $\mathbf{Q}(t) \in SO(3)$ and translation $\mathbf{c}(t)$, then spatial points transform as:
+\begin{equation}
+    \tilde{\mathbf{x}} = \mathbf{Q}(t) \mathbf{x} + \mathbf{c}(t)
+\end{equation}
+
+\begin{tcolorbox}[colback=green!5, colframe=green!50!black, title=Definition: Objective Tensor]
+A spatial tensor $\mathbf{T}$ is called \textbf{objective} if, under a superimposed rigid body rotation $\mathbf{Q}$, it transforms as:
+\begin{equation}
+    \tilde{\mathbf{T}} = \mathbf{Q} \mathbf{T} \mathbf{Q}^T
+\end{equation}
+This is the ``push-forward'' transformation for a second-order tensor.
+\end{tcolorbox}
+
+\subsubsection{Transformation of Normal and Traction Vectors}
+
+Consider a material surface element in the current configuration with unit normal $\mathbf{n}$ and traction $\mathbf{t}$. Under the superimposed rotation $\mathbf{Q}$:
+
+\textbf{(1) The normal vector transforms:}
+
+The normal $\mathbf{n}$ is a spatial vector attached to the surface. Under a rigid rotation, spatial vectors transform as:
+\begin{equation}
+    \tilde{\mathbf{n}} = \mathbf{Q} \mathbf{n}
+\end{equation}
+
+\textbf{Verification:} Let $\mathbf{n} = n_i \mathbf{e}_i$. After rotation, the basis vectors become $\tilde{\mathbf{e}}_i = \mathbf{Q} \mathbf{e}_i = Q_{ji} \mathbf{e}_j$. The components of $\mathbf{n}$ in the new basis are:
+\begin{equation}
+    \tilde{n}_j = Q_{ji} n_i \quad \Leftrightarrow \quad \tilde{\mathbf{n}} = \mathbf{Q} \mathbf{n}
+\end{equation}
+
+\textbf{(2) The traction vector transforms:}
+
+The traction $\mathbf{t}$ is a force per unit area. Force is a physical vector that rotates with the rigid body motion:
+\begin{equation}
+    \tilde{\mathbf{t}} = \mathbf{Q} \mathbf{t}
+\end{equation}
+
+\subsubsection{Derivation of Stress Transformation Law}
+
+In the original frame, Cauchy's theorem gives:
+\begin{equation}
+    \mathbf{t} = \bm{\sigma} \mathbf{n}
+\end{equation}
+
+In the rotated frame, the same physical relationship must hold:
+\begin{equation}
+    \tilde{\mathbf{t}} = \tilde{\bm{\sigma}} \tilde{\mathbf{n}}
+\end{equation}
+
+Substituting the transformation laws for $\tilde{\mathbf{t}}$ and $\tilde{\mathbf{n}}$:
+\begin{equation}
+    \mathbf{Q} \mathbf{t} = \tilde{\bm{\sigma}} (\mathbf{Q} \mathbf{n})
+\end{equation}
+
+Substitute $\mathbf{t} = \bm{\sigma} \mathbf{n}$:
+\begin{equation}
+    \mathbf{Q} (\bm{\sigma} \mathbf{n}) = \tilde{\bm{\sigma}} (\mathbf{Q} \mathbf{n})
+\end{equation}
+
+Using the associativity of matrix multiplication:
+\begin{equation}
+    (\mathbf{Q} \bm{\sigma}) \mathbf{n} = (\tilde{\bm{\sigma}} \mathbf{Q}) \mathbf{n}
+\end{equation}
+
+This equation must hold for \textit{all} unit vectors $\mathbf{n}$. Therefore, the tensors acting on $\mathbf{n}$ must be equal:
+\begin{equation}
+    \mathbf{Q} \bm{\sigma} = \tilde{\bm{\sigma}} \mathbf{Q}
+\end{equation}
+
+Multiply both sides on the right by $\mathbf{Q}^T$ (using $\mathbf{Q} \mathbf{Q}^T = \mathbf{I}$):
+\begin{equation}
+    \mathbf{Q} \bm{\sigma} \mathbf{Q}^T = \tilde{\bm{\sigma}} \mathbf{Q} \mathbf{Q}^T = \tilde{\bm{\sigma}} \mathbf{I} = \tilde{\bm{\sigma}}
+\end{equation}
+
+\begin{tcolorbox}[colback=yellow!10, colframe=orange!80!black, title=Cauchy Stress Transformation Law]
+Under a superimposed rigid body rotation $\mathbf{Q}$:
+\begin{equation}
+    \boxed{\tilde{\bm{\sigma}} = \mathbf{Q} \bm{\sigma} \mathbf{Q}^T}
+\end{equation}
+This confirms that the Cauchy stress tensor $\bm{\sigma}$ is an \textbf{objective spatial tensor}.
+\end{tcolorbox}
+
+\subsubsection{Component Form of the Transformation}
+
+In index notation, the transformation reads:
+\begin{equation}
+    \tilde{\sigma}_{ij} = Q_{ik} \sigma_{kl} Q_{jl} = Q_{ik} Q_{jl} \sigma_{kl}
+\end{equation}
+
+This is the standard transformation law for a second-order tensor under rotation.
+
+\textbf{Example:} Consider a 2D rotation by angle $\theta$:
+\begin{equation}
+    [\mathbf{Q}] = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}
+\end{equation}
+
+If the original stress is:
+\begin{equation}
+    [\bm{\sigma}] = \begin{bmatrix} \sigma_{11} & \sigma_{12} \\ \sigma_{12} & \sigma_{22} \end{bmatrix}
+\end{equation}
+
+Then the transformed stress components are:
+\begin{align}
+    \tilde{\sigma}_{11} &= \sigma_{11} \cos^2\theta + \sigma_{22} \sin^2\theta + 2\sigma_{12} \sin\theta \cos\theta \\
+    \tilde{\sigma}_{22} &= \sigma_{11} \sin^2\theta + \sigma_{22} \cos^2\theta - 2\sigma_{12} \sin\theta \cos\theta \\
+    \tilde{\sigma}_{12} &= (\sigma_{22} - \sigma_{11}) \sin\theta \cos\theta + \sigma_{12}(\cos^2\theta - \sin^2\theta)
+\end{align}
+
+These are the well-known \textbf{Mohr's circle} transformation equations.
+
+\subsubsection{Why the Material Time Derivative of Stress is NOT Objective}
+
+An important consequence is that the material time derivative of the Cauchy stress, $\dot{\bm{\sigma}}$, is \textit{not} objective.
+
+Consider the time derivative of the transformation law:
+\begin{equation}
+    \frac{d\tilde{\bm{\sigma}}}{dt} = \frac{d}{dt}(\mathbf{Q} \bm{\sigma} \mathbf{Q}^T)
+\end{equation}
+
+Using the product rule:
+\begin{equation}
+    \dot{\tilde{\bm{\sigma}}} = \dot{\mathbf{Q}} \bm{\sigma} \mathbf{Q}^T + \mathbf{Q} \dot{\bm{\sigma}} \mathbf{Q}^T + \mathbf{Q} \bm{\sigma} \dot{\mathbf{Q}}^T
+\end{equation}
+
+For an objective tensor $\mathbf{T}$, its rate should satisfy $\dot{\tilde{\mathbf{T}}} = \mathbf{Q} \dot{\mathbf{T}} \mathbf{Q}^T$. However, we see extra terms involving $\dot{\mathbf{Q}}$.
+
+Define the \textbf{spin tensor} $\bm{\Omega} = \dot{\mathbf{Q}} \mathbf{Q}^T$ (which is skew-symmetric). Then:
+\begin{equation}
+    \dot{\tilde{\bm{\sigma}}} = \mathbf{Q} \dot{\bm{\sigma}} \mathbf{Q}^T + \bm{\Omega} \tilde{\bm{\sigma}} + \tilde{\bm{\sigma}} \bm{\Omega}^T
+\end{equation}
+
+The presence of the extra terms $\bm{\Omega} \tilde{\bm{\sigma}} + \tilde{\bm{\sigma}} \bm{\Omega}^T$ shows that $\dot{\bm{\sigma}}$ does \textit{not} transform correctly.
+
+\begin{remark}{Objective Stress Rates}{}
+To define rate-type constitutive equations, we need \textit{objective stress rates}. Common choices include:
+\begin{itemize}
+    \item \textbf{Jaumann rate}: $\mathring{\bm{\sigma}} = \dot{\bm{\sigma}} - \mathbf{w}\bm{\sigma} + \bm{\sigma}\mathbf{w}$
+    \item \textbf{Truesdell rate}: $\overset{\triangledown}{\bm{\sigma}} = \dot{\bm{\sigma}} - \mathbf{l}\bm{\sigma} - \bm{\sigma}\mathbf{l}^T + (\text{tr}\,\mathbf{l})\bm{\sigma}$
+    \item \textbf{Green-Naghdi rate}: Uses the polar rotation $\mathbf{R}$
+\end{itemize}
+where $\mathbf{l}$ is the velocity gradient and $\mathbf{w}$ is its skew-symmetric part (spin).
+\end{remark}
+
+%======================================================================
+\section{Worked Example: Rectangular Block Under Self-Weight}
+%======================================================================
+
+\begin{example}{Rectangular Block Under Self-Weight (Example 5.1)}{}
+A rectangular block of uniform initial density $\rho_0$ and initial height $H$ rests on a frictionless horizontal surface under gravity. We assume:
+\begin{itemize}
+    \item No lateral deformation (like a Poisson's ratio $\nu = 0$ case).
+    \item Plane strain in the $x_1$-$x_2$ plane.
+    \item Gravity acts in the $-\mathbf{e}_2$ direction with magnitude $g$.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.2]
+    % Initial configuration
+    \draw[thick, fill=gray!20] (0,0) rectangle (2,3);
+    \node at (1, -0.4) {Initial ($X_1, X_2$)};
+    \draw[->] (-0.5, 0) -- (3, 0) node[right] {$X_1$};
+    \draw[->] (0, -0.5) -- (0, 3.5) node[above] {$X_2$};
+    \node at (1, 1.5) {$\rho_0$};
+    \draw[<->] (2.3, 0) -- (2.3, 3) node[midway, right] {$H$};
+    
+    % Current configuration
+    \begin{scope}[xshift=5cm]
+        \draw[thick, fill=cyan!20] (0,0) rectangle (2,2.5);
+        \node at (1, -0.4) {Current ($x_1, x_2$)};
+        \draw[->] (-0.5, 0) -- (3, 0) node[right] {$x_1$};
+        \draw[->] (0, -0.5) -- (0, 3) node[above] {$x_2$};
+        \node at (1, 1.25) {$\rho$};
+        \draw[<->] (2.3, 0) -- (2.3, 2.5) node[midway, right] {$h$};
+        
+        % Gravity arrow
+        \draw[->, ultra thick, red] (1, 2) -- (1, 1.3) node[midway, right] {$g$};
+    \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\tcblower
+
+\textbf{Part (a): Derive the Traction Vector $\mathbf{t}(\mathbf{e}_2)$}
+
+Consider a horizontal plane at current height $x_2$ (which corresponded to initial height $X_2$). The traction vector $\mathbf{t}(\mathbf{e}_2)$ on this plane (with upward normal $\mathbf{e}_2$) equals the weight of material above, per unit area.
+
+The weight of a column of material above height $x_2$ with cross-sectional area $dx_1$ is:
+\begin{equation}
+    dW = \int_{x_2}^{h} \rho \, g \, dx_1 \, dy_2 
+\end{equation}
+where $y_2$ is a dummy integration variable and $h$ is the current height of the block.
+
+The traction (force per unit area $dx_1 \times 1$) pointing downward is:
+\begin{equation}
+    \mathbf{t}(\mathbf{e}_2) = -\frac{1}{dx_1} \left( \int_{x_2}^{h} \rho \, g \, dx_1 \, dy_2 \right) \mathbf{e}_2 = -\left( \int_{x_2}^{h} \rho \, g \, dy_2 \right) \mathbf{e}_2
+\end{equation}
+
+\textbf{Using Mass Conservation:}
+
+Mass conservation states:
+\begin{equation}
+    \rho \, dv = \rho_0 \, dV \implies \rho \, dx_1 \, dx_2 = \rho_0 \, dX_1 \, dX_2
+\end{equation}
+
+Since there is no lateral deformation, $dx_1 = dX_1$. Therefore:
+\begin{equation}
+    \rho \, dx_2 = \rho_0 \, dX_2
+\end{equation}
+
+Substituting into the integral (changing the integration variable from $y_2$ to $Y_2$):
+\begin{align}
+    \int_{x_2}^{h} \rho \, g \, dy_2 &= \int_{X_2}^{H} \rho_0 \, g \, dY_2 \\
+    &= \rho_0 \, g \, (H - X_2)
+\end{align}
+
+Therefore:
+\begin{equation}
+    \mathbf{t}(\mathbf{e}_2) = -\rho_0 \, g \, (H - X_2) \, \mathbf{e}_2
+\end{equation}
+
+\textbf{Part (b): Identify Stress Components from $\mathbf{t}(\mathbf{e}_2)$}
+
+By definition (Eq. 5.3b in the text):
+\begin{equation}
+    \mathbf{t}(\mathbf{e}_2) = \sigma_{12} \mathbf{e}_1 + \sigma_{22} \mathbf{e}_2 + \sigma_{32} \mathbf{e}_3
+\end{equation}
+
+Comparing with $\mathbf{t}(\mathbf{e}_2) = -\rho_0 g (H - X_2) \mathbf{e}_2$:
+\begin{equation}
+    \sigma_{12} = 0, \quad \sigma_{22} = -\rho_0 g (H - X_2), \quad \sigma_{32} = 0
+\end{equation}
+
+Or equivalently:
+\begin{equation}
+    \sigma_{22} = \rho_0 g (X_2 - H) < 0 \quad \text{(compressive)}
+\end{equation}
+
+\textbf{Part (c): Derive $\mathbf{t}(\mathbf{e}_1)$ and Remaining Components}
+
+Consider a vertical plane at position $x_1$ with normal $\mathbf{e}_1$. Since the surface is frictionless and there are no horizontal forces:
+\begin{equation}
+    \mathbf{t}(\mathbf{e}_1) = \mathbf{0}
+\end{equation}
+
+By definition:
+\begin{equation}
+    \mathbf{t}(\mathbf{e}_1) = \sigma_{11} \mathbf{e}_1 + \sigma_{21} \mathbf{e}_2 + \sigma_{31} \mathbf{e}_3 = \mathbf{0}
+\end{equation}
+
+Therefore:
+\begin{equation}
+    \sigma_{11} = 0, \quad \sigma_{21} = 0, \quad \sigma_{31} = 0
+\end{equation}
+
+\textbf{Part (d): Complete Stress Tensor}
+
+For plane strain in the $x_1$-$x_2$ plane, the complete 2D Cauchy stress tensor is:
+\begin{equation}
+    \boxed{[\bm{\sigma}] = \begin{bmatrix} 0 & 0 \\ 0 & \rho_0 g (X_2 - H) \end{bmatrix}}
+\end{equation}
+
+Note: $\sigma_{22} = \rho_0 g (X_2 - H) < 0$ for $X_2 < H$, indicating compression
+\end{example}
+
+%======================================================================
+\section{Equilibrium}
+%======================================================================
+
+The equilibrium equations express Newton's laws of motion applied to a continuous medium. We derive both the global (integral) and local (differential) forms.
+
+%----------------------------------------------------------------------
+\subsection{Translational Equilibrium: Derivation of Local Equations}
+%----------------------------------------------------------------------
+
+\subsubsection{Setting and Assumptions}
+
+Consider a deformable body occupying region $v$ in the \textbf{current} (deformed) configuration with boundary surface $\partial v$. The body is subjected to:
+\begin{itemize}
+    \item \textbf{Body forces}: $\mathbf{f}(\mathbf{x})$ per unit current volume. Examples include:
+    \begin{itemize}
+        \item Gravity: $\mathbf{f} = \rho \mathbf{g}$ where $\rho$ is the current density.
+        \item Electromagnetic forces, centrifugal forces, etc.
+    \end{itemize}
+    \item \textbf{Surface tractions}: $\mathbf{t}(\mathbf{x}, \mathbf{n})$ per unit current area on the boundary $\partial v$.
+\end{itemize}
+
+For \textbf{static equilibrium} (or quasi-static analysis neglecting inertia), we ignore acceleration terms $\rho \ddot{\mathbf{u}}$.
+
+\subsubsection{Global Force Balance (Integral Form)}
+
+Newton's first law states that the total force on any sub-region must vanish:
+\begin{equation}
+    \underbrace{\int_{\partial v} \mathbf{t} \, da}_{\text{Surface forces}} + \underbrace{\int_{v} \mathbf{f} \, dv}_{\text{Body forces}} = \mathbf{0}
+\end{equation}
+
+This is the \textbf{global} or \textbf{integral form} of equilibrium.
+
+\subsubsection{Applying Cauchy's Theorem}
+
+Using Cauchy's theorem $\mathbf{t} = \bm{\sigma} \mathbf{n}$:
+\begin{equation}
+    \int_{\partial v} \bm{\sigma} \mathbf{n} \, da + \int_{v} \mathbf{f} \, dv = \mathbf{0}
+\end{equation}
+
+In component form (with $n_j$ being the $j$-th component of $\mathbf{n}$):
+\begin{equation}
+    \int_{\partial v} \sigma_{ij} n_j \, da + \int_{v} f_i \, dv = 0, \quad i = 1, 2, 3
+\end{equation}
+
+\subsubsection{The Divergence Theorem for Tensors}
+
+The Gauss divergence theorem generalizes from vectors to tensors. For a second-order tensor field $\bm{\sigma}(\mathbf{x})$:
+
+\begin{tcolorbox}[colback=blue!5, colframe=blue!75!black, title=Divergence Theorem for Tensors]
+\begin{equation}
+    \int_{\partial v} \bm{\sigma} \mathbf{n} \, da = \int_{v} \text{div} \, \bm{\sigma} \, dv
+\end{equation}
+In index notation:
+\begin{equation}
+    \int_{\partial v} \sigma_{ij} n_j \, da = \int_{v} \frac{\partial \sigma_{ij}}{\partial x_j} \, dv
+\end{equation}
+\end{tcolorbox}
+
+\textbf{Proof sketch:} Apply the standard divergence theorem $\int_{\partial v} \phi n_j \, da = \int_v \frac{\partial \phi}{\partial x_j} dv$ to each row of $\bm{\sigma}$ (treating $\sigma_{i1}, \sigma_{i2}, \sigma_{i3}$ as a vector for fixed $i$).
+
+\subsubsection{Definition of the Divergence of a Tensor}
+
+The \textbf{divergence of a second-order tensor} $\bm{\sigma}$ is a vector defined by:
+\begin{equation}
+    \text{div} \, \bm{\sigma} = \nabla \cdot \bm{\sigma}
+\end{equation}
+
+In Cartesian coordinates, the $i$-th component is:
+\begin{equation}
+    (\text{div} \, \bm{\sigma})_i = \frac{\partial \sigma_{ij}}{\partial x_j} = \sigma_{ij,j}
+\end{equation}
+
+where we use the comma notation $\sigma_{ij,j} \equiv \frac{\partial \sigma_{ij}}{\partial x_j}$ and Einstein summation over $j$.
+
+\textbf{Expanded form:}
+\begin{align}
+    (\text{div} \, \bm{\sigma})_1 &= \frac{\partial \sigma_{11}}{\partial x_1} + \frac{\partial \sigma_{12}}{\partial x_2} + \frac{\partial \sigma_{13}}{\partial x_3} \\
+    (\text{div} \, \bm{\sigma})_2 &= \frac{\partial \sigma_{21}}{\partial x_1} + \frac{\partial \sigma_{22}}{\partial x_2} + \frac{\partial \sigma_{23}}{\partial x_3} \\
+    (\text{div} \, \bm{\sigma})_3 &= \frac{\partial \sigma_{31}}{\partial x_1} + \frac{\partial \sigma_{32}}{\partial x_2} + \frac{\partial \sigma_{33}}{\partial x_3}
+\end{align}
+
+\subsubsection{Localization Argument}
+
+Substituting the divergence theorem into the global equilibrium:
+\begin{equation}
+    \int_{v} \text{div} \, \bm{\sigma} \, dv + \int_{v} \mathbf{f} \, dv = \mathbf{0}
+\end{equation}
+
+Combining the integrals:
+\begin{equation}
+    \int_{v} (\text{div} \, \bm{\sigma} + \mathbf{f}) \, dv = \mathbf{0}
+\end{equation}
+
+\textbf{Key observation:} This equation must hold for \textit{any} arbitrary sub-region $v$ of the body.
+
+\textbf{Localization lemma:} If $\int_v \mathbf{g}(\mathbf{x}) \, dv = \mathbf{0}$ for all volumes $v$, and $\mathbf{g}$ is continuous, then $\mathbf{g}(\mathbf{x}) = \mathbf{0}$ everywhere.
+
+\textbf{Proof:} Suppose $\mathbf{g}(\mathbf{x}_0) \neq \mathbf{0}$ at some point $\mathbf{x}_0$. By continuity, $\mathbf{g}$ has the same sign in a small neighborhood of $\mathbf{x}_0$. Integrating over this neighborhood would give a non-zero result, contradicting the hypothesis. $\square$
+
+Applying this lemma:
+
+\begin{tcolorbox}[colback=yellow!10, colframe=orange!80!black, title=Local Equilibrium Equation (Cauchy's First Law)]
+\begin{equation}
+    \boxed{\text{div} \, \bm{\sigma} + \mathbf{f} = \mathbf{0}}
+\end{equation}
+In index notation with Einstein summation:
+\begin{equation}
+    \boxed{\frac{\partial \sigma_{ij}}{\partial x_j} + f_i = 0, \quad i = 1, 2, 3}
+\end{equation}
+Or in explicit expanded form:
+\begin{align}
+    \frac{\partial \sigma_{11}}{\partial x_1} + \frac{\partial \sigma_{12}}{\partial x_2} + \frac{\partial \sigma_{13}}{\partial x_3} + f_1 &= 0 \\
+    \frac{\partial \sigma_{21}}{\partial x_1} + \frac{\partial \sigma_{22}}{\partial x_2} + \frac{\partial \sigma_{23}}{\partial x_3} + f_2 &= 0 \\
+    \frac{\partial \sigma_{31}}{\partial x_1} + \frac{\partial \sigma_{32}}{\partial x_2} + \frac{\partial \sigma_{33}}{\partial x_3} + f_3 &= 0
+\end{align}
+\end{tcolorbox}
+
+These are 3 scalar PDEs for 6 unknown stress components (using symmetry).
+
+\subsubsection{Boundary Conditions}
+
+The local equilibrium equations must be supplemented with \textbf{boundary conditions}:
+
+\textbf{(1) Traction (Neumann) boundary conditions:}
+
+On portions of the boundary $\partial v_t$ where tractions are prescribed:
+\begin{equation}
+    \mathbf{t} = \bm{\sigma} \mathbf{n} = \bar{\mathbf{t}} \quad \text{on } \partial v_t
+\end{equation}
+where $\bar{\mathbf{t}}$ is the given traction.
+
+\textbf{(2) Displacement (Dirichlet) boundary conditions:}
+
+On portions of the boundary $\partial v_u$ where displacements are prescribed:
+\begin{equation}
+    \mathbf{u} = \bar{\mathbf{u}} \quad \text{on } \partial v_u
+\end{equation}
+
+The boundary is split: $\partial v = \partial v_t \cup \partial v_u$ with $\partial v_t \cap \partial v_u = \emptyset$.
+
+\subsubsection{Residual Force Vector}
+
+During an iterative solution (e.g., Newton-Raphson), equilibrium may not be exactly satisfied. We define the \textbf{residual} or \textbf{out-of-balance force} per unit volume:
+\begin{equation}
+    \mathbf{r} = \text{div} \, \bm{\sigma} + \mathbf{f}
+\end{equation}
+
+At equilibrium, $\mathbf{r} = \mathbf{0}$.
+
+\subsubsection{Dynamic Case (Including Inertia)}
+
+For dynamic problems, Newton's second law gives:
+\begin{equation}
+    \int_{\partial v} \mathbf{t} \, da + \int_{v} \mathbf{f} \, dv = \int_v \rho \ddot{\mathbf{u}} \, dv
+\end{equation}
+
+Following the same procedure, the local equation becomes:
+\begin{equation}
+    \text{div} \, \bm{\sigma} + \mathbf{f} = \rho \ddot{\mathbf{u}}
+\end{equation}
+
+In index notation:
+\begin{equation}
+    \sigma_{ij,j} + f_i = \rho \ddot{u}_i
+\end{equation}
+
+%----------------------------------------------------------------------
+\subsection{Verification: Example 5.1 Satisfies Equilibrium}
+%----------------------------------------------------------------------
+
+\begin{example}{Verification of Equilibrium for the Block}{}
+We verify that the stress tensor from Example 5.1 satisfies the local equilibrium equation.
+
+\textbf{Given:}
+\begin{equation}
+    [\bm{\sigma}] = \begin{bmatrix} 0 & 0 \\ 0 & \rho_0 g (X_2 - H) \end{bmatrix}, \quad [\mathbf{f}] = \begin{bmatrix} 0 \\ -\rho g \end{bmatrix}
+\end{equation}
+
+\textbf{Compute the Divergence:}
+
+The divergence in 2D is:
+\begin{equation}
+    (\text{div} \, \bm{\sigma})_i = \frac{\partial \sigma_{i1}}{\partial x_1} + \frac{\partial \sigma_{i2}}{\partial x_2}
+\end{equation}
+
+For $i = 1$:
+\begin{equation}
+    (\text{div} \, \bm{\sigma})_1 = \frac{\partial \sigma_{11}}{\partial x_1} + \frac{\partial \sigma_{12}}{\partial x_2} = \frac{\partial (0)}{\partial x_1} + \frac{\partial (0)}{\partial x_2} = 0
+\end{equation}
+
+For $i = 2$:
+\begin{equation}
+    (\text{div} \, \bm{\sigma})_2 = \frac{\partial \sigma_{21}}{\partial x_1} + \frac{\partial \sigma_{22}}{\partial x_2} = 0 + \frac{\partial}{\partial x_2}\left[ \rho_0 g (X_2 - H) \right]
+\end{equation}
+
+Using the chain rule and mass conservation ($\rho \, dx_2 = \rho_0 \, dX_2$):
+\begin{equation}
+    \frac{\partial}{\partial x_2} = \frac{dX_2}{dx_2} \frac{\partial}{\partial X_2} = \frac{\rho}{\rho_0} \frac{\partial}{\partial X_2}
+\end{equation}
+
+Therefore:
+\begin{equation}
+    (\text{div} \, \bm{\sigma})_2 = \frac{\rho}{\rho_0} \cdot \rho_0 g = \rho g
+\end{equation}
+
+\textbf{Check Equilibrium:}
+\begin{equation}
+    \text{div} \, \bm{\sigma} + \mathbf{f} = \begin{bmatrix} 0 \\ \rho g \end{bmatrix} + \begin{bmatrix} 0 \\ -\rho g \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix} \quad \checkmark
+\end{equation}
+
+\textbf{Equilibrium is satisfied.}
+\end{example}
+
+%----------------------------------------------------------------------
+\subsection{Rotational Equilibrium and Symmetry of \texorpdfstring{$\bm{\sigma}$}{sigma}}
+%----------------------------------------------------------------------
+
+Translational equilibrium alone is not sufficient to fully characterize mechanical equilibrium. We must also impose \textbf{rotational equilibrium} (balance of angular momentum).
+
+\subsubsection{The Levi-Civita Permutation Symbol}
+
+Before proceeding, we review the \textbf{Levi-Civita symbol} $\mathcal{E}_{ijk}$ (also called the permutation symbol or alternating tensor):
+
+\begin{equation}
+    \mathcal{E}_{ijk} = \begin{cases}
+        +1 & \text{if } (i,j,k) \text{ is an even permutation of } (1,2,3) \\
+        -1 & \text{if } (i,j,k) \text{ is an odd permutation of } (1,2,3) \\
+        0 & \text{if any two indices are equal}
+    \end{cases}
+\end{equation}
+
+Explicitly:
+\begin{itemize}
+    \item $\mathcal{E}_{123} = \mathcal{E}_{231} = \mathcal{E}_{312} = +1$ (cyclic permutations)
+    \item $\mathcal{E}_{132} = \mathcal{E}_{213} = \mathcal{E}_{321} = -1$ (anti-cyclic permutations)
+    \item $\mathcal{E}_{112} = \mathcal{E}_{111} = \dots = 0$ (repeated indices)
+\end{itemize}
+
+The cross product of two vectors can be written as:
+\begin{equation}
+    (\mathbf{a} \times \mathbf{b})_i = \mathcal{E}_{ijk} a_j b_k
+\end{equation}
+
+\subsubsection{Global Moment Equilibrium}
+
+The total moment of all forces about any fixed point (we choose the origin $O$) must vanish:
+\begin{equation}
+    \underbrace{\int_{\partial v} \mathbf{x} \times \mathbf{t} \, da}_{\text{Moment of surface forces}} + \underbrace{\int_{v} \mathbf{x} \times \mathbf{f} \, dv}_{\text{Moment of body forces}} = \mathbf{0}
+\end{equation}
+
+Here $\mathbf{x}$ is the position vector from the origin to a material point.
+
+\subsubsection{Substitution of Cauchy's Theorem}
+
+Substitute $\mathbf{t} = \bm{\sigma} \mathbf{n}$:
+\begin{equation}
+    \int_{\partial v} \mathbf{x} \times (\bm{\sigma} \mathbf{n}) \, da + \int_{v} \mathbf{x} \times \mathbf{f} \, dv = \mathbf{0}
+\end{equation}
+
+\subsubsection{Component Form of the Cross Product Term}
+
+In index notation, the $i$-th component of $\mathbf{x} \times (\bm{\sigma} \mathbf{n})$ is:
+\begin{align}
+    [\mathbf{x} \times (\bm{\sigma} \mathbf{n})]_i &= \mathcal{E}_{ijk} x_j (\bm{\sigma} \mathbf{n})_k \\
+    &= \mathcal{E}_{ijk} x_j \sigma_{kl} n_l
+\end{align}
+
+So the surface integral becomes:
+\begin{equation}
+    \int_{\partial v} [\mathbf{x} \times (\bm{\sigma} \mathbf{n})]_i \, da = \int_{\partial v} \mathcal{E}_{ijk} x_j \sigma_{kl} n_l \, da
+\end{equation}
+
+\subsubsection{Application of the Divergence Theorem}
+
+We apply the divergence theorem to convert this surface integral to a volume integral. The integrand has the form $\phi_l n_l$ where $\phi_l = \mathcal{E}_{ijk} x_j \sigma_{kl}$:
+\begin{equation}
+    \int_{\partial v} \mathcal{E}_{ijk} x_j \sigma_{kl} n_l \, da = \int_{v} \frac{\partial}{\partial x_l} (\mathcal{E}_{ijk} x_j \sigma_{kl}) \, dv
+\end{equation}
+
+\subsubsection{Evaluation Using the Product Rule}
+
+Apply the product rule to the integrand:
+\begin{equation}
+    \frac{\partial}{\partial x_l} (\mathcal{E}_{ijk} x_j \sigma_{kl}) = \mathcal{E}_{ijk} \frac{\partial x_j}{\partial x_l} \sigma_{kl} + \mathcal{E}_{ijk} x_j \frac{\partial \sigma_{kl}}{\partial x_l}
+\end{equation}
+
+\textbf{First term:} Using $\frac{\partial x_j}{\partial x_l} = \delta_{jl}$ (Kronecker delta):
+\begin{equation}
+    \mathcal{E}_{ijk} \delta_{jl} \sigma_{kl} = \mathcal{E}_{ijk} \sigma_{kj}
+\end{equation}
+
+\textbf{Second term:} Recognizing the divergence of stress:
+\begin{equation}
+    \mathcal{E}_{ijk} x_j \frac{\partial \sigma_{kl}}{\partial x_l} = \mathcal{E}_{ijk} x_j (\text{div} \, \bm{\sigma})_k = [\mathbf{x} \times (\text{div} \, \bm{\sigma})]_i
+\end{equation}
+
+Combining:
+\begin{equation}
+    \frac{\partial}{\partial x_l} (\mathcal{E}_{ijk} x_j \sigma_{kl}) = \mathcal{E}_{ijk} \sigma_{kj} + [\mathbf{x} \times (\text{div} \, \bm{\sigma})]_i
+\end{equation}
+
+\subsubsection{Substitution into the Moment Equation}
+
+The global moment equilibrium becomes:
+\begin{equation}
+    \int_{v} \left\{ \mathcal{E}_{ijk} \sigma_{kj} + [\mathbf{x} \times (\text{div} \, \bm{\sigma})]_i + [\mathbf{x} \times \mathbf{f}]_i \right\} dv = 0
+\end{equation}
+
+Factoring out the cross product:
+\begin{equation}
+    \int_{v} \mathcal{E}_{ijk} \sigma_{kj} \, dv + \int_{v} [\mathbf{x} \times (\text{div} \, \bm{\sigma} + \mathbf{f})]_i \, dv = 0
+\end{equation}
+
+\subsubsection{Using Translational Equilibrium}
+
+From the translational equilibrium equation, we have:
+\begin{equation}
+    \text{div} \, \bm{\sigma} + \mathbf{f} = \mathbf{0}
+\end{equation}
+
+Therefore:
+\begin{equation}
+    \int_{v} \mathbf{x} \times \underbrace{(\text{div} \, \bm{\sigma} + \mathbf{f})}_{= \mathbf{0}} \, dv = \mathbf{0}
+\end{equation}
+
+The moment equation reduces to:
+\begin{equation}
+    \int_{v} \mathcal{E}_{ijk} \sigma_{kj} \, dv = 0
+\end{equation}
+
+\subsubsection{Localization}
+
+Since this must hold for any arbitrary volume $v$, the integrand must vanish:
+\begin{equation}
+    \mathcal{E}_{ijk} \sigma_{kj} = 0 \quad \text{for all } i
+\end{equation}
+
+\subsubsection{Expanding the Condition}
+
+Define the vector $\mathbf{a}$ with components:
+\begin{equation}
+    a_i = \mathcal{E}_{ijk} \sigma_{kj} = \sum_{j,k} \mathcal{E}_{ijk} \sigma_{kj}
+\end{equation}
+
+The condition $\mathbf{a} = \mathbf{0}$ gives three scalar equations.
+
+\textbf{For $i = 1$:} (summation over $j, k \in \{2,3\}$ since $\mathcal{E}_{1jk} \neq 0$ only if $j \neq k \neq 1$)
+\begin{align}
+    a_1 &= \mathcal{E}_{123} \sigma_{32} + \mathcal{E}_{132} \sigma_{23} \\
+    &= (+1) \sigma_{32} + (-1) \sigma_{23} \\
+    &= \sigma_{32} - \sigma_{23} = 0
+\end{align}
+$\Rightarrow \boxed{\sigma_{23} = \sigma_{32}}$
+
+\textbf{For $i = 2$:}
+\begin{align}
+    a_2 &= \mathcal{E}_{213} \sigma_{31} + \mathcal{E}_{231} \sigma_{13} \\
+    &= (-1) \sigma_{31} + (+1) \sigma_{13} \\
+    &= \sigma_{13} - \sigma_{31} = 0
+\end{align}
+$\Rightarrow \boxed{\sigma_{13} = \sigma_{31}}$
+
+\textbf{For $i = 3$:}
+\begin{align}
+    a_3 &= \mathcal{E}_{312} \sigma_{21} + \mathcal{E}_{321} \sigma_{12} \\
+    &= (+1) \sigma_{21} + (-1) \sigma_{12} \\
+    &= \sigma_{21} - \sigma_{12} = 0
+\end{align}
+$\Rightarrow \boxed{\sigma_{12} = \sigma_{21}}$
+
+\begin{tcolorbox}[colback=yellow!10, colframe=orange!80!black, title=Cauchy's Second Law: Stress Symmetry]
+The Cauchy stress tensor is \textbf{symmetric}:
+\begin{equation}
+    \boxed{\sigma_{ij} = \sigma_{ji} \quad \Leftrightarrow \quad \bm{\sigma} = \bm{\sigma}^T}
+\end{equation}
+In matrix form:
+\begin{equation}
+    [\bm{\sigma}] = \begin{bmatrix} \sigma_{11} & \sigma_{12} & \sigma_{13} \\ \sigma_{12} & \sigma_{22} & \sigma_{23} \\ \sigma_{13} & \sigma_{23} & \sigma_{33} \end{bmatrix}
+\end{equation}
+\end{tcolorbox}
+
+\subsubsection{Physical Interpretation}
+
+The symmetry of the stress tensor has deep physical meaning:
+\begin{enumerate}
+    \item \textbf{Reduction in unknowns:} The number of independent stress components reduces from 9 to 6.
+    \item \textbf{Shear stress reciprocity:} The shear stress on perpendicular planes are equal (e.g., $\sigma_{12} = \sigma_{21}$).
+    \item \textbf{Existence of principal stresses:} Since $\bm{\sigma}$ is symmetric, it has real eigenvalues (principal stresses $\sigma_1, \sigma_2, \sigma_3$) and orthogonal eigenvectors (principal directions).
+    \item \textbf{Conservation of angular momentum:} The symmetry is a direct consequence of the balance of angular momentum in the absence of body couples.
+\end{enumerate}
+
+\begin{remark}{Couple Stresses and Non-Symmetric Stress Tensors (Advanced)}{}
+In generalized continuum theories (e.g., Cosserat or micropolar continua), \textit{body couples} (moment per unit volume) and \textit{couple stresses} (moment per unit area) may be present. In such cases, the Cauchy stress tensor is generally \textit{not} symmetric.
+\end{remark}
+
+\subsubsection{Generalized Angular Momentum Balance}
+
+In the presence of distributed body couples $\mathbf{c}$ (moment per unit volume) and couple stresses $\bm{\mu}$ (moment per unit area), the angular momentum balance becomes:
+\begin{equation}
+    \int_{\partial v} \mathbf{x} \times \mathbf{t} \, da + \int_{\partial v} \bm{\mu} \mathbf{n} \, da + \int_{v} \mathbf{x} \times \mathbf{f} \, dv + \int_v \mathbf{c} \, dv = \mathbf{0}
+\end{equation}
+
+Following similar steps as before (applying divergence theorem and using translational equilibrium), the local form becomes:
+\begin{equation}
+    \mathcal{E}_{ijk} \sigma_{kj} + (\text{div} \, \bm{\mu})_i + c_i = 0
+\end{equation}
+
+This can be written in vector form as:
+\begin{equation}
+    \mathbf{a} + \text{div} \, \bm{\mu} + \mathbf{c} = \mathbf{0}
+\end{equation}
+where $a_i = \mathcal{E}_{ijk} \sigma_{kj}$ is the ``axial vector'' of the skew-symmetric part of $\bm{\sigma}$.
+
+\subsubsection{Conditions for Stress Symmetry}
+
+\begin{tcolorbox}[colback=green!5, colframe=green!50!black, title=Theorem: Conditions for Cauchy Stress Symmetry]
+The Cauchy stress tensor $\bm{\sigma}$ is symmetric if and only if:
+\begin{equation}
+    \boxed{\text{div} \, \bm{\mu} + \mathbf{c} = \mathbf{0}}
+\end{equation}
+In particular, $\bm{\sigma}$ is symmetric in any of the following cases:
+\begin{enumerate}
+    \item \textbf{No couple stresses and no body couples:} $\bm{\mu} = \mathbf{0}$ and $\mathbf{c} = \mathbf{0}$ (classical continuum mechanics).
+    \item \textbf{Couple stresses in equilibrium with body couples:} The divergence of the couple stress tensor exactly balances the body couple.
+\end{enumerate}
+\end{tcolorbox}
+
+\subsubsection{Example: Asymmetric Stress in a Micropolar Continuum}
+
+\begin{example}{Micropolar Beam with Distributed Moments}{}
+Consider a micropolar (Cosserat) beam subjected to a distributed body couple $\mathbf{c} = c_0 \, \mathbf{e}_3$ (constant twisting moment per unit volume about $x_3$).
+
+Assume no couple stresses ($\bm{\mu} = \mathbf{0}$) for simplicity. Then the angular momentum balance gives:
+\begin{equation}
+    \mathcal{E}_{ijk} \sigma_{kj} + c_i = 0
+\end{equation}
+
+For $i = 3$:
+\begin{equation}
+    \sigma_{21} - \sigma_{12} + c_0 = 0 \implies \sigma_{21} - \sigma_{12} = -c_0
+\end{equation}
+
+\textbf{Result:} The shear stresses are \textit{not} equal:
+\begin{equation}
+    \boxed{\sigma_{21} \neq \sigma_{12}}
+\end{equation}
+
+The degree of asymmetry is proportional to the body couple magnitude. If we write:
+\begin{equation}
+    [\bm{\sigma}] = \begin{bmatrix} \sigma_{11} & \sigma_{12} & 0 \\ \sigma_{12} + c_0 & \sigma_{22} & 0 \\ 0 & 0 & \sigma_{33} \end{bmatrix}
+\end{equation}
+then the stress tensor has a non-zero skew-symmetric part:
+\begin{equation}
+    \bm{\sigma}^{\text{skew}} = \frac{1}{2}(\bm{\sigma} - \bm{\sigma}^T) = \frac{c_0}{2} \begin{bmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 0 \end{bmatrix}
+\end{equation}
+
+\tcblower
+
+\textbf{Physical examples where this occurs:}
+\begin{itemize}
+    \item \textbf{Granular materials:} Particles can rotate independently, creating internal couples.
+    \item \textbf{Liquid crystals:} Molecular orientation creates couple stresses.
+    \item \textbf{Ferromagnetic materials:} External magnetic fields can induce body couples.
+    \item \textbf{Biological tissues:} Cells and fibers can transmit couple stresses.
+\end{itemize}
+\end{example}
+
+\subsubsection{Decomposition of the Stress Tensor}
+
+Any second-order tensor can be decomposed into symmetric and skew-symmetric parts:
+\begin{equation}
+    \bm{\sigma} = \bm{\sigma}^{\text{sym}} + \bm{\sigma}^{\text{skew}}
+\end{equation}
+where:
+\begin{align}
+    \bm{\sigma}^{\text{sym}} &= \frac{1}{2}(\bm{\sigma} + \bm{\sigma}^T) \\
+    \bm{\sigma}^{\text{skew}} &= \frac{1}{2}(\bm{\sigma} - \bm{\sigma}^T)
+\end{align}
+
+In classical continuum mechanics, $\bm{\sigma}^{\text{skew}} = \mathbf{0}$.
+
+The skew-symmetric part has only 3 independent components, which can be represented by an ``axial vector'' $\mathbf{a}$:
+\begin{equation}
+    \sigma_{ij}^{\text{skew}} = -\mathcal{E}_{ijk} a_k
+\end{equation}
+or equivalently:
+\begin{equation}
+    [\bm{\sigma}^{\text{skew}}] = \begin{bmatrix} 0 & -a_3 & a_2 \\ a_3 & 0 & -a_1 \\ -a_2 & a_1 & 0 \end{bmatrix}
+\end{equation}
+
+In the micropolar beam example, the axial vector is $\mathbf{a} = \frac{c_0}{2} \mathbf{e}_3$.
+
+\begin{tcolorbox}[colback=blue!5, colframe=blue!75!black, title=Summary: When is $\bm{\sigma}$ Symmetric?]
+\textbf{The Cauchy stress tensor is symmetric if and only if the net internal moment (body couples + divergence of couple stresses) is zero.}
+
+In standard engineering applications (metals, concrete, polymers under normal conditions), body couples and couple stresses are negligible, and $\bm{\sigma} = \bm{\sigma}^T$ holds.
+\end{tcolorbox}
+
+\end{document}

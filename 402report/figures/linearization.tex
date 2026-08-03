@@ -1,0 +1,61 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{figure-common.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round,>=Latex,
+  every node/.style={font=\small}]
+\path[use as bounding box] (-0.10,-0.55) rectangle (13.20,6.70);
+
+% Reference configuration on the left.
+\RefAxes{(0.42,0.62)}
+\RefBlob{(3.45,2.95)}{1.10}
+\node[lab] at (3.30,4.00) {$\Omega_0$};
+\node at (3.50,0.42) {Time $=0$};
+
+% Material particle P with label X.
+\coordinate (P) at (2.96,2.66);
+\fill[dot] (P) circle (1.18pt);
+\node[lab] at (2.66,2.94) {$\bm X$};
+\node[lab] at (3.20,2.32) {$P$};
+
+% Current configuration: trial iterate phi_k (solid).
+\CurAxes{(7.40,0.62)}
+\CurBlob[rotate=8]{(9.85,3.05)}{1.10}
+\node[lab] at (9.42,4.10) {$\bphi_k(\Omega_0)$};
+\node at (10.20,0.42) {Time $=t$};
+
+% Updated iterate phi_k + u (faint ghost, slightly shifted and rotated).
+\begin{scope}[opacity=0.30]
+  \CurBlob[rotate=15]{(10.40,3.45)}{1.10}
+\end{scope}
+\node[smalllab,align=center,opacity=0.85] at (11.92,4.55)
+  {$\bphi_k+\bm u$};
+
+% Spatial point p = phi_k(P), with virtual velocity dv and increment u.
+\coordinate (p)  at (9.74,2.74);
+\coordinate (pu) at ($(p)+(0.86,0.62)$);     % tip of u (incremental displacement)
+\coordinate (pv) at ($(p)+(-0.20,1.05)$);    % tip of delta v (virtual velocity)
+
+\fill[dot] (p) circle (1.18pt);
+\node[lab] at (9.18,2.30) {$\bm x = \bphi_k(\bm X)$};
+\node[lab] at (10.04,2.92) {$p$};
+
+% Increment u (configuration change between iterates).
+\draw[arr] (p) -- (pu);
+\node[lab] at (10.74,3.34) {$\bm u$};
+
+% Virtual velocity delta v (frozen at p, independent of u).
+\draw[thinarr,dash pattern=on 3pt off 2pt] (p) -- (pv);
+\node[lab] at (9.32,3.74) {$\delta\bm v$};
+
+% Deformation map arrow.
+\draw[maparrow]
+  (4.42,4.34) .. controls (6.10,5.46) and (7.96,5.46) .. (9.36,4.42)
+  node[pos=0.50,above=4pt] {$\bphi_k$};
+
+% Annotation pointing out that u changes phi_k while delta v stays fixed.
+\node[smalllab,align=center] at (8.84,5.92)
+  {$\bm u$ updates $\bphi_k$,\\[-1pt] $\delta\bm v$ stays fixed at $p$};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,286 @@
+\documentclass[12pt,a4paper]{article}
+
+% ========== PACKAGES ==========
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+
+% ========== PAGE SETUP ==========
+\geometry{margin=2.5cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1em}
+\linespread{1.3}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textit{Mathematical Analysis}}
+\fancyhead[R]{\textit{Bonet \& Wood Ch 4 Exercises}}
+\fancyfoot[C]{\thepage}
+
+% ========== CUSTOM COMMANDS ==========
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\tens}[1]{\bm{#1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\parder}[2]{\frac{\partial #1}{\partial #2}}
+
+\begin{document}
+
+\begin{center}
+    \LARGE\textbf{Bolum 4 Egzersizleri: \\ Matematiksel Analiz ve Indis Notasyonu ile Ispatlar}\\[1em]
+    \large\textit{Eksiksiz ve Adim Adim Turetimler}\\[0.5em]
+    \today
+\end{center}
+
+\vspace{1cm}
+
+Bu dokuman, Bonet ve Wood kitabinin 4. bolumunde yer alan egzersiz sorularini, lineer cebir ve tensor analizinin en temel yapi taslarini kullanarak ve hicbir ara adimi atlamadan cozumlemektedir. Her bir denklem gecisi, matematiksel gerekcesi ile birlikte sunulmustur.
+
+% ==============================================================================
+\section{Egzersiz 2: Artimsal Deformasyon Gradyaninin ($\Delta\tens{F}$) Analitik Turetimi}
+% ==============================================================================
+
+Bu problem, surekli ortamlar kinematiginde iki farkli zaman adimi arasindaki iliskiyi kuran temel tensorun bulunmasini istemektedir. Problemi cozmek icin oncelikle hareketin (motion) matematiksel tanimindan baslayalim.
+
+Bir cismin hareketi, referans konfigurasyondaki maddesel noktalarin ($\vect{X}$), zamanin ($t$) bir fonksiyonu olarak uzaysal konfigurasyondaki yerlerini ($\vect{x}$) belirleyen bir vektorel fonksiyon $\boldsymbol{\phi}$ ile tanimlanir:
+\begin{equation}
+    \vect{x} = \boldsymbol{\phi}(\vect{X}, t).
+\end{equation}
+
+Bu fonksiyonun maddesel koordinatlara gore turevi, deformasyon gradyani $\tens{F}$ olarak adlandirilir. Indis notasyonu (Einstein summation convention) kullanarak, $\tens{F}$ tensorunun bilesenleri soyle tanimlanir:
+\begin{equation}
+    F_{iJ} = \frac{\partial x_i}{\partial X_J}.
+\end{equation}
+Burada kucuk harf $i$ uzaysal bilesenleri ($1, 2, 3$), buyuk harf $J$ ise maddesel bilesenleri ($1, 2, 3$) temsil eder. Bu tensor, referans konfigurasyondaki diferansiyel bir cizgi elemani $d\vect{X}$'i, guncel konfigurasyondaki $d\vect{x}$ elemanina donusturur. Zincir kurali (chain rule) geregi bu iliski surada yazildigi gibidir:
+\begin{equation}
+    dx_i = \frac{\partial x_i}{\partial X_J} dX_J = F_{iJ} dX_J. \label{eq:F_def_index}
+\end{equation}
+Bu denklemde $J$ indeksi uzerinde toplama yapilmaktadir (dummy index).
+
+Simdi, $t_n$ ve $t_{n+1}$ olmak uzere iki ayri zaman ani dusunelim.
+\begin{itemize}
+    \item $t = t_n$ aninda: Uzaysal cizgi elemani $d\vect{x}_n$ olarak gosterilsin. Bu an icin gecerli olan deformasyon gradyani $\tens{F}_n$ olsun (bilesenleri $(F_n)_{iJ}$).
+    \item $t = t_{n+1}$ aninda: Uzaysal cizgi elemani $d\vect{x}_{n+1}$ ve deformasyon gradyani $\tens{F}_{n+1}$ olsun (bilesenleri $(F_{n+1})_{iJ}$).
+\end{itemize}
+
+Her iki an icin de Denklem \eqref{eq:F_def_index} gecerlidir.
+$t_n$ ani icin:
+\begin{equation}
+    (dx_n)_i = (F_n)_{iJ} dX_J. \label{eq:tn}
+\end{equation}
+$t_{n+1}$ ani icin (burada uzaysal indis olarak $k$ kullanalim, karisikligi onlemek adina):
+\begin{equation}
+    (dx_{n+1})_k = (F_{n+1})_{kL} dX_L. \label{eq:tn1}
+\end{equation}
+
+Amacimiz, $dX$ terimini denklemlerden cikarip, $(dx_{n+1})$ vektorunu $(dx_n)$ vektoru cinsinden ifade etmektir. Bunun icin Denklem \eqref{eq:tn}'i $dX_J$ icin cozmemiz gerekir. Bu islem, $\tens{F}_n$ matrisinin tersini almayi gerektirir. Ters matrisin tanimi su sekildedir: Eger $\tens{F}_n^{-1}$ matrisinin bilesenlerini $((F_n)^{-1})_{MJ}$ olarak gosterirsek, su ozdeslik gecerlidir:
+\begin{equation}
+    ((F_n)^{-1})_{Mi} (F_n)_{iJ} = \delta_{MJ},
+\end{equation}
+burada $\delta_{MJ}$ Kronecker deltasidir ($\tens{I}$ birim matrisinin bilesenleri).
+
+Denklem \eqref{eq:tn}'in her iki tarafini soldan $((F_n)^{-1})_{Mi}$ ile carpalim:
+\begin{equation}
+    ((F_n)^{-1})_{Mi} (dx_n)_i = ((F_n)^{-1})_{Mi} (F_n)_{iJ} dX_J.
+\end{equation}
+Sag taraftaki matris carpimi Kronecker deltasini verir:
+\begin{equation}
+    ((F_n)^{-1})_{Mi} (dx_n)_i = \delta_{MJ} dX_J.
+\end{equation}
+Kronecker deltasinin ozelligi geregi ($\delta_{MJ} dX_J = dX_M$), sag taraf sadece $dX_M$ olur:
+\begin{equation}
+    dX_M = ((F_n)^{-1})_{Mi} (dx_n)_i. \label{eq:dX_inv}
+\end{equation}
+Bu denklem, $t_n$ anindaki uzaysal vektoru "geri cekerek" (pull-back) referans vektoru elde etmemizi saglar.
+
+Simdi bu $dX_M$ ifadesini, $t_{n+1}$ ani icin yazdigimiz Denklem \eqref{eq:tn1}'e yerlestirelim. Denklem \eqref{eq:tn1}'de $L$ dummy indisini $M$ ile degistirelim (bu matematiksel olarak sonucu degistirmez, sadece isim degisikligidir):
+\begin{equation}
+    (dx_{n+1})_k = (F_{n+1})_{kM} dX_M.
+\end{equation}
+Simdi \eqref{eq:dX_inv}'i yerine koyalim:
+\begin{equation}
+    (dx_{n+1})_k = (F_{n+1})_{kM} \left[ ((F_n)^{-1})_{Mi} (dx_n)_i \right].
+\end{equation}
+Carpma isleminin birlesme ozelligini (associativity) kullanarak parantezleri kaydiralim:
+\begin{equation}
+    (dx_{n+1})_k = \left[ (F_{n+1})_{kM} ((F_n)^{-1})_{Mi} \right] (dx_n)_i. \label{eq:final_index}
+\end{equation}
+
+Bu denkleme dikkatle bakalim. Koseli parantez icindeki ifade, $\tens{F}_{n+1}$ matrisi ile $\tens{F}_n^{-1}$ matrisinin carpiminin $(k, i)$ bilesenidir. Tanim geregi matris carpimi $(\tens{A}\tens{B})_{ki} = A_{kM} B_{Mi}$'dir.
+O halde, yeni bir tensor tanimlayalim: Artimsal deformasyon gradyani $\Delta\tens{F}$. Bilesenleri soyle olsun:
+\begin{equation}
+    (\Delta F)_{ki} \equiv (F_{n+1})_{kM} ((F_n)^{-1})_{Mi}.
+\end{equation}
+Bu durumda Denklem \eqref{eq:final_index}, su basit forma indirgenir:
+\begin{equation}
+    (dx_{n+1})_k = (\Delta F)_{ki} (dx_n)_i.
+\end{equation}
+
+Bu esitligin tensor notasyonundaki karsiligi sudur:
+\begin{equation}
+    \Delta\tens{F} = \tens{F}_{n+1} \tens{F}_n^{-1}.
+\end{equation}
+Bu ispat, $\Delta\tens{F}$'nin tanimini ve bilesen bazinda nasil calistigini hicbir supheye yer birakmayacak sekilde gostermektedir.
+
+% ==============================================================================
+\section{Egzersiz 3: Alan Orani Formu (Detayli Cebirsel Analiz)}
+% ==============================================================================
+
+Bu egzersiz, Nanson formulu ($d\vect{a} = J \tens{F}^{-T} d\vect{A}$) ile baslayarak, diferansiyel alanlarin buyuklukleri arasindaki orani ($da/dA$), deformasyon tensoru $\tens{C}$ cinsinden ifade etmemizi ister. Adim adim gidelim.
+
+Oncelikle vektorlerin tanimlarini acalim:
+\begin{itemize}
+    \item $d\vect{A} = dA \, \vect{N}$: Referans alan vektoru. $dA$ buyukluk (skaler), $\vect{N}$ birim normal vektor (vektor).
+    \item $d\vect{a} = da \, \vect{n}$: Guncel alan vektoru. $da$ buyukluk, $\vect{n}$ birim normal vektor.
+\end{itemize}
+
+Nanson formulunu bu terimlerle yazalim:
+\begin{equation}
+    da \, \vect{n} = J \tens{F}^{-T} (\vect{N} dA).
+\end{equation}
+Her iki tarafi $dA$ skalerine bolelim (varsayalim ki $dA \neq 0$):
+\begin{equation}
+    \frac{da}{dA} \vect{n} = J \tens{F}^{-T} \vect{N}.
+\end{equation}
+
+Amacimiz sol taraftaki vektorden kurtulup skaler bir buyukluk ($da/dA$) elde etmektir. Bir vektorun buyuklugunu bulmanin en garantili yolu, kendisiyle skaler carpimini (dot product) almaktir. Denklemin her iki tarafini kendisiyle carpalim:
+\begin{equation}
+    \left( \frac{da}{dA} \vect{n} \right) \cdot \left( \frac{da}{dA} \vect{n} \right) = (J \tens{F}^{-T} \vect{N}) \cdot (J \tens{F}^{-T} \vect{N}).
+\end{equation}
+
+Sol tarafi inceleyelim: Skalerler disari cikar.
+\begin{equation}
+    \text{Sol Taraf} = \left(\frac{da}{dA}\right)^2 (\vect{n} \cdot \vect{n}).
+\end{equation}
+$\vect{n}$ birim vektor oldugu icin $\vect{n} \cdot \vect{n} = |\vect{n}|^2 = 1$'dir. Dolayisiyla sol taraf sadece oranin karesidir.
+
+Sag tarafi inceleyelim: $J$ skalerdir, disari cikar.
+\begin{equation}
+    \text{Sag Taraf} = J^2 (\tens{F}^{-T} \vect{N}) \cdot (\tens{F}^{-T} \vect{N}).
+\end{equation}
+
+Simdi bu skaler carpimi indis notasyonu ile acalim. $\tens{F}^{-T}$ demek, $\tens{F}^{-1}$ matrisinin transpozu demektir. Yani $(\tens{F}^{-T})_{iJ} = (\tens{F}^{-1})_{Ji}$'dir.
+Vektor $\vect{u} = \tens{F}^{-T} \vect{N}$ olsun. Bilesenleri:
+\begin{equation}
+    u_i = (\tens{F}^{-T})_{iJ} N_J = (\tens{F}^{-1})_{Ji} N_J.
+\end{equation}
+Carpim $\vect{u} \cdot \vect{u} = u_i u_i$ (i uzerinde toplam):
+\begin{equation}
+    u_i u_i = \left[ (\tens{F}^{-1})_{Ji} N_J \right] \left[ (\tens{F}^{-1})_{Ki} N_K \right].
+\end{equation}
+Indisleri duzenleyelim ve $N$ terimlerini bir araya getirelim:
+\begin{equation}
+    u_i u_i = N_J \left[ (\tens{F}^{-1})_{Ji} (\tens{F}^{-1})_{Ki} \right] N_K.
+\end{equation}
+
+Koseli parantez icindeki terim cok kritiktir: $(\tens{F}^{-1})_{Ji} (\tens{F}^{-1})_{Ki}$.
+Bu ifade, $\tens{F}^{-1}$ matrisinin $J$. satiri ile $K$. satirinin ic carpimina benzemez; cunku ikinci terim $(\tens{F}^{-1})_{Ki}$'dir, transpoz alinmis gibi durmuyor. Ancak matris carpimi kuralina ($A_{ij}B_{jk}$) benzetmek icin ikinci terimi transpoz olarak dusunmeliyiz.
+$(\tens{F}^{-1})_{Ki}$ ifadesi, $(\tens{F}^{-T})_{iK}$ ifadesine esittir.
+O halde parantez ici:
+\begin{equation}
+    (\tens{F}^{-1})_{Ji} (\tens{F}^{-T})_{iK}.
+\end{equation}
+Bu da $(\tens{F}^{-1} \tens{F}^{-T})_{JK}$ matris carpiminin bilesenidir.
+
+Simdi $\tens{C}$ tensorunun tanimini hatirlayalim: $\tens{C} = \tens{F}^T \tens{F}$.
+Bunun tersini alalim:
+\begin{equation}
+    \tens{C}^{-1} = (\tens{F}^T \tens{F})^{-1} = \tens{F}^{-1} (\tens{F}^T)^{-1} = \tens{F}^{-1} \tens{F}^{-T}.
+\end{equation}
+Gordugumuz uzere, koseli parantez icindeki ifade tam olarak $\tens{C}^{-1}$ tensorunun bilesenleridir!
+\begin{equation}
+    u_i u_i = N_J (C^{-1})_{JK} N_K.
+\end{equation}
+Bu da vektor-matris-vektor carpimi formundadir: $\vect{N} \cdot (\tens{C}^{-1} \vect{N})$.
+
+Ana denkleme geri donelim:
+\begin{equation}
+    \left(\frac{da}{dA}\right)^2 = J^2 \left[ \vect{N} \cdot (\tens{C}^{-1} \vect{N}) \right].
+\end{equation}
+Her iki tarafin karekokunu alalim (alan orani pozitiftir):
+\begin{equation}
+    \frac{da}{dA} = J \sqrt{\vect{N} \cdot \tens{C}^{-1} \vect{N}}.
+\end{equation}
+Ispat tamamlanmistir.
+
+% ==============================================================================
+\section{Egzersiz 4: Düzlem Deformasyonda Matris Islemleri}
+% ==============================================================================
+
+Bu problemde, 3B uzayda tanimli olmasina ragmen duzlemsel (1-2 duzlemi) hareket eden bir cismin deformasyonu icin ozel bir $\tens{F}$ matrisi verilmistir:
+\begin{equation}
+    \tens{F} = \begin{bmatrix} F_{11} & F_{12} & 0 \\ F_{21} & F_{22} & 0 \\ 0 & 0 & \lambda_3 \end{bmatrix}.
+\end{equation}
+Burada $F_{13}=F_{23}=F_{31}=F_{32}=0$ olmasi, deformasyonun duzlem disi yonlerle (3. eksen) bir kayma (shear) iliskisi olmadigini gosterir.
+
+\subsection{1. Ters Matris $\tens{C}^{-1}$'in Hesaplanmasi}
+
+$\tens{C} = \tens{F}^T \tens{F}$ tanimi ile baslayalim. Blok matris carpimi yontemini kullanalim. $\tens{F}$ soyle yazilabilir:
+\begin{equation}
+    \tens{F} = \begin{bmatrix} \tens{f} & \vect{0} \\ \vect{0}^T & \lambda_3 \end{bmatrix}, \quad \text{burada } \tens{f} = \begin{bmatrix} F_{11} & F_{12} \\ F_{21} & F_{22} \end{bmatrix}.
+\end{equation}
+
+$\tens{F}^T$ soyle olacaktir:
+\begin{equation}
+    \tens{F}^T = \begin{bmatrix} \tens{f}^T & \vect{0} \\ \vect{0}^T & \lambda_3 \end{bmatrix}.
+\end{equation}
+
+Bu iki blok matrisi carpalim:
+\begin{equation}
+    \tens{C} = \tens{F}^T \tens{F} = \begin{bmatrix} \tens{f}^T \tens{f} & \vect{0} \\ \vect{0}^T & \lambda_3^2 \end{bmatrix}.
+\end{equation}
+Blok diyagonal bir matrisin tersi, bloklarin terslerinin alinmasiyla bulunur:
+\begin{equation}
+    \tens{C}^{-1} = \begin{bmatrix} (\tens{f}^T \tens{f})^{-1} & \vect{0} \\ \vect{0}^T & \lambda_3^{-2} \end{bmatrix}.
+\end{equation}
+Buradaki en onemli sonuc, $\tens{C}^{-1}$ matrisinin $(3,3)$ elemaninin $\lambda_3^{-2}$ oldugu ve diger 3. satir/sutun elemanlarinin sifir oldugudur.
+
+\subsection{2. Alan Oraninin ($da/dA$) Hesaplanmasi}
+
+Soru, "1-2 duzlemindeki alanlar" ifadesini kullanmaktadir. 1-2 duzleminde yatan bir alanin normal vektoru $\vect{N}$, 3. eksen (z-ekseni) dogrultusundadir. Yani $\vect{N} = [0, 0, 1]^T$.
+
+Bir onceki egzersizde turettigimiz formulu kullanalim:
+\begin{equation}
+    \frac{da}{dA} = J \sqrt{\vect{N} \cdot \tens{C}^{-1} \vect{N}}.
+\end{equation}
+
+Once J (Determinant) hesaplanmalidir. Blok matrisin determinanti, bloklarin determinantlari carpimidir:
+\begin{equation}
+    J = \det(\tens{F}) = \det(\tens{f}) \cdot \lambda_3 = j \lambda_3.
+\end{equation}
+Burada $j = \det(\tens{f})$ olarak tanimlanmistir (2 boyutlu Jacobian).
+
+Simdi karekok icindeki terimi acalim. $\vect{N} = \vect{e}_3$ oldugu icin, $\vect{N} \cdot \tens{C}^{-1} \vect{N}$ islemi, $\tens{C}^{-1}$ matrisinin $(3,3)$ bilesenini secer.
+Bunu 1. adimda bulmustuk:
+\begin{equation}
+    \vect{N} \cdot \tens{C}^{-1} \vect{N} = (\tens{C}^{-1})_{33} = \frac{1}{\lambda_3^2}.
+\end{equation}
+
+Bu degerleri forma yerlestirelim:
+\begin{equation}
+    \frac{da}{dA} = (j \lambda_3) \sqrt{\frac{1}{\lambda_3^2}} = (j \lambda_3) \frac{1}{\lambda_3} = j.
+\end{equation}
+Sonuc olarak $da/dA = j$ bulunur. Bu fiziksel olarak cok mantiklidir; duzlem ici alan degisimi, sadece duzlem ici deformasyonlardan ($j$) etkilenir.
+
+\subsection{3. Kalinlik Degisim Orani ($h/H$)}
+
+Kalinlik, 3. eksen ($X_3$) boyunca olan uzunluktur. Bu yondeki uzama orani tanim geregi $F_{33}$ yani $\lambda_3$'tur.
+\begin{equation}
+    \lambda_3 = \frac{\text{guncel kalinlik}}{\text{baslangic kalinligi}} = \frac{h}{H}.
+\end{equation}
+
+$J = j \lambda_3$ iliskisinden $\lambda_3$'u cekersek:
+\begin{equation}
+    \lambda_3 = \frac{J}{j}.
+\end{equation}
+Bu durumda:
+\begin{equation}
+    \frac{h}{H} = \frac{J}{j}.
+\end{equation}
+Bu formul, toplam hacim degisiminin ($J$), taban alani degisimi ($j$) ve yukseklik degisimi ($h/H$) carpimina esit oldugunu ($J = j \cdot h/H$) teyit eder.
+
+\end{document}

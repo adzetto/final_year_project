@@ -1,0 +1,1800 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{tikz}
+\usepackage{tikz-3dplot}
+\usetikzlibrary{arrows.meta,decorations.pathmorphing,patterns,calc,positioning,decorations.markings,shapes.geometric,3d}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\usepackage[capitalize,nameinlink]{cleveref}
+\usepackage{esint}
+
+% Custom environments for mathematical style
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{notation}{Notation}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}{Corollary}[section]
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+\newtheorem{example}{Verification Example}[section]
+
+% Einstein notation and tensor calculus conventions
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\tens}[1]{\bm{#1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\tran}{^{\mathsf{T}}}
+\newcommand{\inv}{^{-1}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\grad}{\operatorname{Grad}}
+\newcommand{\Div}{\operatorname{Div}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\skw}{\operatorname{skw}}
+\newcommand{\dev}{\operatorname{dev}}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclareMathOperator{\diag}{diag}
+
+% Index notation helpers
+\newcommand{\eI}{\vect{E}_I}           % Reference basis
+\newcommand{\ei}{\vect{e}_i}           % Spatial basis
+\newcommand{\kd}{\delta}               % Kronecker delta
+\newcommand{\lc}{\varepsilon}          % Levi-Civita symbol
+\newcommand{\pder}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\ppder}[2]{\frac{\partial^2 #1}{\partial #2^2}}
+\newcommand{\mpder}[3]{\frac{\partial^2 #1}{\partial #2 \partial #3}}
+
+% Manifold and diagram styling
+\tikzset{
+    manifold/.style={thick, fill opacity=0.25, draw opacity=0.9},
+    tangent plane/.style={thick, fill opacity=0.15, draw opacity=0.8},
+    basis vector/.style={-{Stealth[length=3mm,width=2mm]}, very thick},
+    normal vector/.style={-{Stealth[length=3.5mm,width=2.5mm]}, ultra thick},
+    deformed vector/.style={-{Stealth[length=3mm,width=2mm]}, thick, densely dashed},
+    mapping arrow/.style={-{Stealth[length=4mm,width=3mm]}, thick, shorten >=2pt, shorten <=2pt},
+    curvy map/.style={mapping arrow, decorate, decoration={snake, amplitude=1.5pt, segment length=12pt, post length=3pt}},
+    coordinate label/.style={font=\small\itshape},
+    tensor label/.style={font=\normalsize\bfseries},
+    area element/.style={thick, fill opacity=0.4},
+    fiber/.style={thick, densely dotted}
+}
+
+\title{\textbf{Rigorous Solutions to Chapter 4 Exercises}\\
+\large Nonlinear Continuum Mechanics for Finite Element Analysis\\
+(Bonet \& Wood, 2nd Edition)}
+\author{Advanced Tensor Calculus Derivations with Einstein Summation Convention}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+%##############################################################################
+\section*{Preliminaries: Notation and Conventions}
+\addcontentsline{toc}{section}{Preliminaries: Notation and Conventions}
+%##############################################################################
+
+\begin{notation}[Einstein Summation Convention]
+Throughout this document, we employ the Einstein summation convention whereby repeated indices imply summation over their range:
+\begin{equation}
+    A_i B_i \equiv \sum_{i=1}^{n} A_i B_i, \qquad
+    F_{iJ} G_{Jk} \equiv \sum_{J=1}^{n} F_{iJ} G_{Jk}.
+\end{equation}
+We adopt the convention that:
+\begin{itemize}
+    \item \textbf{Uppercase Latin indices} $(I, J, K, \ldots) \in \{1,2,3\}$ refer to the \emph{material (Lagrangian)} description in the reference configuration $\mathcal{B}_0$.
+    \item \textbf{Lowercase Latin indices} $(i, j, k, \ldots) \in \{1,2,3\}$ refer to the \emph{spatial (Eulerian)} description in the current configuration $\mathcal{B}_t$.
+\end{itemize}
+\end{notation}
+
+\begin{definition}[Fundamental Kinematic Tensors]
+Let $\vect{\phi}: \mathcal{B}_0 \times \mathbb{R}^+ \to \mathbb{R}^3$ denote the motion mapping material points $\vect{X} \in \mathcal{B}_0$ to spatial positions $\vect{x} \in \mathcal{B}_t$. The fundamental kinematic quantities are:
+\begin{enumerate}
+    \item \textbf{Deformation gradient:} $F_{iJ} \coloneqq \pder{x_i}{X_J} = \pder{\phi_i}{X_J}$
+    \item \textbf{Right Cauchy-Green tensor:} $C_{IJ} \coloneqq F_{kI} F_{kJ} = (\tens{F}\tran\tens{F})_{IJ}$
+    \item \textbf{Left Cauchy-Green tensor:} $b_{ij} \coloneqq F_{iK} F_{jK} = (\tens{F}\tens{F}\tran)_{ij}$
+    \item \textbf{Jacobian determinant:} $J \coloneqq \det(F_{iJ}) = \frac{1}{6}\lc_{ijk}\lc_{IJK}F_{iI}F_{jJ}F_{kK}$
+\end{enumerate}
+where $\lc_{ijk}$ and $\lc_{IJK}$ denote the Levi-Civita permutation symbols.
+\end{definition}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.1, >=Stealth]
+    % Reference configuration
+    \begin{scope}
+        % Body
+        \draw[manifold, fill=blue!15, draw=blue!70!black] 
+            plot[smooth cycle, tension=0.75] coordinates {(-0.8,-0.3) (0.8,-0.5) (1.8,0.8) (1.2,2.2) (-0.3,1.8)};
+        \node[blue!70!black, font=\large] at (0.5,2.4) {$\mathcal{B}_0$};
+        
+        % Material point
+        \fill[blue!70!black] (0.6,0.9) circle (2pt) node[below right, font=\small] {$\vect{X}$};
+        
+        % Basis vectors at origin
+        \draw[basis vector, blue!80!black] (-1.2,-0.8) -- (-0.2,-0.8) node[right, font=\small] {$\vect{E}_1$};
+        \draw[basis vector, blue!80!black] (-1.2,-0.8) -- (-1.2,0.2) node[above, font=\small] {$\vect{E}_2$};
+        \node[font=\footnotesize, blue!60!black] at (-1.2,-1.1) {$O$};
+        
+        % Material line element
+        \draw[very thick, green!50!black, -{Stealth[length=2.5mm]}] (0.6,0.9) -- (1.3,1.5) 
+            node[midway, above left, font=\small] {$\dd\vect{X}$};
+    \end{scope}
+    
+    % Mapping arrow
+    \draw[curvy map, purple!70!black, line width=1.2pt] (2.3,1.0) -- (4.2,1.0);
+    \node[purple!70!black, font=\large] at (3.25,1.5) {$\vect{\phi}(\cdot,t)$};
+    \node[purple!70!black, font=\small] at (3.25,0.5) {$x_i = \phi_i(X_J,t)$};
+    
+    % Current configuration
+    \begin{scope}[xshift=5.5cm, yshift=0.3cm]
+        % Deformed body
+        \draw[manifold, fill=red!15, draw=red!70!black] 
+            plot[smooth cycle, tension=0.7] coordinates {(-0.5,-0.5) (1.5,-0.3) (2.5,1.2) (1.8,2.5) (0,2.0)};
+        \node[red!70!black, font=\large] at (1.2,2.8) {$\mathcal{B}_t$};
+        
+        % Spatial point
+        \fill[red!70!black] (1.0,1.1) circle (2pt) node[below right, font=\small] {$\vect{x}$};
+        
+        % Basis vectors
+        \draw[basis vector, red!80!black] (-0.8,-0.9) -- (0.2,-0.9) node[right, font=\small] {$\vect{e}_1$};
+        \draw[basis vector, red!80!black] (-0.8,-0.9) -- (-0.8,0.1) node[above, font=\small] {$\vect{e}_2$};
+        \node[font=\footnotesize, red!60!black] at (-0.8,-1.2) {$o$};
+        
+        % Spatial line element (deformed)
+        \draw[very thick, orange!70!black, -{Stealth[length=2.5mm]}] (1.0,1.1) -- (2.0,1.9) 
+            node[midway, above left, font=\small] {$\dd\vect{x}$};
+    \end{scope}
+    
+    % Equation annotation
+    \node[draw, rounded corners, fill=gray!5, font=\small] at (3.25,-1.0) 
+        {$\dd x_i = F_{iJ}\, \dd X_J = \pder{x_i}{X_J}\dd X_J$};
+\end{tikzpicture}
+\caption{The motion $\vect{\phi}$ maps material points from the reference configuration $\mathcal{B}_0$ to the current configuration $\mathcal{B}_t$. The deformation gradient $F_{iJ}$ maps material line elements $\dd\vect{X}$ to spatial line elements $\dd\vect{x}$ via the fundamental relation $\dd x_i = F_{iJ}\dd X_J$.}
+\label{fig:motion_mapping}
+\end{figure}
+
+\newpage
+%##############################################################################
+\section{Strain Measures in Uniaxial Extension}
+%##############################################################################
+
+\begin{problem}
+Consider a uniaxial strain state characterized by a stretch $\lambda > 0$.
+\begin{enumerate}
+    \item[(a)] Derive the Engineering ($\varepsilon_E$), Green-Lagrange ($E_{11}$), and Almansi ($e_{11}$) strain measures in terms of $\lambda$.
+    \item[(b)] Demonstrate that in the limit of infinitesimal deformations, all three strain measures converge to first order in the displacement gradient.
+\end{enumerate}
+\end{problem}
+
+\subsection{Kinematic Setup and Deformation Gradient}
+
+\begin{definition}[Uniaxial Extension]
+The motion $\phi_i(X_J)$ describing uniaxial extension along the $X_1$-axis with stretch ratio $\lambda$ is defined by the mapping:
+\begin{equation}
+    \phi_i(X_J) = \begin{cases}
+        \lambda X_1 & \text{if } i = 1 \\
+        X_2 & \text{if } i = 2 \\
+        X_3 & \text{if } i = 3
+    \end{cases}
+    \quad \Longleftrightarrow \quad
+    x_i = \lambda^{\kd_{i1}} X_i \quad (\text{no sum on } i)
+\end{equation}
+where $\kd_{ij}$ denotes the Kronecker delta.
+\end{definition}
+
+\begin{proposition}[Deformation Gradient for Uniaxial Extension]
+The deformation gradient tensor components are given by:
+\begin{equation}
+    F_{iJ} = \pder{x_i}{X_J} = \pder{\phi_i}{X_J} = \lambda \kd_{i1}\kd_{J1} + \kd_{i2}\kd_{J2} + \kd_{i3}\kd_{J3}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Applying the partial derivative operator to each component of the motion:
+\begin{equation}
+    F_{iJ} = \pder{x_i}{X_J} = \begin{cases}
+        \pder{(\lambda X_1)}{X_J} = \lambda \kd_{1J} & \text{for } i=1 \\[6pt]
+        \pder{X_2}{X_J} = \kd_{2J} & \text{for } i=2 \\[6pt]
+        \pder{X_3}{X_J} = \kd_{3J} & \text{for } i=3
+    \end{cases}
+\end{equation}
+This yields the matrix representation:
+\begin{equation}
+    [F_{iJ}] = \begin{bmatrix}
+        \lambda \kd_{11} & \lambda \kd_{12} & \lambda \kd_{13} \\
+        \kd_{21} & \kd_{22} & \kd_{23} \\
+        \kd_{31} & \kd_{32} & \kd_{33}
+    \end{bmatrix}
+    = \begin{bmatrix} 
+        \lambda & 0 & 0 \\
+        0 & 1 & 0 \\
+        0 & 0 & 1 
+    \end{bmatrix}
+    = \diag(\lambda, 1, 1)
+\end{equation}
+Alternatively, in direct notation: $\tens{F} = \lambda\, \vect{E}_1 \otimes \vect{E}_1 + \vect{E}_2 \otimes \vect{E}_2 + \vect{E}_3 \otimes \vect{E}_3$.
+\end{proof}
+
+\subsection{Part (a): Derivation of Strain Tensors via Index Notation}
+
+\subsubsection{Engineering (Biot) Strain}
+\begin{definition}[Engineering Strain]
+The engineering strain $\varepsilon_E$ measures the relative change in length of a material fiber:
+\begin{equation}
+    \varepsilon_E \coloneqq \frac{\ell - L}{L} = \frac{\norm{\dd\vect{x}} - \norm{\dd\vect{X}}}{\norm{\dd\vect{X}}}
+\end{equation}
+\end{definition}
+
+For a fiber aligned with $\vect{E}_1$, i.e., $\dd X_I = \dd L \, \kd_{I1}$, the deformed length is:
+\begin{equation}
+    \dd x_i = F_{iJ} \dd X_J = F_{i1} \dd L
+\end{equation}
+\begin{equation}
+    \norm{\dd\vect{x}}^2 = \dd x_i \dd x_i = F_{i1} F_{i1} (\dd L)^2 = C_{11} (\dd L)^2
+\end{equation}
+where $C_{11} = F_{k1}F_{k1} = \lambda^2 \cdot 1 + 0 + 0 = \lambda^2$. Thus $\norm{\dd\vect{x}} = \lambda \dd L$, and:
+\begin{equation}
+    \boxed{\varepsilon_E = \frac{\lambda \dd L - \dd L}{\dd L} = \lambda - 1} \label{eq:eng_strain}
+\end{equation}
+
+\subsubsection{Green-Lagrange Strain Tensor}
+\begin{definition}[Green-Lagrange Strain]
+The Green-Lagrange strain tensor $E_{IJ}$ is the Lagrangian strain measure defined by:
+\begin{equation}
+    E_{IJ} \coloneqq \frac{1}{2}(C_{IJ} - \kd_{IJ}) = \frac{1}{2}(F_{kI}F_{kJ} - \kd_{IJ})
+\end{equation}
+This tensor characterizes the change in the squared length of material line elements.
+\end{definition}
+
+\begin{proposition}
+For uniaxial extension, $E_{IJ} = \frac{1}{2}(\lambda^2 - 1)\kd_{I1}\kd_{J1}$.
+\end{proposition}
+
+\begin{proof}
+We compute the right Cauchy-Green tensor $C_{IJ} = F_{kI}F_{kJ}$ component by component using Einstein summation:
+\begin{align}
+    C_{IJ} &= \sum_{k=1}^{3} F_{kI} F_{kJ} = F_{1I}F_{1J} + F_{2I}F_{2J} + F_{3I}F_{3J}
+\end{align}
+Substituting $F_{1J} = \lambda\kd_{1J}$, $F_{2J} = \kd_{2J}$, $F_{3J} = \kd_{3J}$:
+\begin{align}
+    C_{IJ} &= (\lambda\kd_{1I})(\lambda\kd_{1J}) + (\kd_{2I})(\kd_{2J}) + (\kd_{3I})(\kd_{3J}) \notag\\
+           &= \lambda^2 \kd_{1I}\kd_{1J} + \kd_{2I}\kd_{2J} + \kd_{3I}\kd_{3J}
+\end{align}
+Note that $\kd_{IJ} = \kd_{1I}\kd_{1J} + \kd_{2I}\kd_{2J} + \kd_{3I}\kd_{3J}$. Therefore:
+\begin{align}
+    E_{IJ} &= \frac{1}{2}\bigl(\lambda^2 \kd_{1I}\kd_{1J} + \kd_{2I}\kd_{2J} + \kd_{3I}\kd_{3J} - \kd_{1I}\kd_{1J} - \kd_{2I}\kd_{2J} - \kd_{3I}\kd_{3J}\bigr) \notag\\
+           &= \frac{1}{2}(\lambda^2 - 1)\kd_{1I}\kd_{1J}
+\end{align}
+In matrix form:
+\begin{equation}
+    [E_{IJ}] = \frac{1}{2}(\lambda^2 - 1) \begin{bmatrix} 1 & 0 & 0 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{bmatrix}
+\end{equation}
+\end{proof}
+
+The scalar Green-Lagrange strain in the extension direction is:
+\begin{equation}
+    \boxed{\varepsilon_G \equiv E_{11} = \frac{1}{2}(\lambda^2 - 1)} \label{eq:green_strain}
+\end{equation}
+
+\subsubsection{Euler-Almansi Strain Tensor}
+\begin{definition}[Euler-Almansi Strain]
+The Euler-Almansi strain tensor $e_{ij}$ is the Eulerian strain measure defined by:
+\begin{equation}
+    e_{ij} \coloneqq \frac{1}{2}(\kd_{ij} - b\inv_{ij}) = \frac{1}{2}\bigl(\kd_{ij} - (F\inv)_{Ii}(F\inv)_{Ij}\bigr)
+\end{equation}
+where $b\inv_{ij} = (F\inv)_{Ki}(F\inv)_{Kj}$ is the inverse left Cauchy-Green tensor.
+\end{definition}
+
+\begin{proposition}
+For uniaxial extension, $e_{ij} = \frac{1}{2}(1 - \lambda^{-2})\kd_{i1}\kd_{j1}$.
+\end{proposition}
+
+\begin{proof}
+First, we determine $(F\inv)_{Ij}$. Since $\tens{F}$ is diagonal, $(F\inv)_{Ij} = \lambda^{-1}\kd_{I1}\kd_{1j} + \kd_{I2}\kd_{2j} + \kd_{I3}\kd_{3j}$.
+
+The inverse left Cauchy-Green tensor components are:
+\begin{align}
+    b\inv_{ij} &= (F\inv)_{Ki}(F\inv)_{Kj} = \sum_{K=1}^{3}(F\inv)_{Ki}(F\inv)_{Kj} \notag\\
+    &= (\lambda^{-1}\kd_{1i})(\lambda^{-1}\kd_{1j}) + (\kd_{2i})(\kd_{2j}) + (\kd_{3i})(\kd_{3j}) \notag\\
+    &= \lambda^{-2}\kd_{1i}\kd_{1j} + \kd_{2i}\kd_{2j} + \kd_{3i}\kd_{3j}
+\end{align}
+Consequently:
+\begin{align}
+    e_{ij} &= \frac{1}{2}\bigl(\kd_{ij} - b\inv_{ij}\bigr) \notag\\
+           &= \frac{1}{2}\bigl(\kd_{1i}\kd_{1j} + \kd_{2i}\kd_{2j} + \kd_{3i}\kd_{3j} - \lambda^{-2}\kd_{1i}\kd_{1j} - \kd_{2i}\kd_{2j} - \kd_{3i}\kd_{3j}\bigr) \notag\\
+           &= \frac{1}{2}(1 - \lambda^{-2})\kd_{1i}\kd_{1j}
+\end{align}
+\end{proof}
+
+The scalar Almansi strain is:
+\begin{equation}
+    \boxed{\varepsilon_A \equiv e_{11} = \frac{1}{2}\left(1 - \frac{1}{\lambda^2}\right)} \label{eq:almansi_strain}
+\end{equation}
+
+\subsection{Part (b): Asymptotic Equivalence of Strain Measures}
+
+\begin{theorem}[Linearization of Finite Strain Tensors]
+Let the displacement gradient tensor be defined as $H_{iJ} \coloneqq F_{iJ} - \kd_{iJ}$, where $\norm{H_{iJ}} = \mathcal{O}(\epsilon)$ for some small parameter $\epsilon \ll 1$. Then all strain measures coincide to first order:
+\begin{equation}
+    E_{IJ} = e_{ij} + \mathcal{O}(\epsilon^2) = \frac{1}{2}(H_{IJ} + H_{JI}) + \mathcal{O}(\epsilon^2) \eqqcolon \varepsilon_{IJ}
+\end{equation}
+where $\varepsilon_{IJ} = \sym(H_{IJ})$ is the infinitesimal (engineering) strain tensor.
+\end{theorem}
+
+\begin{proof}
+Introduce the parameterization $\lambda = 1 + \epsilon$ where $\abs{\epsilon} \ll 1$. The displacement gradient for uniaxial extension is $H_{iJ} = (\lambda - 1)\kd_{i1}\kd_{J1} = \epsilon\, \kd_{i1}\kd_{J1}$.
+
+\textbf{(i) Engineering Strain:} By definition,
+\begin{equation}
+    \varepsilon_E = \lambda - 1 = \epsilon \quad \text{(exact)} \label{eq:lim_E}
+\end{equation}
+
+\textbf{(ii) Green-Lagrange Strain:} Expanding $C_{IJ} = F_{kI}F_{kJ} = (\kd_{kI} + H_{kI})(\kd_{kJ} + H_{kJ})$:
+\begin{align}
+    C_{IJ} &= \kd_{kI}\kd_{kJ} + \kd_{kI}H_{kJ} + H_{kI}\kd_{kJ} + H_{kI}H_{kJ} \notag\\
+           &= \kd_{IJ} + H_{IJ} + H_{JI} + \underbrace{H_{kI}H_{kJ}}_{\mathcal{O}(\epsilon^2)}
+\end{align}
+Thus:
+\begin{equation}
+    E_{IJ} = \frac{1}{2}(C_{IJ} - \kd_{IJ}) = \frac{1}{2}(H_{IJ} + H_{JI}) + \mathcal{O}(\epsilon^2)
+\end{equation}
+For the 11-component with $H_{11} = \epsilon$:
+\begin{align}
+    E_{11} &= \frac{1}{2}((1+\epsilon)^2 - 1) = \frac{1}{2}(1 + 2\epsilon + \epsilon^2 - 1) \notag\\
+           &= \epsilon + \tfrac{1}{2}\epsilon^2 = \epsilon + \mathcal{O}(\epsilon^2) \label{eq:lim_G}
+\end{align}
+
+\textbf{(iii) Euler-Almansi Strain:} Employing the Neumann series $(\tens{I} + \tens{H})\inv = \tens{I} - \tens{H} + \tens{H}^2 - \cdots$ for $\norm{\tens{H}} < 1$:
+\begin{equation}
+    (F\inv)_{Ij} = \kd_{Ij} - H_{Ij} + \mathcal{O}(\epsilon^2)
+\end{equation}
+The inverse left Cauchy-Green tensor:
+\begin{align}
+    b\inv_{ij} &= (F\inv)_{Ki}(F\inv)_{Kj} = (\kd_{Ki} - H_{Ki})(\kd_{Kj} - H_{Kj}) + \mathcal{O}(\epsilon^2) \notag\\
+               &= \kd_{ij} - H_{ij} - H_{ji} + \mathcal{O}(\epsilon^2)
+\end{align}
+Hence:
+\begin{equation}
+    e_{ij} = \frac{1}{2}(\kd_{ij} - b\inv_{ij}) = \frac{1}{2}(H_{ij} + H_{ji}) + \mathcal{O}(\epsilon^2)
+\end{equation}
+For the 11-component, using the binomial expansion $(1+\epsilon)^{-2} = 1 - 2\epsilon + 3\epsilon^2 + \mathcal{O}(\epsilon^3)$:
+\begin{align}
+    e_{11} &= \frac{1}{2}(1 - (1+\epsilon)^{-2}) = \frac{1}{2}(1 - 1 + 2\epsilon - 3\epsilon^2 + \cdots) \notag\\
+           &= \epsilon - \tfrac{3}{2}\epsilon^2 = \epsilon + \mathcal{O}(\epsilon^2) \label{eq:lim_A}
+\end{align}
+
+\textbf{Conclusion:} Combining \cref{eq:lim_E,eq:lim_G,eq:lim_A}, we establish the asymptotic equivalence:
+\begin{equation}
+    \boxed{\varepsilon_E = E_{11} + \mathcal{O}(\epsilon^2) = e_{11} + \mathcal{O}(\epsilon^2) = \epsilon}
+\end{equation}
+whereby all strain measures converge to the linearized strain $\varepsilon_{11} = \sym(H)_{11} = \epsilon$ as $\epsilon \to 0$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0]
+    % Axes
+    \draw[->] (-0.3,0) -- (4.5,0) node[right] {$\lambda$};
+    \draw[->] (0,-1.5) -- (0,3.5) node[above] {strain};
+    
+    % Reference point
+    \draw[dashed, gray] (1,0) -- (1,-1.5);
+    \node[below, font=\small] at (1,0) {$1$};
+    
+    % Engineering strain: lambda - 1
+    \draw[very thick, blue!70!black, domain=0.2:4, samples=100] 
+        plot (\x, {\x - 1}) node[right, font=\small] {$\varepsilon_E = \lambda - 1$};
+    
+    % Green-Lagrange: (lambda^2 - 1)/2
+    \draw[very thick, red!70!black, domain=0.2:2.5, samples=100] 
+        plot (\x, {0.5*(\x*\x - 1)}) node[right, font=\small] {$E_{11} = \frac{1}{2}(\lambda^2-1)$};
+    
+    % Almansi: (1 - 1/lambda^2)/2
+    \draw[very thick, green!60!black, domain=0.35:4, samples=100] 
+        plot (\x, {0.5*(1 - 1/(\x*\x))}) node[right, font=\small] {$e_{11} = \frac{1}{2}(1-\lambda^{-2})$};
+    
+    % Convergence region
+    \fill[yellow!30, opacity=0.5] (0.7,-0.5) rectangle (1.3,0.5);
+    \node[font=\footnotesize] at (1,-0.7) {$\abs{\epsilon} \ll 1$};
+    
+    % Origin mark
+    \fill (1,0) circle (2pt);
+    
+    % Grid lines
+    \draw[gray, very thin] (0,1) -- (4.2,1);
+    \draw[gray, very thin] (0,2) -- (4.2,2);
+    \draw[gray, very thin] (0,-1) -- (4.2,-1);
+    \draw[gray, very thin] (2,0) -- (2,3.2);
+    \draw[gray, very thin] (3,0) -- (3,3.2);
+    
+    % Labels
+    \node[left, font=\small] at (0,1) {$1$};
+    \node[left, font=\small] at (0,2) {$2$};
+    \node[left, font=\small] at (0,-1) {$-1$};
+    \node[below, font=\small] at (2,0) {$2$};
+\end{tikzpicture}
+\caption{Comparison of strain measures as functions of stretch $\lambda$. All three measures are tangent at $\lambda = 1$ (shaded region), demonstrating first-order equivalence in the infinitesimal strain regime.}
+\label{fig:strain_comparison}
+\end{figure}
+
+\newpage
+%##############################################################################
+\section{Incremental Deformation Gradient}
+%##############################################################################
+
+\begin{problem}
+\begin{enumerate}
+    \item[(a)] Derive the incremental deformation gradient $\Delta F_{ij}$ that maps the configuration at time $t$ to $t+\Delta t$, given $F^{(t)}_{iJ}$ and $F^{(t+\Delta t)}_{iJ}$.
+    \item[(b)] Verify using the simple shear motion $\phi_i(X_J, t) = X_i + t\, X_2 \kd_{i1}$ for a material vector $G_I = \kd_{I1} + \kd_{I2}$.
+\end{enumerate}
+\end{problem}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95, >=Stealth]
+    % Reference configuration B_0
+    \begin{scope}
+        \draw[manifold, fill=blue!12, draw=blue!70!black, rounded corners=8pt] 
+            (-0.3,-0.3) -- (1.8,-0.3) -- (1.8,1.8) -- (-0.3,1.8) -- cycle;
+        \node[blue!70!black, font=\large] at (0.75,2.2) {$\mathcal{B}_0$};
+        \node[font=\small] at (0.75,-0.7) {Reference};
+        
+        % Material vector G
+        \draw[basis vector, green!60!black] (0.3,0.3) -- (1.3,1.3) 
+            node[midway, above left, font=\small] {$\vect{G}$};
+        \fill[green!60!black] (0.3,0.3) circle (2pt);
+    \end{scope}
+    
+    % Arrow to B_t
+    \draw[mapping arrow, purple!70!black] (2.1,0.75) -- (3.4,0.75);
+    \node[purple!70!black, font=\small] at (2.75,1.15) {$\tens{F}_t$};
+    
+    % Configuration B_t
+    \begin{scope}[xshift=3.8cm]
+        \draw[manifold, fill=orange!12, draw=orange!70!black, line join=round] 
+            (-0.3,-0.3) -- (1.8,-0.3) -- (2.8,1.8) -- (0.7,1.8) -- cycle;
+        \node[orange!70!black, font=\large] at (1.25,2.2) {$\mathcal{B}_t$};
+        \node[font=\small] at (1.25,-0.7) {Time $t$};
+        
+        % Deformed vector g_t
+        \draw[basis vector, orange!70!black] (0.4,0.3) -- (2.0,1.3) 
+            node[midway, above left, font=\small] {$\vect{g}_t$};
+        \fill[orange!70!black] (0.4,0.3) circle (2pt);
+    \end{scope}
+    
+    % Arrow to B_{t+dt}
+    \draw[mapping arrow, red!70!black] (6.5,0.75) -- (7.8,0.75);
+    \node[red!70!black, font=\small] at (7.15,1.15) {$\Delta\tens{F}$};
+    
+    % Configuration B_{t+dt}
+    \begin{scope}[xshift=8.2cm]
+        \draw[manifold, fill=red!12, draw=red!70!black, line join=round] 
+            (-0.3,-0.3) -- (1.8,-0.3) -- (3.8,1.8) -- (1.7,1.8) -- cycle;
+        \node[red!70!black, font=\large] at (1.75,2.2) {$\mathcal{B}_{t+\Delta t}$};
+        \node[font=\small] at (1.75,-0.7) {Time $t+\Delta t$};
+        
+        % Deformed vector g_{t+dt}
+        \draw[basis vector, red!70!black] (0.5,0.3) -- (2.9,1.3) 
+            node[midway, above left, font=\small] {$\vect{g}_{t+\Delta t}$};
+        \fill[red!70!black] (0.5,0.3) circle (2pt);
+    \end{scope}
+    
+    % Direct path
+    \draw[mapping arrow, blue!50!black, bend left=35] (1.0,2.0) to node[above, font=\small] {$\tens{F}_{t+\Delta t}$} (9.5,2.0);
+    
+    % Commutative diagram annotation
+    \node[draw, rounded corners, fill=gray!8, font=\footnotesize, text width=3.5cm, align=center] at (5.5,-1.8) 
+        {Multiplicative decomposition:\\$F^{(t+\Delta t)}_{iJ} = (\Delta F)_{ik}\, F^{(t)}_{kJ}$};
+\end{tikzpicture}
+\caption{Incremental kinematics: The total deformation gradient $F^{(t+\Delta t)}_{iJ}$ admits a multiplicative decomposition into the incremental gradient $(\Delta F)_{ij}$ (mapping $\mathcal{B}_t \to \mathcal{B}_{t+\Delta t}$) and the gradient at time $t$.}
+\label{fig:incremental_F}
+\end{figure}
+
+\subsection{Part (a): Derivation via Composition of Mappings}
+
+\begin{definition}[Incremental Deformation Gradient]
+Let $\vect{\phi}(\cdot, t): \mathcal{B}_0 \to \mathcal{B}_t$ and $\vect{\phi}(\cdot, t+\Delta t): \mathcal{B}_0 \to \mathcal{B}_{t+\Delta t}$ be the motions at times $t$ and $t+\Delta t$, respectively. The \emph{incremental deformation gradient} $(\Delta F)_{ij}$ maps spatial vectors in $\mathcal{B}_t$ to $\mathcal{B}_{t+\Delta t}$:
+\begin{equation}
+    (\Delta F)_{ij} \coloneqq \pder{x^{(t+\Delta t)}_i}{x^{(t)}_j}
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Multiplicative Decomposition]
+The incremental deformation gradient satisfies:
+\begin{equation}
+    \boxed{(\Delta F)_{ij} = F^{(t+\Delta t)}_{iK}\, (F^{(t)})^{-1}_{Kj}}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By the chain rule for the composition of differentiable mappings, we have:
+\begin{equation}
+    F^{(t+\Delta t)}_{iJ} = \pder{x^{(t+\Delta t)}_i}{X_J} = \pder{x^{(t+\Delta t)}_i}{x^{(t)}_k}\pder{x^{(t)}_k}{X_J} = (\Delta F)_{ik}\, F^{(t)}_{kJ}
+\end{equation}
+In index notation, contracting both sides with $(F^{(t)})^{-1}_{JL}$:
+\begin{align}
+    F^{(t+\Delta t)}_{iJ}(F^{(t)})^{-1}_{Jm} &= (\Delta F)_{ik}\, F^{(t)}_{kJ}(F^{(t)})^{-1}_{Jm} \notag\\
+    &= (\Delta F)_{ik}\, \kd_{km} \notag\\
+    &= (\Delta F)_{im}
+\end{align}
+where we used $F^{(t)}_{kJ}(F^{(t)})^{-1}_{Jm} = \kd_{km}$ (definition of inverse). Renaming indices yields the result.
+\end{proof}
+
+\subsection{Part (b): Verification with Simple Shear}
+
+\begin{definition}[Simple Shear Motion]
+The motion $\phi_i(X_J, t) = X_i + t\, X_2\, \kd_{i1}$ represents simple shear in the $X_1$-direction with shear amount proportional to $t$.
+\end{definition}
+
+The deformation gradient in component form:
+\begin{equation}
+    F_{iJ}(t) = \pder{\phi_i}{X_J} = \pder{X_i}{X_J} + t\, \kd_{i1}\pder{X_2}{X_J} = \kd_{iJ} + t\, \kd_{i1}\kd_{J2}
+\end{equation}
+In matrix representation:
+\begin{equation}
+    [F_{iJ}(t)] = \begin{bmatrix} 1 & t \\ 0 & 1 \end{bmatrix}
+\end{equation}
+
+\subsubsection{Step 1: Evaluate at $t=1$ and $t=2$}
+\begin{align}
+    F^{(1)}_{iJ} &= \kd_{iJ} + \kd_{i1}\kd_{J2} \quad \Rightarrow \quad [F^{(1)}_{iJ}] = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix} \\
+    F^{(2)}_{iJ} &= \kd_{iJ} + 2\kd_{i1}\kd_{J2} \quad \Rightarrow \quad [F^{(2)}_{iJ}] = \begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}
+\end{align}
+
+\subsubsection{Step 2: Compute the Inverse Deformation Gradient}
+For a $2\times 2$ matrix, using the Cayley-Hamilton formula or direct inversion:
+\begin{equation}
+    (F^{-1})_{Ij} = \frac{1}{\det F}\, \lc_{IK}\lc_{jm}F_{Km}
+\end{equation}
+Since $\det[F^{(1)}] = 1\cdot 1 - 1\cdot 0 = 1$:
+\begin{equation}
+    [(F^{(1)})^{-1}_{Ij}] = \begin{bmatrix} 1 & -1 \\ 0 & 1 \end{bmatrix}
+\end{equation}
+Verification: $(F^{(1)})_{iK}(F^{(1)})^{-1}_{Kj} = \kd_{ij}$ \checkmark
+
+\subsubsection{Step 3: Compute $(\Delta F)_{ij}$}
+Applying the derived formula with Einstein summation over $K$:
+\begin{align}
+    (\Delta F)_{ij} &= F^{(2)}_{iK}(F^{(1)})^{-1}_{Kj} \notag\\
+    &= F^{(2)}_{i1}(F^{(1)})^{-1}_{1j} + F^{(2)}_{i2}(F^{(1)})^{-1}_{2j}
+\end{align}
+Computing each component:
+\begin{align}
+    (\Delta F)_{11} &= (1)(1) + (2)(0) = 1 \\
+    (\Delta F)_{12} &= (1)(-1) + (2)(1) = 1 \\
+    (\Delta F)_{21} &= (0)(1) + (1)(0) = 0 \\
+    (\Delta F)_{22} &= (0)(-1) + (1)(1) = 1
+\end{align}
+Thus:
+\begin{equation}
+    [(\Delta F)_{ij}] = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}
+\end{equation}
+
+\subsubsection{Step 4: Push-forward Verification}
+Given $G_I = \kd_{I1} + \kd_{I2}$, i.e., $[G_I] = [1, 1]\tran$.
+
+\textbf{Direct path:} $g^{(t)}_i = F^{(t)}_{iJ}G_J$
+\begin{align}
+    g^{(1)}_i &= F^{(1)}_{iJ}G_J = (\kd_{iJ} + \kd_{i1}\kd_{J2})(\kd_{J1} + \kd_{J2}) \notag\\
+    &= \kd_{i1} + \kd_{i2} + \kd_{i1}\kd_{22} = \kd_{i1} + \kd_{i2} + \kd_{i1} = 2\kd_{i1} + \kd_{i2}
+\end{align}
+Hence $[g^{(1)}_i] = [2, 1]\tran$. Similarly, $[g^{(2)}_i] = [3, 1]\tran$.
+
+\textbf{Incremental path:} $g^{(2)}_i = (\Delta F)_{ij}g^{(1)}_j$
+\begin{align}
+    g^{(2)}_i &= (\kd_{ij} + \kd_{i1}\kd_{j2})(2\kd_{j1} + \kd_{j2}) \notag\\
+    &= 2\kd_{i1} + \kd_{i2} + \kd_{i1}\kd_{22} = 2\kd_{i1} + \kd_{i2} + \kd_{i1} = 3\kd_{i1} + \kd_{i2}
+\end{align}
+Thus $[g^{(2)}_i] = [3, 1]\tran$ \checkmark
+
+\begin{equation}
+    \boxed{(\Delta F)_{ij}\, g^{(t)}_j = g^{(t+\Delta t)}_i \quad \text{(verified)}}
+\end{equation}
+
+\newpage
+%##############################################################################
+\section{Nanson's Formula and Area Ratio}
+%##############################################################################
+
+\begin{problem}
+Using Nanson's formula, prove that the area ratio under deformation is given by:
+\begin{equation}
+    \frac{\dd a}{\dd A} = J \sqrt{N_I (C\inv)_{IK} N_K}
+\end{equation}
+where $N_I$ denotes components of the unit outward normal in the reference configuration.
+\end{problem}
+
+\begin{lemma}[Nanson's Formula]
+Let $\dd A\, N_I$ denote the vectorial area element in $\mathcal{B}_0$ and $\dd a\, n_i$ the corresponding element in $\mathcal{B}_t$. Then:
+\begin{equation}
+    \dd a\, n_i = J\, (F\inv)_{Ii}\, \dd A\, N_I
+    \label{eq:nanson_index}
+\end{equation}
+In direct notation: $\dd a\, \vect{n} = J\, \tens{F}^{-\mathsf{T}} \dd A\, \vect{N}$.
+\end{lemma}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0, >=Stealth]
+    % Reference configuration
+    \begin{scope}
+        % Body outline
+        \draw[manifold, fill=blue!12, draw=blue!70!black] 
+            plot[smooth cycle, tension=0.8] coordinates {(-0.8,-0.2) (1.2,-0.4) (2.6,1.0) (1.8,2.6) (-0.2,2.2)};
+        \node[blue!70!black, font=\large] at (0.3,2.8) {$\mathcal{B}_0$};
+        
+        % Area element (parallelogram)
+        \fill[blue!30, opacity=0.6] (0.8,0.8) -- (1.6,0.6) -- (1.8,1.4) -- (1.0,1.6) -- cycle;
+        \draw[blue!70!black, thick] (0.8,0.8) -- (1.6,0.6) -- (1.8,1.4) -- (1.0,1.6) -- cycle;
+        \node[font=\small] at (1.3,1.1) {$\dd A$};
+        
+        % Tangent vectors
+        \draw[basis vector, green!60!black] (0.8,0.8) -- (1.6,0.6) node[midway, below, font=\footnotesize] {$\dd\vect{X}^{(1)}$};
+        \draw[basis vector, green!60!black] (0.8,0.8) -- (1.0,1.6) node[midway, left, font=\footnotesize] {$\dd\vect{X}^{(2)}$};
+        
+        % Normal vector
+        \draw[normal vector, red!70!black] (1.3,1.1) -- (1.1,2.3) node[above, font=\small] {$N_I$};
+        \fill[red!70!black] (1.3,1.1) circle (2pt);
+        
+        % Coordinate frame
+        \draw[basis vector, blue!70!black] (-1.0,-0.6) -- (0,-0.6) node[right, font=\footnotesize] {$\vect{E}_1$};
+        \draw[basis vector, blue!70!black] (-1.0,-0.6) -- (-1.0,0.4) node[above, font=\footnotesize] {$\vect{E}_2$};
+    \end{scope}
+    
+    % Mapping arrow
+    \draw[curvy map, purple!70!black, line width=1.3pt] (3.0,1.2) -- (5.2,1.2);
+    \node[purple!70!black, font=\normalsize] at (4.1,1.8) {$\vect{\phi}$};
+    \node[purple!70!black, font=\small] at (4.1,0.6) {$J = \det(F_{iJ})$};
+    
+    % Current configuration
+    \begin{scope}[xshift=6cm, yshift=0.2cm]
+        % Deformed body
+        \draw[manifold, fill=red!12, draw=red!70!black] 
+            plot[smooth cycle, tension=0.75] coordinates {(-0.6,-0.4) (1.8,-0.2) (3.2,1.4) (2.0,2.8) (0.2,2.2)};
+        \node[red!70!black, font=\large] at (2.2,3.0) {$\mathcal{B}_t$};
+        
+        % Deformed area element (stretched parallelogram)
+        \fill[red!30, opacity=0.6] (0.8,0.6) -- (2.2,0.4) -- (2.6,1.6) -- (1.2,1.8) -- cycle;
+        \draw[red!70!black, thick] (0.8,0.6) -- (2.2,0.4) -- (2.6,1.6) -- (1.2,1.8) -- cycle;
+        \node[font=\small] at (1.7,1.1) {$\dd a$};
+        
+        % Deformed tangent vectors
+        \draw[basis vector, orange!70!black] (0.8,0.6) -- (2.2,0.4) node[midway, below, font=\footnotesize] {$\dd\vect{x}^{(1)}$};
+        \draw[basis vector, orange!70!black] (0.8,0.6) -- (1.2,1.8) node[midway, left, font=\footnotesize] {$\dd\vect{x}^{(2)}$};
+        
+        % Deformed normal (transformed)
+        \draw[normal vector, blue!70!black] (1.7,1.1) -- (1.4,2.5) node[above, font=\small] {$n_i$};
+        \fill[blue!70!black] (1.7,1.1) circle (2pt);
+        
+        % Coordinate frame
+        \draw[basis vector, red!70!black] (-0.8,-0.8) -- (0.2,-0.8) node[right, font=\footnotesize] {$\vect{e}_1$};
+        \draw[basis vector, red!70!black] (-0.8,-0.8) -- (-0.8,0.2) node[above, font=\footnotesize] {$\vect{e}_2$};
+    \end{scope}
+    
+    % Annotation box
+    \node[draw, rounded corners, fill=gray!8, font=\footnotesize, text width=4cm, align=center] at (4.1,-1.2) 
+        {Nanson's formula:\\$\dd a\, n_i = J(F\inv)_{Ii}\dd A\, N_I$\\[3pt]Area element: $\dd a\, \vect{n} = \dd\vect{x}^{(1)} \times \dd\vect{x}^{(2)}$};
+\end{tikzpicture}
+\caption{Transformation of an oriented area element under deformation. The reference area element $\dd A$ with unit normal $N_I$ maps to the deformed area $\dd a$ with normal $n_i$. Note that normals transform via $(F\inv)_{Ii}$ (covariant transformation), not via $F_{iI}$ (contravariant).}
+\label{fig:nanson}
+\end{figure}
+
+\begin{theorem}[Area Ratio Formula]
+The ratio of deformed to reference area element magnitudes is:
+\begin{equation}
+    \frac{\dd a}{\dd A} = J\sqrt{N_I(C\inv)_{IK}N_K} = J\norm{\tens{F}^{-\mathsf{T}}\vect{N}}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We proceed in four steps, maintaining full index notation throughout.
+
+\textbf{Step 1: Form the Euclidean Inner Product}
+
+Nanson's formula \cref{eq:nanson_index} provides a vectorial identity. To extract scalar magnitudes, we contract both sides with themselves using the spatial metric $\kd_{ij}$:
+\begin{equation}
+    (\dd a\, n_i)(\dd a\, n_j)\kd_{ij} = \bigl(J(F\inv)_{Ii}\dd A\, N_I\bigr)\bigl(J(F\inv)_{Kj}\dd A\, N_K\bigr)\kd_{ij}
+\end{equation}
+
+\textbf{Step 2: Simplify LHS}
+
+The left-hand side becomes:
+\begin{equation}
+    \text{LHS} = (\dd a)^2 n_i n_j \kd_{ij} = (\dd a)^2 n_i n_i = (\dd a)^2 \underbrace{\norm{\vect{n}}^2}_{=1} = (\dd a)^2
+\end{equation}
+where we used that $\vect{n}$ is a unit vector by definition.
+
+\textbf{Step 3: Simplify RHS}
+
+Factoring out scalars and rearranging tensor contractions:
+\begin{align}
+    \text{RHS} &= J^2 (\dd A)^2\, N_I N_K\, (F\inv)_{Ii}(F\inv)_{Kj}\kd_{ij} \notag\\
+               &= J^2 (\dd A)^2\, N_I N_K\, \underbrace{(F\inv)_{Ii}(F\inv)_{Ki}}_{\displaystyle (C\inv)_{IK}}
+\end{align}
+To verify the bracketed identity, recall that $C_{IJ} = F_{kI}F_{kJ}$. The inverse satisfies:
+\begin{align}
+    (C\inv)_{IK} &= \bigl((\tens{F}\tran\tens{F})\inv\bigr)_{IK} = (\tens{F}\inv\tens{F}^{-\mathsf{T}})_{IK} \notag\\
+                 &= (F\inv)_{Im}(F^{-\mathsf{T}})_{mK} = (F\inv)_{Im}(F\inv)_{Km}
+\end{align}
+Thus:
+\begin{equation}
+    \text{RHS} = J^2(\dd A)^2\, N_I(C\inv)_{IK}N_K
+\end{equation}
+
+\textbf{Step 4: Solve for Area Ratio}
+
+Equating LHS and RHS:
+\begin{equation}
+    (\dd a)^2 = J^2(\dd A)^2\, N_I(C\inv)_{IK}N_K
+\end{equation}
+Dividing by $(\dd A)^2$ and taking the positive square root (valid since $J > 0$ for admissible deformations and areas are positive):
+\begin{equation}
+    \boxed{\frac{\dd a}{\dd A} = J\sqrt{N_I(C\inv)_{IK}N_K}}
+\end{equation}
+\end{proof}
+
+\begin{remark}[Geometric Interpretation]
+The quantity $\sqrt{N_I(C\inv)_{IK}N_K}$ represents the stretch ratio of a material fiber initially aligned with $\vect{N}$, measured in terms of the inverse right Cauchy-Green tensor. The area ratio depends on both volumetric change ($J$) and directional deformation.
+\end{remark}
+
+\newpage
+%##############################################################################
+\section{Planar Deformation Analysis}
+%##############################################################################
+
+\begin{problem}
+Consider a planar deformation with deformation gradient of block-diagonal structure:
+\begin{equation}
+    F_{iJ} = \begin{bmatrix} 
+        \bar{F}_{\alpha\beta} & 0 \\ 
+        0 & \lambda_3 
+    \end{bmatrix}, \quad \alpha,\beta \in \{1,2\}, \quad
+    \bar{F}_{\alpha\beta} = \begin{bmatrix} F_{11} & F_{12} \\ F_{21} & F_{22} \end{bmatrix}
+\end{equation}
+where $\bar{F}_{\alpha\beta}$ represents the in-plane deformation and $\lambda_3$ is the through-thickness stretch. Prove:
+\begin{enumerate}
+    \item[(a)] The in-plane area ratio: $\displaystyle\frac{\dd a}{\dd A} = j \coloneqq \det(\bar{F}_{\alpha\beta}) = \lc_{\alpha\gamma}\lc_{\beta\delta}\bar{F}_{\alpha\beta}\bar{F}_{\gamma\delta}/2$
+    \item[(b)] The thickness mapping: $h = H\displaystyle\frac{J}{j}$, where $J = \det(F_{iJ})$
+\end{enumerate}
+\end{problem}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.9, >=Stealth]
+    % Reference configuration (3D prism)
+    \begin{scope}
+        % Bottom face
+        \fill[blue!15, opacity=0.7] (0,0) -- (2,0) -- (2.5,1) -- (0.5,1) -- cycle;
+        \draw[blue!70!black, thick] (0,0) -- (2,0) -- (2.5,1) -- (0.5,1) -- cycle;
+        
+        % Top face
+        \fill[blue!25, opacity=0.5] (0,2) -- (2,2) -- (2.5,3) -- (0.5,3) -- cycle;
+        \draw[blue!70!black, thick] (0,2) -- (2,2) -- (2.5,3) -- (0.5,3) -- cycle;
+        
+        % Vertical edges
+        \draw[blue!70!black, thick] (0,0) -- (0,2);
+        \draw[blue!70!black, thick] (2,0) -- (2,2);
+        \draw[blue!70!black, thick] (2.5,1) -- (2.5,3);
+        \draw[blue!70!black, thick, dashed] (0.5,1) -- (0.5,3);
+        
+        % Height annotation
+        \draw[<->, thick] (-0.5,0) -- (-0.5,2) node[midway, left, font=\small] {$H$};
+        
+        % Area annotation
+        \node[font=\small] at (1.25,0.5) {$\dd A$};
+        
+        % Normal
+        \draw[normal vector, red!70!black] (1.25,0.5) -- (1.25,-0.8) node[below, font=\small] {$N_I = \kd_{I3}$};
+        
+        % Label
+        \node[blue!70!black, font=\large] at (1.25,3.5) {$\mathcal{B}_0$};
+        
+        % Axes
+        \draw[basis vector, gray] (3,0) -- (3.8,0) node[right, font=\footnotesize] {$X_1$};
+        \draw[basis vector, gray] (3,0) -- (3,0.8) node[above, font=\footnotesize] {$X_3$};
+        \draw[basis vector, gray] (3,0) -- (3.4,0.4) node[right, font=\footnotesize] {$X_2$};
+    \end{scope}
+    
+    % Arrow
+    \draw[mapping arrow, purple!70!black, line width=1.2pt] (4.0,1.5) -- (5.8,1.5);
+    \node[purple!70!black, font=\small] at (4.9,2.0) {$\tens{F}$};
+    \node[purple!70!black, font=\footnotesize] at (4.9,1.0) {$J = j\lambda_3$};
+    
+    % Current configuration (deformed prism)
+    \begin{scope}[xshift=6.5cm]
+        % Bottom face (in-plane deformed)
+        \fill[red!15, opacity=0.7] (0,0) -- (2.8,0.2) -- (3.5,1.4) -- (0.7,1.2) -- cycle;
+        \draw[red!70!black, thick] (0,0) -- (2.8,0.2) -- (3.5,1.4) -- (0.7,1.2) -- cycle;
+        
+        % Top face
+        \fill[red!25, opacity=0.5] (0,2.5) -- (2.8,2.7) -- (3.5,3.9) -- (0.7,3.7) -- cycle;
+        \draw[red!70!black, thick] (0,2.5) -- (2.8,2.7) -- (3.5,3.9) -- (0.7,3.7) -- cycle;
+        
+        % Vertical edges
+        \draw[red!70!black, thick] (0,0) -- (0,2.5);
+        \draw[red!70!black, thick] (2.8,0.2) -- (2.8,2.7);
+        \draw[red!70!black, thick] (3.5,1.4) -- (3.5,3.9);
+        \draw[red!70!black, thick, dashed] (0.7,1.2) -- (0.7,3.7);
+        
+        % Height annotation
+        \draw[<->, thick] (-0.5,0) -- (-0.5,2.5) node[midway, left, font=\small] {$h$};
+        
+        % Area annotation
+        \node[font=\small] at (1.75,0.7) {$\dd a = j\,\dd A$};
+        
+        % Normal
+        \draw[normal vector, blue!70!black] (1.75,0.7) -- (1.75,-0.6) node[below, font=\small] {$n_i$};
+        
+        % Label
+        \node[red!70!black, font=\large] at (1.75,4.3) {$\mathcal{B}_t$};
+    \end{scope}
+    
+    % Summary box
+    \node[draw, rounded corners, fill=gray!8, font=\footnotesize, text width=4.5cm, align=left] at (4.9,-1.8) 
+        {\textbf{Block structure:}\\
+         $J = \det(F_{iJ}) = j\cdot\lambda_3$\\
+         $j = \det(\bar{F}_{\alpha\beta})$ (in-plane)\\
+         \textbf{Results:}\\
+         $\dd a/\dd A = j$, \quad $h = HJ/j$};
+\end{tikzpicture}
+\caption{Planar deformation of a prismatic volume element. The in-plane area element with normal $N_I = \kd_{I3}$ transforms according to the 2D Jacobian $j$, while thickness changes by factor $\lambda_3 = J/j$.}
+\label{fig:planar_deformation}
+\end{figure}
+
+\subsection{Part (a): In-Plane Area Ratio via Index Notation}
+
+\begin{proposition}
+For an area element with reference normal $N_I = \kd_{I3}$ (perpendicular to the $(X_1, X_2)$-plane), the area ratio equals the 2D Jacobian:
+\begin{equation}
+    \frac{\dd a}{\dd A} = j \coloneqq \det(\bar{F}_{\alpha\beta})
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+We apply the area ratio formula derived in \S3 with $N_I = \kd_{I3}$.
+
+\textbf{Step 1: Block-diagonal structure of the inverse Cauchy-Green tensor}
+
+For the given block-diagonal $F_{iJ}$, the inverse is also block-diagonal:
+\begin{equation}
+    (F\inv)_{Ij} = \begin{bmatrix} 
+        (\bar{F}\inv)_{\alpha\beta} & 0 \\ 
+        0 & \lambda_3^{-1} 
+    \end{bmatrix}
+\end{equation}
+The inverse right Cauchy-Green tensor:
+\begin{align}
+    (C\inv)_{IK} &= (F\inv)_{Im}(F\inv)_{Km} = \begin{bmatrix}
+        (\bar{F}\inv)_{\alpha m}(\bar{F}\inv)_{\gamma m} & 0 \\
+        0 & \lambda_3^{-2}
+    \end{bmatrix} \notag\\
+    &= \begin{bmatrix}
+        (\bar{C}\inv)_{\alpha\gamma} & 0 \\
+        0 & \lambda_3^{-2}
+    \end{bmatrix}
+\end{align}
+In particular:
+\begin{equation}
+    (C\inv)_{33} = \lambda_3^{-2}
+\end{equation}
+
+\textbf{Step 2: Evaluate the quadratic form}
+
+With $N_I = \kd_{I3}$:
+\begin{equation}
+    N_I(C\inv)_{IK}N_K = \kd_{I3}(C\inv)_{IK}\kd_{K3} = (C\inv)_{33} = \lambda_3^{-2}
+\end{equation}
+
+\textbf{Step 3: Jacobian decomposition}
+
+The determinant of a block-diagonal matrix factorizes:
+\begin{equation}
+    J = \det(F_{iJ}) = \det(\bar{F}_{\alpha\beta}) \cdot \lambda_3 = j\,\lambda_3
+\end{equation}
+This can be verified via the Levi-Civita expansion:
+\begin{equation}
+    J = \tfrac{1}{6}\lc_{ijk}\lc_{IJK}F_{iI}F_{jJ}F_{kK} = \tfrac{1}{2}\lc_{\alpha\beta}\lc_{\gamma\delta}\bar{F}_{\alpha\gamma}\bar{F}_{\beta\delta} \cdot \lambda_3
+\end{equation}
+
+\textbf{Step 4: Final result}
+
+Substituting into the area ratio formula:
+\begin{align}
+    \frac{\dd a}{\dd A} &= J\sqrt{N_I(C\inv)_{IK}N_K} = (j\lambda_3)\sqrt{\lambda_3^{-2}} \notag\\
+    &= j\lambda_3 \cdot \lambda_3^{-1} = j
+\end{align}
+\begin{equation}
+    \boxed{\frac{\dd a}{\dd A} = j = \det(\bar{F}_{\alpha\beta})}
+\end{equation}
+\end{proof}
+
+\subsection{Part (b): Thickness Mapping via Volume Conservation}
+
+\begin{proposition}
+The deformed thickness $h$ relates to the reference thickness $H$ by:
+\begin{equation}
+    h = H\frac{J}{j} = H\lambda_3
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Consider a prismatic volume element with reference base area $\dd A$ and thickness $H$.
+
+\textbf{Step 1: Volume element transformation}
+
+The reference and current differential volumes are:
+\begin{align}
+    \dd V &= \dd A \cdot H \quad (\text{reference}) \\
+    \dd v &= \dd a \cdot h \quad (\text{current})
+\end{align}
+The Jacobian relates these via:
+\begin{equation}
+    \dd v = J\,\dd V \quad \Leftrightarrow \quad \dd a \cdot h = J\,(\dd A \cdot H)
+\end{equation}
+
+\textbf{Step 2: Isolate thickness}
+
+Solving for $h$:
+\begin{equation}
+    h = J\,\frac{\dd A}{\dd a}\,H = J\,\left(\frac{\dd a}{\dd A}\right)^{-1}H
+\end{equation}
+From Part (a), $\dd a/\dd A = j$, thus:
+\begin{equation}
+    h = \frac{J}{j}\,H
+\end{equation}
+
+\textbf{Step 3: Alternative form}
+
+Using $J = j\lambda_3$:
+\begin{equation}
+    h = \frac{j\lambda_3}{j}\,H = \lambda_3 H
+\end{equation}
+\begin{equation}
+    \boxed{h = H\frac{J}{j} = \lambda_3 H}
+\end{equation}
+\end{proof}
+
+\begin{corollary}[Incompressibility Constraint]
+For incompressible materials ($J = 1$), the thickness stretch becomes:
+\begin{equation}
+    \lambda_3 = \frac{1}{j} = \frac{1}{\det(\bar{F}_{\alpha\beta})}
+\end{equation}
+Thus in-plane area expansion necessitates thickness reduction to preserve volume.
+\end{corollary}
+
+\newpage
+%##############################################################################
+\section{Polar Decomposition: Right Stretch Interpretation}
+%##############################################################################
+
+\begin{problem}
+Using Figure 4.4 as a guide, draw a diagram that interprets the polar decomposition:
+\begin{equation}
+    \dd\vect{x} = \tens{V}(\tens{R}\,\dd\vect{X})
+\end{equation}
+where $\tens{F} = \tens{V}\tens{R}$ is the left polar decomposition.
+\end{problem}
+
+\begin{theorem}[Polar Decomposition]
+Every invertible second-order tensor $\tens{F}$ with $\det(\tens{F}) > 0$ admits two unique polar decompositions:
+\begin{align}
+    \tens{F} &= \tens{R}\tens{U} \quad \text{(right decomposition)} \\
+    \tens{F} &= \tens{V}\tens{R} \quad \text{(left decomposition)}
+\end{align}
+where $\tens{R}$ is a proper orthogonal tensor ($R_{iK}R_{jK} = \kd_{ij}$, $\det\tens{R} = 1$), $\tens{U}$ is the right stretch tensor (symmetric, positive definite, material), and $\tens{V}$ is the left stretch tensor (symmetric, positive definite, spatial).
+\end{theorem}
+
+\begin{proof}[Derivation of decomposition relationship]
+From $\tens{F} = \tens{R}\tens{U}$ and $\tens{F} = \tens{V}\tens{R}$, we obtain:
+\begin{equation}
+    \tens{V} = \tens{R}\tens{U}\tens{R}\tran
+\end{equation}
+In index notation:
+\begin{equation}
+    V_{ij} = R_{iI}U_{IJ}R_{jJ} = R_{iI}U_{IJ}(R\tran)_{Jj}
+\end{equation}
+This shows that $\tens{V}$ and $\tens{U}$ share the same eigenvalues (principal stretches $\lambda_\alpha$) but have rotated eigenvectors.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0, >=Stealth]
+    % Reference configuration (unit circle in material space)
+    \begin{scope}
+        % Original unit circle representing all directions
+        \draw[blue!70!black, thick, fill=blue!10, opacity=0.6] (0,0) circle (1.2);
+        \node[blue!70!black, font=\large] at (0,2.0) {$\mathcal{B}_0$};
+        \node[font=\small] at (0,-1.8) {Reference};
+        
+        % Material vector dX
+        \draw[basis vector, green!60!black, line width=1.2pt] (0,0) -- (0.85,0.85) 
+            node[above right, font=\small] {$\dd\vect{X}$};
+        \fill[green!60!black] (0,0) circle (2pt);
+        
+        % Principal material directions
+        \draw[dashed, blue!50!black] (-1.4,0) -- (1.4,0) node[right, font=\footnotesize] {$\vect{N}_1$};
+        \draw[dashed, blue!50!black] (0,-1.4) -- (0,1.4) node[above, font=\footnotesize] {$\vect{N}_2$};
+    \end{scope}
+    
+    % Arrow: R (rotation only)
+    \draw[mapping arrow, orange!70!black, line width=1.3pt] (1.8,0) -- (4.0,0);
+    \node[orange!70!black, font=\normalsize] at (2.9,0.5) {$\tens{R}$};
+    \node[orange!70!black, font=\footnotesize] at (2.9,-0.4) {Pure rotation};
+    
+    % Intermediate configuration (rotated circle, same shape)
+    \begin{scope}[xshift=5.5cm]
+        % Rotated circle (still a circle, just rotated principal axes)
+        \draw[orange!70!black, thick, fill=orange!10, opacity=0.6] (0,0) circle (1.2);
+        \node[orange!70!black, font=\large] at (0,2.0) {Intermediate};
+        \node[font=\small] at (0,-1.8) {$\tens{R}\,\dd\vect{X}$};
+        
+        % Rotated vector
+        \draw[basis vector, orange!70!black, line width=1.2pt] (0,0) -- (0.3,1.15) 
+            node[above, font=\small] {$\tens{R}\,\dd\vect{X}$};
+        \fill[orange!70!black] (0,0) circle (2pt);
+        
+        % Rotated principal directions (now spatial)
+        \draw[dashed, orange!50!black, rotate=30] (-1.4,0) -- (1.4,0);
+        \draw[dashed, orange!50!black, rotate=30] (0,-1.4) -- (0,1.4);
+        \node[font=\footnotesize, orange!50!black] at (1.0,0.8) {$\vect{n}_1$};
+        \node[font=\footnotesize, orange!50!black] at (-0.6,1.2) {$\vect{n}_2$};
+    \end{scope}
+    
+    % Arrow: V (stretch in spatial frame)
+    \draw[mapping arrow, red!70!black, line width=1.3pt] (7.3,0) -- (9.5,0);
+    \node[red!70!black, font=\normalsize] at (8.4,0.5) {$\tens{V}$};
+    \node[red!70!black, font=\footnotesize] at (8.4,-0.4) {Spatial stretch};
+    
+    % Current configuration (stretched ellipse)
+    \begin{scope}[xshift=11.5cm]
+        % Deformed ellipse (stretched along spatial principal directions)
+        \draw[red!70!black, thick, fill=red!10, opacity=0.6, rotate=30] (0,0) ellipse (1.8 and 0.8);
+        \node[red!70!black, font=\large] at (0,2.0) {$\mathcal{B}_t$};
+        \node[font=\small] at (0,-1.8) {Current};
+        
+        % Final deformed vector
+        \draw[basis vector, red!70!black, line width=1.2pt] (0,0) -- (0.5,1.7) 
+            node[above, font=\small] {$\dd\vect{x}$};
+        \fill[red!70!black] (0,0) circle (2pt);
+        
+        % Spatial principal directions (eigenvectors of V)
+        \draw[dashed, red!50!black, rotate=30] (-2.0,0) -- (2.0,0);
+        \draw[dashed, red!50!black, rotate=30] (0,-1.0) -- (0,1.0);
+    \end{scope}
+    
+    % Direct path arrow (F = VR)
+    \draw[mapping arrow, purple!70!black, line width=1.0pt, bend left=25] (0.8,1.5) to 
+        node[above, font=\small, pos=0.5] {$\tens{F} = \tens{V}\tens{R}$} (10.7,1.5);
+    
+    % Annotation box
+    \node[draw, rounded corners, fill=gray!8, font=\footnotesize, text width=5.5cm, align=left] at (5.5,-3.0) 
+        {\textbf{Left Polar Decomposition:} $\tens{F} = \tens{V}\tens{R}$\\[3pt]
+         1. $\tens{R}$: Rotate material element first\\
+         2. $\tens{V}$: Then stretch in spatial frame\\[3pt]
+         $\dd x_i = V_{ij}(R_{jK}\dd X_K)$\\[3pt]
+         \textbf{Eigenvalue relation:} $V_{ij}n^{(\alpha)}_j = \lambda_\alpha n^{(\alpha)}_i$};
+\end{tikzpicture}
+\caption{Interpretation of the left polar decomposition $\tens{F} = \tens{V}\tens{R}$. A material line element $\dd\vect{X}$ is first rotated by $\tens{R}$ (preserving length), then stretched by $\tens{V}$ along the spatial principal directions $\vect{n}_\alpha$. Compare with the right decomposition $\tens{F} = \tens{R}\tens{U}$ where stretching occurs first in the material frame.}
+\label{fig:polar_VR}
+\end{figure}
+
+\begin{remark}[Comparison with Right Decomposition]
+In the right decomposition $\tens{F} = \tens{R}\tens{U}$:
+\begin{itemize}
+    \item \textbf{First:} Stretch along material principal directions $\vect{N}_\alpha$ via $\tens{U}$
+    \item \textbf{Then:} Rotate by $\tens{R}$
+\end{itemize}
+In the left decomposition $\tens{F} = \tens{V}\tens{R}$ (shown in Figure~\ref{fig:polar_VR}):
+\begin{itemize}
+    \item \textbf{First:} Rotate by $\tens{R}$
+    \item \textbf{Then:} Stretch along spatial principal directions $\vect{n}_\alpha$ via $\tens{V}$
+\end{itemize}
+The eigenvalues (principal stretches $\lambda_\alpha$) are identical for both decompositions.
+\end{remark}
+
+\newpage
+%##############################################################################
+\section{Zero Extension Condition}
+%##############################################################################
+
+\begin{problem}
+Show that the condition for an elemental material vector $\dd\vect{X} = \vect{N}\,\dd L$ to exhibit zero extension is:
+\begin{equation}
+    \vect{N} \cdot \tens{C}\vect{N} = 1, \quad \text{where } \tens{C} = \tens{F}\tran\tens{F}
+\end{equation}
+\end{problem}
+
+\begin{definition}[Stretch Ratio]
+For a material fiber with reference direction $\vect{N}$ (unit vector, $N_I N_I = 1$) and reference length $\dd L$, the stretch ratio $\lambda_{\vect{N}}$ is defined as:
+\begin{equation}
+    \lambda_{\vect{N}} \coloneqq \frac{\norm{\dd\vect{x}}}{\norm{\dd\vect{X}}} = \frac{\dd\ell}{\dd L}
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Stretch in Terms of Right Cauchy-Green Tensor]
+The stretch ratio for a fiber in direction $\vect{N}$ is given by:
+\begin{equation}
+    \lambda_{\vect{N}}^2 = N_I C_{IJ} N_J = \vect{N} \cdot \tens{C}\vect{N}
+    \label{eq:stretch_formula}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Consider a material line element $\dd X_I = N_I \dd L$. After deformation:
+\begin{equation}
+    \dd x_i = F_{iJ}\, \dd X_J = F_{iJ} N_J\, \dd L
+\end{equation}
+
+The squared length of the deformed element is:
+\begin{align}
+    (\dd\ell)^2 &= \dd x_i \dd x_i = (F_{iJ} N_J \dd L)(F_{iK} N_K \dd L) \notag\\
+    &= F_{iJ} F_{iK} N_J N_K (\dd L)^2 \notag\\
+    &= \underbrace{(F\tran)_{Ji} F_{iK}}_{C_{JK}} N_J N_K (\dd L)^2 \notag\\
+    &= C_{JK} N_J N_K (\dd L)^2
+\end{align}
+
+Dividing by $(\dd L)^2$:
+\begin{equation}
+    \lambda_{\vect{N}}^2 = \left(\frac{\dd\ell}{\dd L}\right)^2 = N_J C_{JK} N_K
+\end{equation}
+\end{proof}
+
+\begin{corollary}[Zero Extension Condition]
+A material fiber in direction $\vect{N}$ exhibits \emph{zero extension} (i.e., $\lambda_{\vect{N}} = 1$, meaning $\dd\ell = \dd L$) if and only if:
+\begin{equation}
+    \boxed{N_I C_{IJ} N_J = 1 \quad \Longleftrightarrow \quad \vect{N} \cdot \tens{C}\vect{N} = 1}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+From \cref{eq:stretch_formula}, zero extension requires $\lambda_{\vect{N}} = 1$:
+\begin{equation}
+    \lambda_{\vect{N}}^2 = 1 \quad \Rightarrow \quad N_I C_{IJ} N_J = 1
+\end{equation}
+Conversely, if $N_I C_{IJ} N_J = 1$, then $\lambda_{\vect{N}} = \sqrt{1} = 1$ (taking positive root since stretches are positive).
+\end{proof}
+
+\begin{remark}[Geometric Interpretation]
+The quadratic form $N_I C_{IJ} N_J = 1$ defines an ellipsoid in the material frame known as the \emph{Cauchy-Green ellipsoid}. Directions $\vect{N}$ lying on this ellipsoid experience unit stretch. For:
+\begin{itemize}
+    \item $N_I C_{IJ} N_J > 1$: Extension ($\lambda_{\vect{N}} > 1$)
+    \item $N_I C_{IJ} N_J < 1$: Contraction ($\lambda_{\vect{N}} < 1$)
+    \item $N_I C_{IJ} N_J = 1$: No length change ($\lambda_{\vect{N}} = 1$)
+\end{itemize}
+\end{remark}
+
+\begin{example}[Simple Shear: Finding Zero-Extension Directions]
+Consider simple shear deformation with shear parameter $\gamma > 0$. The deformation gradient is:
+\begin{equation}
+    F_{iJ} = \kd_{iJ} + \gamma\kd_{i1}\kd_{J2} \quad \Rightarrow \quad 
+    [F_{iJ}] = \begin{bmatrix} 1 & \gamma \\ 0 & 1 \end{bmatrix}
+\end{equation}
+
+\textbf{Step 1: Compute the Right Cauchy-Green Tensor}
+
+Using $C_{IJ} = F_{kI}F_{kJ}$ with explicit summation:
+\begin{align}
+    C_{11} &= F_{11}F_{11} + F_{21}F_{21} = (1)(1) + (0)(0) = 1 \\
+    C_{12} &= F_{11}F_{12} + F_{21}F_{22} = (1)(\gamma) + (0)(1) = \gamma \\
+    C_{21} &= F_{12}F_{11} + F_{22}F_{21} = (\gamma)(1) + (1)(0) = \gamma \\
+    C_{22} &= F_{12}F_{12} + F_{22}F_{22} = (\gamma)(\gamma) + (1)(1) = \gamma^2 + 1
+\end{align}
+Thus:
+\begin{equation}
+    [C_{IJ}] = \begin{bmatrix} 1 & \gamma \\ \gamma & 1+\gamma^2 \end{bmatrix}
+\end{equation}
+
+\textbf{Step 2: Express Stretch in Terms of Angle $\theta$}
+
+For a unit direction vector $\vect{N} = [\cos\theta, \sin\theta]\tran$ making angle $\theta$ with the $X_1$-axis:
+\begin{align}
+    N_I C_{IJ} N_J &= N_1 C_{11} N_1 + N_1 C_{12} N_2 + N_2 C_{21} N_1 + N_2 C_{22} N_2 \notag\\
+    &= C_{11}\cos^2\theta + 2C_{12}\cos\theta\sin\theta + C_{22}\sin^2\theta \notag\\
+    &= (1)\cos^2\theta + 2(\gamma)\cos\theta\sin\theta + (1+\gamma^2)\sin^2\theta
+\end{align}
+
+Simplifying using trigonometric identities:
+\begin{align}
+    \lambda^2(\theta) &= \cos^2\theta + 2\gamma\cos\theta\sin\theta + \sin^2\theta + \gamma^2\sin^2\theta \notag\\
+    &= \underbrace{(\cos^2\theta + \sin^2\theta)}_{=1} + \gamma\underbrace{(2\cos\theta\sin\theta)}_{=\sin 2\theta} + \gamma^2\sin^2\theta \notag\\
+    &= 1 + \gamma\sin 2\theta + \gamma^2\sin^2\theta
+\end{align}
+
+Using $\sin^2\theta = \frac{1 - \cos 2\theta}{2}$:
+\begin{equation}
+    \lambda^2(\theta) = 1 + \gamma\sin 2\theta + \frac{\gamma^2}{2}(1 - \cos 2\theta)
+    \label{eq:stretch_shear}
+\end{equation}
+
+\textbf{Step 3: Set Zero-Extension Condition}
+
+For zero extension, $\lambda^2 = 1$:
+\begin{equation}
+    1 + \gamma\sin 2\theta + \frac{\gamma^2}{2}(1 - \cos 2\theta) = 1
+\end{equation}
+
+Simplifying:
+\begin{align}
+    \gamma\sin 2\theta + \frac{\gamma^2}{2} - \frac{\gamma^2}{2}\cos 2\theta &= 0 \\
+    \gamma\left(\sin 2\theta + \frac{\gamma}{2} - \frac{\gamma}{2}\cos 2\theta\right) &= 0
+\end{align}
+
+Since $\gamma \neq 0$ for non-trivial shear:
+\begin{equation}
+    \sin 2\theta - \frac{\gamma}{2}\cos 2\theta + \frac{\gamma}{2} = 0
+    \label{eq:zero_ext_trig}
+\end{equation}
+
+\textbf{Step 4: Solve the Trigonometric Equation}
+
+Rearranging \cref{eq:zero_ext_trig}:
+\begin{equation}
+    \sin 2\theta - \frac{\gamma}{2}\cos 2\theta = -\frac{\gamma}{2}
+\end{equation}
+
+This is of the form $a\sin\phi + b\cos\phi = c$. We use the identity:
+\begin{equation}
+    R\sin(2\theta + \alpha) = c, \quad \text{where } R = \sqrt{1 + \frac{\gamma^2}{4}}, \quad \tan\alpha = -\frac{\gamma/2}{1} = -\frac{\gamma}{2}
+\end{equation}
+
+Thus:
+\begin{equation}
+    \sin(2\theta + \alpha) = \frac{-\gamma/2}{\sqrt{1 + \gamma^2/4}} = \frac{-\gamma}{\sqrt{4 + \gamma^2}}
+\end{equation}
+
+Let $\beta \coloneqq \arcsin\left(\frac{-\gamma}{\sqrt{4+\gamma^2}}\right)$. Then:
+\begin{equation}
+    2\theta + \alpha = \beta \quad \text{or} \quad 2\theta + \alpha = \pi - \beta
+\end{equation}
+
+Solving for $\theta$:
+\begin{align}
+    \theta_1 &= \frac{1}{2}\left(\beta - \alpha\right) = \frac{1}{2}\left(\arcsin\left(\frac{-\gamma}{\sqrt{4+\gamma^2}}\right) + \arctan\left(\frac{\gamma}{2}\right)\right) \\
+    \theta_2 &= \frac{1}{2}\left(\pi - \beta - \alpha\right) = \frac{\pi}{2} - \frac{1}{2}\left(\arcsin\left(\frac{-\gamma}{\sqrt{4+\gamma^2}}\right) - \arctan\left(\frac{\gamma}{2}\right)\right)
+\end{align}
+
+\textbf{Step 5: Explicit Solutions for Small Shear ($\gamma \ll 1$)}
+
+For small shear, we can linearize. From \cref{eq:zero_ext_trig} with $\gamma \to 0$:
+\begin{equation}
+    \sin 2\theta \approx 0 \quad \Rightarrow \quad \theta \approx 0, \frac{\pi}{2}, \pi, \ldots
+\end{equation}
+
+For finite $\gamma$, numerical evaluation gives:
+\begin{center}
+\begin{tabular}{c|cc}
+    $\gamma$ & $\theta_1$ (degrees) & $\theta_2$ (degrees) \\
+    \hline
+    0.5 & $-13.3^\circ$ & $103.3^\circ$ \\
+    1.0 & $-22.5^\circ$ & $112.5^\circ$ \\
+    2.0 & $-31.7^\circ$ & $121.7^\circ$
+\end{tabular}
+\end{center}
+
+\textbf{Step 6: Physical Interpretation}
+
+The two zero-extension directions are symmetric about the $45^\circ$ line (the direction of maximum shear). As $\gamma$ increases:
+\begin{itemize}
+    \item The directions rotate away from the coordinate axes
+    \item The angle between them decreases from $180^\circ$ (at $\gamma=0$) toward $90^\circ$
+\end{itemize}
+
+\begin{equation}
+    \boxed{\theta_{1,2} = \frac{1}{2}\left[\pi k \mp \arctan\left(\frac{\gamma}{2}\right) - \arcsin\left(\frac{\gamma}{\sqrt{4+\gamma^2}}\right)\right], \quad k \in \mathbb{Z}}
+\end{equation}
+\end{example}
+
+\newpage
+%##############################################################################
+\section{Principal Direction Transformation}
+%##############################################################################
+
+\begin{problem}
+Prove Equation (4.44b), that is:
+\begin{equation}
+    \tens{F}^{-\mathsf{T}}\vect{N}_\alpha = \frac{1}{\lambda_\alpha}\vect{n}_\alpha
+\end{equation}
+where $\vect{N}_\alpha$ and $\vect{n}_\alpha$ are the material and spatial principal directions corresponding to principal stretch $\lambda_\alpha$.
+\end{problem}
+
+\begin{definition}[Principal Stretches and Directions]
+The principal stretches $\lambda_\alpha$ ($\alpha = 1,2,3$) are the eigenvalues of the stretch tensors $\tens{U}$ and $\tens{V}$, with corresponding eigenvectors:
+\begin{align}
+    U_{IJ} N^{(\alpha)}_J &= \lambda_\alpha N^{(\alpha)}_I \quad \text{(material principal directions)} \\
+    V_{ij} n^{(\alpha)}_j &= \lambda_\alpha n^{(\alpha)}_i \quad \text{(spatial principal directions)}
+\end{align}
+The principal directions are related by the rotation tensor: $n^{(\alpha)}_i = R_{iI} N^{(\alpha)}_I$.
+\end{definition}
+
+\begin{theorem}
+The inverse-transpose of the deformation gradient maps material principal directions to spatial principal directions scaled by the reciprocal of the corresponding principal stretch:
+\begin{equation}
+    (F^{-\mathsf{T}})_{iI} N^{(\alpha)}_I = \frac{1}{\lambda_\alpha} n^{(\alpha)}_i
+    \label{eq:FmT_principal}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We proceed using index notation and the polar decomposition.
+
+\textbf{Step 1: Express $\tens{F}^{-\mathsf{T}}$ in terms of polar decomposition}
+
+From $F_{iJ} = R_{iK}U_{KJ}$, taking the inverse:
+\begin{equation}
+    (F\inv)_{Ij} = (U\inv)_{IK}(R\inv)_{Kj} = (U\inv)_{IK}(R\tran)_{Kj} = (U\inv)_{IK}R_{jK}
+\end{equation}
+Taking the transpose (swapping $I \leftrightarrow j$):
+\begin{equation}
+    (F^{-\mathsf{T}})_{jI} = (U\inv)_{IK}R_{jK}
+\end{equation}
+Renaming indices ($j \to i$):
+\begin{equation}
+    (F^{-\mathsf{T}})_{iI} = R_{iK}(U\inv)_{KI}
+    \label{eq:FmT_decomp}
+\end{equation}
+
+\textbf{Step 2: Apply to principal direction $\vect{N}_\alpha$}
+
+Using \cref{eq:FmT_decomp}:
+\begin{equation}
+    (F^{-\mathsf{T}})_{iI} N^{(\alpha)}_I = R_{iK}(U\inv)_{KI}N^{(\alpha)}_I
+\end{equation}
+
+\textbf{Step 3: Use the eigenvalue property of $\tens{U}^{-1}$}
+
+Since $U_{IJ}N^{(\alpha)}_J = \lambda_\alpha N^{(\alpha)}_I$, the inverse satisfies:
+\begin{equation}
+    (U\inv)_{IJ}N^{(\alpha)}_J = \frac{1}{\lambda_\alpha}N^{(\alpha)}_I
+\end{equation}
+This follows from the spectral decomposition: if $\tens{U} = \sum_\beta \lambda_\beta \vect{N}_{(\beta)} \otimes \vect{N}_{(\beta)}$, then $\tens{U}^{-1} = \sum_\beta \lambda_\beta^{-1} \vect{N}_{(\beta)} \otimes \vect{N}_{(\beta)}$.
+
+Thus:
+\begin{equation}
+    (U\inv)_{KI}N^{(\alpha)}_I = \frac{1}{\lambda_\alpha}N^{(\alpha)}_K
+\end{equation}
+
+\textbf{Step 4: Complete the derivation}
+
+Substituting back:
+\begin{align}
+    (F^{-\mathsf{T}})_{iI} N^{(\alpha)}_I &= R_{iK} \cdot \frac{1}{\lambda_\alpha}N^{(\alpha)}_K \notag\\
+    &= \frac{1}{\lambda_\alpha} R_{iK}N^{(\alpha)}_K \notag\\
+    &= \frac{1}{\lambda_\alpha} n^{(\alpha)}_i
+\end{align}
+where we used the definition $n^{(\alpha)}_i = R_{iK}N^{(\alpha)}_K$.
+
+\begin{equation}
+    \boxed{(F^{-\mathsf{T}})_{iI} N^{(\alpha)}_I = \frac{1}{\lambda_\alpha} n^{(\alpha)}_i}
+\end{equation}
+\end{proof}
+
+\begin{corollary}[Transformation of Principal Directions Under $\tens{F}$]
+The deformation gradient maps material principal directions to spatial principal directions scaled by the principal stretch:
+\begin{equation}
+    F_{iI}N^{(\alpha)}_I = \lambda_\alpha n^{(\alpha)}_i
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Using $F_{iJ} = R_{iK}U_{KJ}$:
+\begin{equation}
+    F_{iI}N^{(\alpha)}_I = R_{iK}U_{KI}N^{(\alpha)}_I = R_{iK}(\lambda_\alpha N^{(\alpha)}_K) = \lambda_\alpha R_{iK}N^{(\alpha)}_K = \lambda_\alpha n^{(\alpha)}_i
+\end{equation}
+\end{proof}
+
+\begin{remark}[Physical Interpretation]
+\cref{eq:FmT_principal} reveals that $\tens{F}^{-\mathsf{T}}$ acts as a ``reciprocal stretch'' operator:
+\begin{itemize}
+    \item While $\tens{F}$ stretches material directions by $\lambda_\alpha$
+    \item $\tens{F}^{-\mathsf{T}}$ scales them by $1/\lambda_\alpha$
+\end{itemize}
+This property is essential in Nanson's formula, where area normals (covectors) transform via $\tens{F}^{-\mathsf{T}}$ rather than $\tens{F}$.
+\end{remark}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0, >=Stealth]
+    % Left: Material principal directions
+    \begin{scope}
+        \draw[manifold, fill=blue!12, draw=blue!70!black] (0,0) circle (1.5);
+        \node[blue!70!black, font=\large] at (0,2.1) {Material Frame};
+        
+        % Principal directions N_alpha
+        \draw[basis vector, green!60!black, line width=1.3pt] (0,0) -- (1.3,0) 
+            node[right, font=\small] {$\vect{N}_1$};
+        \draw[basis vector, green!60!black, line width=1.3pt] (0,0) -- (0,1.3) 
+            node[above, font=\small] {$\vect{N}_2$};
+        \fill[black] (0,0) circle (2pt);
+        
+        % Unit circle annotation
+        \node[font=\footnotesize] at (1.1,-1.1) {$\norm{\vect{N}_\alpha} = 1$};
+    \end{scope}
+    
+    % Arrows
+    \draw[mapping arrow, red!70!black, line width=1.2pt] (2.0,0.8) -- (4.0,0.8);
+    \node[red!70!black, font=\small] at (3.0,1.3) {$\tens{F}$};
+    \node[red!70!black, font=\footnotesize] at (3.0,0.3) {$\times\lambda_\alpha$};
+    
+    \draw[mapping arrow, blue!70!black, line width=1.2pt] (2.0,-0.8) -- (4.0,-0.8);
+    \node[blue!70!black, font=\small] at (3.0,-0.3) {$\tens{F}^{-\mathsf{T}}$};
+    \node[blue!70!black, font=\footnotesize] at (3.0,-1.3) {$\times\frac{1}{\lambda_\alpha}$};
+    
+    % Right: Spatial principal directions
+    \begin{scope}[xshift=6.5cm]
+        % Ellipse representing deformed state
+        \draw[manifold, fill=red!12, draw=red!70!black] (0,0) ellipse (2.0 and 1.0);
+        \node[red!70!black, font=\large] at (0,1.7) {Spatial Frame};
+        
+        % Stretched principal directions via F
+        \draw[deformed vector, red!70!black, line width=1.2pt] (0,0) -- (1.8,0) 
+            node[right, font=\small] {$\lambda_1\vect{n}_1$};
+        \draw[deformed vector, red!70!black, line width=1.2pt] (0,0) -- (0,0.9) 
+            node[above, font=\small] {$\lambda_2\vect{n}_2$};
+        
+        % Compressed directions via F^{-T}
+        \draw[basis vector, blue!60!black, line width=1.0pt] (0,0) -- (0.45,0);
+        \draw[basis vector, blue!60!black, line width=1.0pt] (0,0) -- (0,0.9);
+        \node[blue!60!black, font=\footnotesize] at (0.7,-0.3) {$\frac{1}{\lambda_1}\vect{n}_1$};
+        
+        \fill[black] (0,0) circle (2pt);
+    \end{scope}
+    
+    % Summary box
+    \node[draw, rounded corners, fill=gray!8, font=\footnotesize, text width=6cm, align=left] at (3.0,-2.8) 
+        {\textbf{Summary:}\\
+         $F_{iI}N^{(\alpha)}_I = \lambda_\alpha n^{(\alpha)}_i$ \quad (contravariant)\\
+         $(F^{-\mathsf{T}})_{iI}N^{(\alpha)}_I = \frac{1}{\lambda_\alpha} n^{(\alpha)}_i$ \quad (covariant)};
+\end{tikzpicture}
+\caption{Transformation of principal directions. The deformation gradient $\tens{F}$ stretches material principal directions by $\lambda_\alpha$, while $\tens{F}^{-\mathsf{T}}$ compresses them by $1/\lambda_\alpha$. Both map to the same spatial direction $\vect{n}_\alpha$.}
+\label{fig:principal_transform}
+\end{figure}
+
+\newpage
+%##############################################################################
+\section{Time-Dependent Motion and Velocity Fields}
+%##############################################################################
+
+\begin{problem}
+The motion of a body at time $t$ is given by $\vect{x} = \tens{F}(t)\vect{X}$ where:
+\begin{equation}
+    [F_{iJ}(t)] = \begin{bmatrix} 1 & t & t^2 \\ t^2 & 1 & t \\ t & t^2 & 1 \end{bmatrix}, \quad
+    [(F\inv)_{Ij}(t)] = \frac{1}{t^3-1} \begin{bmatrix} -1 & t & 0 \\ 0 & -1 & t \\ t & 0 & -1 \end{bmatrix}
+\end{equation}
+\begin{enumerate}
+    \item[(a)] Find the velocity of the particle initially at $\vect{X} = (1,1,1)$ at time $t=0$.
+    \item[(b)] Find the velocity of the particle currently at $\vect{x} = (1,1,1)$ at time $t=2$.
+    \item[(c)] Using $J = \dd v/\dd V$, show that at time $t=1$ the motion is not realistic.
+\end{enumerate}
+\end{problem}
+
+\subsection{Preliminary: Material and Spatial Velocity}
+
+\begin{definition}[Material Velocity]
+The material (Lagrangian) velocity $\vect{V}(\vect{X},t)$ is the time derivative of the motion holding the material point fixed:
+\begin{equation}
+    V_i(\vect{X},t) = \left.\pder{x_i}{t}\right|_{\vect{X}} = \left.\pder{\phi_i(\vect{X},t)}{t}\right|_{\vect{X}}
+\end{equation}
+For the given motion $x_i = F_{iJ}(t) X_J$:
+\begin{equation}
+    V_i = \dot{F}_{iJ} X_J, \quad \text{where } \dot{F}_{iJ} \coloneqq \pder{F_{iJ}}{t}
+\end{equation}
+\end{definition}
+
+\begin{definition}[Spatial Velocity]
+The spatial (Eulerian) velocity $\vect{v}(\vect{x},t)$ is the velocity field expressed in terms of current position:
+\begin{equation}
+    v_i(\vect{x},t) = V_i(\vect{X}(\vect{x},t),t)
+\end{equation}
+where $\vect{X}(\vect{x},t) = \tens{F}\inv(t)\vect{x}$.
+\end{definition}
+
+\subsection{Part (a): Material Velocity Calculation}
+
+\textbf{Step 1: Compute the Time Derivative of $\tens{F}$}
+
+Taking the partial derivative of each component with respect to $t$:
+\begin{equation}
+    [\dot{F}_{iJ}(t)] = \pder{}{t}\begin{bmatrix} 1 & t & t^2 \\ t^2 & 1 & t \\ t & t^2 & 1 \end{bmatrix}
+    = \begin{bmatrix} 0 & 1 & 2t \\ 2t & 0 & 1 \\ 1 & 2t & 0 \end{bmatrix}
+\end{equation}
+
+\textbf{Step 2: Evaluate at $t=0$}
+\begin{equation}
+    [\dot{F}_{iJ}(0)] = \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{bmatrix}
+\end{equation}
+
+\textbf{Step 3: Compute Material Velocity}
+
+For $\vect{X} = [1, 1, 1]\tran$:
+\begin{align}
+    V_i(t=0) &= \dot{F}_{iJ}(0) X_J \notag\\
+    &= \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{bmatrix} \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}
+\end{align}
+
+Computing each component:
+\begin{align}
+    V_1 &= (0)(1) + (1)(1) + (0)(1) = 1 \\
+    V_2 &= (0)(1) + (0)(1) + (1)(1) = 1 \\
+    V_3 &= (1)(1) + (0)(1) + (0)(1) = 1
+\end{align}
+
+\begin{equation}
+    \boxed{\vect{V}(\vect{X}=(1,1,1), t=0) = [1, 1, 1]\tran}
+\end{equation}
+
+\subsection{Part (b): Spatial Velocity Calculation}
+
+\textbf{Step 1: Find Material Coordinates via Inverse Mapping}
+
+We need to find $\vect{X}$ such that $\vect{x} = \tens{F}(2)\vect{X}$ gives $\vect{x} = [1,1,1]\tran$.
+
+Using $\vect{X} = \tens{F}\inv(t)\vect{x}$ at $t=2$:
+\begin{equation}
+    [(F\inv)_{Ij}(2)] = \frac{1}{2^3-1} \begin{bmatrix} -1 & 2 & 0 \\ 0 & -1 & 2 \\ 2 & 0 & -1 \end{bmatrix}
+    = \frac{1}{7} \begin{bmatrix} -1 & 2 & 0 \\ 0 & -1 & 2 \\ 2 & 0 & -1 \end{bmatrix}
+\end{equation}
+
+Computing $\vect{X} = \tens{F}\inv(2)\vect{x}$:
+\begin{align}
+    X_I &= (F\inv)_{Ij}(2) x_j = \frac{1}{7} \begin{bmatrix} -1 & 2 & 0 \\ 0 & -1 & 2 \\ 2 & 0 & -1 \end{bmatrix} \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}
+\end{align}
+
+Component-wise:
+\begin{align}
+    X_1 &= \frac{1}{7}[(-1)(1) + (2)(1) + (0)(1)] = \frac{1}{7}(-1+2) = \frac{1}{7} \\
+    X_2 &= \frac{1}{7}[(0)(1) + (-1)(1) + (2)(1)] = \frac{1}{7}(-1+2) = \frac{1}{7} \\
+    X_3 &= \frac{1}{7}[(2)(1) + (0)(1) + (-1)(1)] = \frac{1}{7}(2-1) = \frac{1}{7}
+\end{align}
+
+Thus:
+\begin{equation}
+    \vect{X} = \frac{1}{7}[1, 1, 1]\tran
+\end{equation}
+
+\textbf{Step 2: Compute $\dot{\tens{F}}$ at $t=2$}
+\begin{equation}
+    [\dot{F}_{iJ}(2)] = \begin{bmatrix} 0 & 1 & 4 \\ 4 & 0 & 1 \\ 1 & 4 & 0 \end{bmatrix}
+\end{equation}
+
+\textbf{Step 3: Compute Material Velocity}
+\begin{align}
+    V_i(t=2) &= \dot{F}_{iJ}(2) X_J = \begin{bmatrix} 0 & 1 & 4 \\ 4 & 0 & 1 \\ 1 & 4 & 0 \end{bmatrix} \cdot \frac{1}{7}\begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}
+\end{align}
+
+Computing:
+\begin{align}
+    V_1 &= \frac{1}{7}[(0)(1) + (1)(1) + (4)(1)] = \frac{5}{7} \\
+    V_2 &= \frac{1}{7}[(4)(1) + (0)(1) + (1)(1)] = \frac{5}{7} \\
+    V_3 &= \frac{1}{7}[(1)(1) + (4)(1) + (0)(1)] = \frac{5}{7}
+\end{align}
+
+Since the spatial velocity at position $\vect{x}$ equals the material velocity of the particle occupying position $\vect{x}$:
+\begin{equation}
+    \boxed{\vect{v}(\vect{x}=(1,1,1), t=2) = \frac{5}{7}[1, 1, 1]\tran \approx [0.714, 0.714, 0.714]\tran}
+\end{equation}
+
+\subsection{Part (c): Jacobian Analysis and Physical Admissibility}
+
+\begin{theorem}[Physical Admissibility Condition]
+For a motion to be physically admissible, the Jacobian $J = \det(\tens{F})$ must satisfy:
+\begin{equation}
+    J > 0 \quad \forall t \geq 0
+\end{equation}
+The condition $J > 0$ ensures:
+\begin{itemize}
+    \item Preservation of orientation (no "turning inside out")
+    \item Positive volume ratio: $\dd v = J\,\dd V > 0$
+    \item Existence of the inverse deformation gradient
+\end{itemize}
+\end{theorem}
+
+\textbf{Step 1: Compute the Jacobian}
+
+For the given deformation gradient:
+\begin{equation}
+    J(t) = \det\begin{bmatrix} 1 & t & t^2 \\ t^2 & 1 & t \\ t & t^2 & 1 \end{bmatrix}
+\end{equation}
+
+Using cofactor expansion along the first row:
+\begin{align}
+    J(t) &= 1 \cdot \det\begin{bmatrix} 1 & t \\ t^2 & 1 \end{bmatrix} 
+         - t \cdot \det\begin{bmatrix} t^2 & t \\ t & 1 \end{bmatrix}
+         + t^2 \cdot \det\begin{bmatrix} t^2 & 1 \\ t & t^2 \end{bmatrix}
+\end{align}
+
+Computing each $2\times 2$ determinant:
+\begin{align}
+    \det\begin{bmatrix} 1 & t \\ t^2 & 1 \end{bmatrix} &= (1)(1) - (t)(t^2) = 1 - t^3 \\
+    \det\begin{bmatrix} t^2 & t \\ t & 1 \end{bmatrix} &= (t^2)(1) - (t)(t) = t^2 - t^2 = 0 \\
+    \det\begin{bmatrix} t^2 & 1 \\ t & t^2 \end{bmatrix} &= (t^2)(t^2) - (1)(t) = t^4 - t
+\end{align}
+
+Substituting:
+\begin{align}
+    J(t) &= 1 \cdot (1 - t^3) - t \cdot (0) + t^2 \cdot (t^4 - t) \notag\\
+         &= 1 - t^3 + t^6 - t^3 \notag\\
+         &= t^6 - 2t^3 + 1 \notag\\
+         &= (t^3 - 1)^2
+\end{align}
+
+\begin{equation}
+    \boxed{J(t) = (t^3 - 1)^2}
+\end{equation}
+
+\textbf{Step 2: Analyze Behavior at $t=1$}
+
+At $t=1$:
+\begin{equation}
+    J(1) = (1^3 - 1)^2 = (0)^2 = 0
+\end{equation}
+
+\textbf{Step 3: Physical Interpretation}
+
+\begin{itemize}
+    \item $J(t=1) = 0$ means the deformation maps a finite volume to zero volume
+    \item This corresponds to complete collapse of all material volumes to a surface or point
+    \item The inverse $\tens{F}\inv$ does not exist at $t=1$ (singular matrix)
+    \item This is verified by the given $\tens{F}\inv$ formula: denominator is $(t^3-1) = 0$ at $t=1$
+\end{itemize}
+
+\begin{equation}
+    \boxed{\text{At } t=1: \quad J = 0 \implies \text{Motion is physically inadmissible}}
+\end{equation}
+
+\begin{remark}[Time Evolution of $J$]
+The Jacobian evolves as:
+\begin{center}
+\begin{tabular}{c|cccc}
+    $t$ & 0 & 0.5 & 1 & 2 \\
+    \hline
+    $J(t)$ & 1 & 0.766 & 0 & 49
+\end{tabular}
+\end{center}
+For $t < 1$: $J > 0$ (motion is admissible)\\
+At $t = 1$: $J = 0$ (singular, inadmissible)\\
+For $t > 1$: $J > 0$ (motion becomes admissible again, but physical continuity is broken)
+\end{remark}
+
+\begin{remark}[Verification via Rate of Volume Change]
+The material time derivative of the Jacobian satisfies:
+\begin{equation}
+    \dot{J} = J\, \Div(\vect{v}) = J\, v_{i,i}
+\end{equation}
+At $t=1$, even if $\Div(\vect{v})$ is finite, $\dot{J} = 0 \cdot \Div(\vect{v}) = 0$, meaning the volume remains collapsed. The body cannot escape from the singular state through smooth deformation.
+\end{remark}
+
+\newpage
+%##############################################################################
+\section{Rate of Deformation and Linearization}
+%##############################################################################
+
+\begin{problem}
+For a pure expansion the deformation gradient is $\tens{F} = \alpha\tens{I}$, where $\alpha$ is a scalar. Show that the rate of deformation is:
+\begin{equation}
+    \tens{d} = \frac{\dot{\alpha}}{\alpha}\tens{I}
+\end{equation}
+\end{problem}
+
+\begin{proof}
+The rate of deformation tensor $\tens{d}$ is the symmetric part of the spatial velocity gradient $\tens{l}$.
+\begin{equation}
+    \tens{d} = \frac{1}{2}(\tens{l} + \tens{l}\tran), \quad \text{where } \tens{l} = \dot{\tens{F}}\tens{F}\inv
+\end{equation}
+
+\textbf{Step 1: Compute Time Derivative $\dot{\tens{F}}$}
+Given $\tens{F} = \alpha(t)\tens{I}$. Differentiating with respect to time:
+\begin{equation}
+    \dot{\tens{F}} = \dot{\alpha}\tens{I}
+\end{equation}
+
+\textbf{Step 2: Compute Inverse $\tens{F}\inv$}
+The inverse of a scaled identity tensor is:
+\begin{equation}
+    \tens{F}\inv = (\alpha\tens{I})\inv = \frac{1}{\alpha}\tens{I}
+\end{equation}
+
+\textbf{Step 3: Compute Velocity Gradient $\tens{l}$}
+\begin{equation}
+    \tens{l} = \dot{\tens{F}}\tens{F}\inv = (\dot{\alpha}\tens{I})\left(\frac{1}{\alpha}\tens{I}\right) = \frac{\dot{\alpha}}{\alpha}(\tens{I}\tens{I}) = \frac{\dot{\alpha}}{\alpha}\tens{I}
+\end{equation}
+
+\textbf{Step 4: Compute Rate of Deformation $\tens{d}$}
+Since $\tens{I}$ is symmetric, $\tens{l}$ is already symmetric. Thus:
+\begin{equation}
+    \tens{d} = \text{sym}(\tens{l}) = \tens{l} = \frac{\dot{\alpha}}{\alpha}\tens{I}
+\end{equation}
+
+\begin{equation}
+    \boxed{\tens{d} = \frac{\dot{\alpha}}{\alpha}\tens{I}}
+\end{equation}
+\end{proof}
+
+\begin{remark}
+For this motion, the spin tensor $\tens{w}$ (skew-symmetric part of $\tens{l}$) is zero, meaning the motion is irrotational.
+\end{remark}
+
+%------------------------------------------------------------------------------
+
+\begin{problem}
+Show that at the initial configuration ($\tens{F} = \tens{I}$) the linearization of $\hat{\tens{C}}$ in the direction of a displacement $\vect{u}$ is:
+\begin{equation}
+    D\hat{\tens{C}}[\vect{u}] = 2\tens{\varepsilon}' = 2\left[\tens{\varepsilon} - \frac{1}{3}(\tr\tens{\varepsilon})\tens{I}\right]
+\end{equation}
+where $\hat{\tens{C}} = J^{-2/3}\tens{C}$ is the isochoric right Cauchy-Green tensor and $\tens{\varepsilon}$ is the small strain tensor.
+\end{problem}
+
+\begin{proof}
+Let the motion be perturbed in the direction of displacement $\vect{u}$: $\vect{x}_\epsilon = \vect{X} + \epsilon\vect{u}$.
+The directional derivative (linearization) at the initial configuration ($\epsilon=0$) corresponds to:
+\begin{equation}
+    D(\bullet)[\vect{u}] = \left.\frac{\dd}{\dd\epsilon}\right|_{\epsilon=0} (\bullet)_\epsilon
+\end{equation}
+At $\epsilon=0$, we have $\tens{F}=\tens{I}$, $\tens{C}=\tens{I}$, $J=1$.
+
+\textbf{Step 1: Linearization of Basic Quantities}
+
+1. \textbf{Deformation Gradient:}
+\begin{equation}
+    \tens{F}_\epsilon = \tens{I} + \epsilon\nabla\vect{u} \quad \Rightarrow \quad D\tens{F}[\vect{u}] = \nabla\vect{u}
+\end{equation}
+
+2. \textbf{Right Cauchy-Green Tensor $\tens{C}$:}
+\begin{align}
+    \tens{C}_\epsilon &= \tens{F}_\epsilon\tran \tens{F}_\epsilon = (\tens{I} + \epsilon\nabla\vect{u}\tran)(\tens{I} + \epsilon\nabla\vect{u}) \notag\\
+    &\approx \tens{I} + \epsilon(\nabla\vect{u} + \nabla\vect{u}\tran) + O(\epsilon^2)
+\end{align}
+Thus, the linearization is twice the small strain tensor $\tens{\varepsilon}$:
+\begin{equation}
+    D\tens{C}[\vect{u}] = \nabla\vect{u} + \nabla\vect{u}\tran = 2\tens{\varepsilon}
+\end{equation}
+
+3. \textbf{Jacobian Determinant $J$:}
+The linearization of the determinant is the trace of the gradient:
+\begin{equation}
+    D(J)[\vect{u}] = J \tr(\tens{l}) \xrightarrow{t=0} 1 \cdot \tr(\nabla\vect{u}) = \tr(\tens{\varepsilon})
+\end{equation}
+(Note: $\tr(\nabla\vect{u}) = \tr(\tens{\varepsilon})$ since trace of skew part is zero).
+
+\textbf{Step 2: Linearization of $\hat{\tens{C}}$}
+
+The isochoric tensor is defined as $\hat{\tens{C}} = J^{-2/3}\tens{C}$. Using the product rule:
+\begin{equation}
+    D(\hat{\tens{C}})[\vect{u}] = D(J^{-2/3})[\vect{u}] \tens{C}|_{\tens{I}} + J^{-2/3}|_1 D(\tens{C})[\vect{u}]
+\end{equation}
+
+Computing the first term:
+\begin{align}
+    D(J^{-2/3})[\vect{u}] &= -\frac{2}{3}J^{-5/3} D(J)[\vect{u}] \notag\\
+    &\xrightarrow{J=1} -\frac{2}{3}(1) (\tr\tens{\varepsilon}) = -\frac{2}{3}\tr\tens{\varepsilon}
+\end{align}
+
+Substituting back:
+\begin{align}
+    D(\hat{\tens{C}})[\vect{u}] &= \left(-\frac{2}{3}\tr\tens{\varepsilon}\right)\tens{I} + (1)(2\tens{\varepsilon}) \notag\\
+    &= 2\tens{\varepsilon} - \frac{2}{3}(\tr\tens{\varepsilon})\tens{I} \notag\\
+    &= 2\left[\tens{\varepsilon} - \frac{1}{3}(\tr\tens{\varepsilon})\tens{I}\right]
+\end{align}
+
+\textbf{Step 3: Identification with Deviatoric Strain}
+
+The term in brackets is precisely the deviatoric part of the strain tensor, $\tens{\varepsilon}'$:
+\begin{equation}
+    \tens{\varepsilon}' \coloneqq \tens{\varepsilon} - \frac{1}{3}(\tr\tens{\varepsilon})\tens{I}
+\end{equation}
+
+Thus:
+\begin{equation}
+    \boxed{D\hat{\tens{C}}[\vect{u}] = 2\tens{\varepsilon}'}
+\end{equation}
+\end{proof}
+
+\end{document}

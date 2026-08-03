@@ -1,0 +1,1297 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools}
+\usepackage{bm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathmorphing}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\dive}{div}
+\DeclareMathOperator{\curl}{curl}
+
+
+\newcommand{\bF}{\mathbf{F}}
+\newcommand{\bX}{\mathbf{X}}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\bu}{\mathbf{u}}
+\newcommand{\bv}{\mathbf{v}}
+\newcommand{\bA}{\mathbf{A}}
+\newcommand{\bB}{\mathbf{B}}
+\newcommand{\bC}{\mathbf{C}}
+\newcommand{\bD}{\mathbf{D}}
+\newcommand{\bI}{\mathbf{I}}
+\newcommand{\bR}{\mathbf{R}}
+\newcommand{\bU}{\mathbf{U}}
+\newcommand{\bV}{\mathbf{V}}
+\newcommand{\bn}{\mathbf{n}}
+\newcommand{\bd}{\mathbf{d}}
+\newcommand{\bb}{\mathbf{b}}
+\newcommand{\bE}{\mathbf{E}}
+\newcommand{\be}{\mathbf{e}}
+\newcommand{\bS}{\mathbf{S}}
+\newcommand{\bP}{\mathbf{P}}
+\newcommand{\bN}{\mathbf{N}}
+\newcommand{\bQ}{\mathbf{Q}}
+\newcommand{\bff}{\mathbf{f}}
+\newcommand{\btr}{\mathbf{t}}
+\newcommand{\bp}{\mathbf{p}}
+\newcommand{\bphi}{\boldsymbol{\phi}}
+\newcommand{\btau}{\boldsymbol{\tau}}
+\newcommand{\bzero}{\mathbf{0}}
+\newcommand{\bsig}{\boldsymbol{\sigma}}
+\newcommand{\beps}{\boldsymbol{\varepsilon}}
+
+\begin{document}
+
+\section{Introduction}\label{sec:intro}
+
+Modern manufacturing routinely produces large deformations. A sheet of metal
+stamped into a fender springs back several millimetres when the punch is
+released, and the final geometry is wrong unless the die has been designed
+with this springback in mind. A forged aluminium billet flows several times
+its own thickness as it fills the die cavity. A rubber gasket is crushed
+between flanges, a tyre flattens under load, a surgical instrument indents
+soft tissue. In every one of these cases the displacements are large, the
+strains are large, and the geometry of the body changes \emph{during} the
+loading itself. The configuration on which equilibrium must be written is no
+longer known in advance.
+
+Under such circumstances the classical assumption
+$\bsig = \mathbf{E}\,\beps$ on the original geometry breaks down. A simple
+example, due in essence to the early continuum mechanicians and reproduced
+in every modern text on the subject, exposes the failure of the linear
+strain measure under finite rotation. Consider a two-dimensional block
+rotated rigidly through $90^\circ$. The motion is a pure rotation, so the
+body has not deformed in any physical sense. The displacement field of a
+particle at $(X, Y)$ is
+\[
+  u_x \;=\; -X - Y, \qquad u_y \;=\; X - Y,
+\]
+and substitution into the engineering strain
+$\varepsilon_{ij} = \tfrac12 (\partial u_i/\partial X_j + \partial u_j/\partial X_i)$
+yields
+\[
+  \varepsilon_{xx} \;=\; -1, \qquad \varepsilon_{yy} \;=\; -1,
+  \qquad \varepsilon_{xy} \;=\; 0.
+\]
+Full compression in both directions is reported, even though the body has
+not deformed at all. $\Rightarrow$ a strain measure that vanishes on every
+rigid motion is required, and one that remains meaningful when rotations
+and stretches are large. Section~\ref{sec:kinematics} returns to this block
+and constructs the appropriate object, $\bC = \bF^T \bF$.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.0,
+nd/.style={circle,draw=black,fill=white,inner sep=1.5pt},
+axis/.style={->,thick,gray!70!black},
+every node/.style={font=\scriptsize}]
+\begin{scope}[shift={(0,0)}]
+\draw[thick] (0,0) rectangle (1.6,1.2);
+\node[nd] at (0,0)    {}; \node[below left=1pt]  at (0,0)    {$(0,0)$};
+\node[nd] at (1.6,0)  {}; \node[below right=1pt] at (1.6,0)  {$(a,0)$};
+\node[nd] at (1.6,1.2){}; \node[above right=1pt] at (1.6,1.2){$(a,b)$};
+\node[nd] at (0,1.2)  {}; \node[above left=1pt]  at (0,1.2)  {$(0,b)$};
+\node at (0.8,0.6) {\small reference};
+\draw[axis] (-1.2,-0.9) -- (-0.6,-0.9) node[right]{$X$};
+\draw[axis] (-1.2,-0.9) -- (-1.2,-0.3) node[above]{$Y$};
+\end{scope}
+\draw[->,very thick] (2.0,2.6) to[bend left=20]
+node[midway,above=3pt]{$\boldsymbol{\phi}$ : rigid $90^\circ$ rotation} (5.6,2.6);
+\begin{scope}[shift={(6.0,0)}]
+\draw[thick,dashed] (0,0) rectangle (1.2,1.6);
+\node[nd] at (0,0)    {}; \node[below left=1pt]  at (0,0)    {$(-b,0)$};
+\node[nd] at (1.2,0)  {}; \node[below right=1pt] at (1.2,0)  {$(0,0)$};
+\node[nd] at (1.2,1.6){}; \node[above right=1pt] at (1.2,1.6){$(0,a)$};
+\node[nd] at (0,1.6)  {}; \node[above left=1pt]  at (0,1.6)  {$(-b,a)$};
+\node at (0.6,0.8) {\small current};
+\draw[axis] (-1.2,-0.9) -- (-0.6,-0.9) node[right]{$x$};
+\draw[axis] (-1.2,-0.9) -- (-1.2,-0.3) node[above]{$y$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+The framework that admits the deformed configuration into the equilibrium
+equations, and that relates stress to strain consistently under arbitrarily
+large motion, is nonlinear continuum mechanics. Most of its components
+predate the computer. Cauchy, around $1822$, introduced the stress tensor
+that still bears his name, together with the local equilibrium equation
+$\dive \bsig + \bff = \bzero$. Green, in $1841$, defined a strain measure
+based on squared lengths, so that rigid rotations leave it unchanged; this
+is the ancestor of the Green--Lagrange strain $\bE = \tfrac12 (\bC - \bI)$
+adopted throughout the present work. Piola in the $1830$s and Kirchhoff in
+the $1850$s produced the material counterparts of the Cauchy stress, which
+allow equilibrium to be posed in either configuration. Mooney ($1940$) and
+Rivlin ($1948$) wrote the first strain-energy functions for rubber, the
+compressible Neo-Hookean form among them, and Truesdell and his school
+organised the resulting body of results into the modern theory through the
+mid-twentieth century. The numerical side followed, with Argyris, Marcal,
+and the Swansea group developing the first finite-strain finite element
+formulations during the $1960$s and $70$s.
+
+The present report covers the implementation of a finite-strain
+hyperelastic user element (UEL) for Abaqus, together with the theoretical
+framework that the implementation rests on. The element is an eight-node
+hexahedron with a compressible Neo-Hookean constitutive law, written in
+Fortran, and is verified against the built-in Abaqus C3D8 element on a
+three-dimensional block-with-hole biaxial test. The supporting theory is
+developed in the order required by the implementation itself: the
+kinematics of finite deformation, the stress measures appropriate to each
+configuration, the strong and weak forms of equilibrium, the Neo-Hookean
+constitutive law, the linearisation that drives the Newton--Raphson solver,
+and the finite element discretisation that produces the code in
+\texttt{src/}. The supporting tensor calculus is collected in
+Appendix~\ref{app:math}.
+
+\section{Nonlinear Continuum Mechanics}\label{sec:ncm}
+
+Continuum mechanics is the branch of mechanics that treats matter as a
+continuous medium, in which the discrete molecular structure is replaced
+by smooth fields of density, displacement, velocity, and stress defined at
+every point of the body. Under this continuum hypothesis, all balance laws
+of physics, conservation of mass, balance of linear and angular momentum,
+and the laws of thermodynamics, are expressed as partial differential
+equations on the configuration occupied by the body. The constitutive
+behaviour of the material enters through additional equations relating
+stress to deformation. In the linear theory the deformation is assumed
+small enough that the reference and current configurations coincide and
+the strain depends linearly on the displacement gradient. In the
+nonlinear theory neither assumption is retained. The configuration on
+which equilibrium is written is the deformed one, and the strain is
+allowed to depend on the deformation in any frame-indifferent way. The
+present chapter collects the kinematic, stress, and equilibrium
+ingredients required by the finite element formulation that follows.
+
+\subsection{Kinematics}\label{sec:kinematics}
+
+Before stress, energy, or equilibrium can be discussed, the motion of the
+body itself must be defined, and the geometric quantities derived from that
+motion must be made precise. Kinematics provides the language for this
+description, and the central object that the language is built on is the
+deformation gradient.
+
+Let the body in its undeformed state occupy a region
+$\Omega_0 \subset \mathbb{R}^3$, and at the current time $t$ let it occupy
+the deformed region $\Omega_t$. Each material particle is labelled by its
+reference position $\bX \in \Omega_0$, and its current position $\bx$ is
+given by the deformation map
+\begin{equation}
+  \bx \;=\; \bphi(\bX, t).
+  \label{eq:phi}
+\end{equation}
+For fixed $t$, Equation~\eqref{eq:phi} provides a one-to-one mapping
+between $\Omega_0$ and $\Omega_t$; for fixed $\bX$, it traces the trajectory
+of an individual particle. In linear analysis the displacement
+$\bu = \bx - \bX$ is assumed small, so that the distinction between the
+two configurations is irrelevant. In the present setting $\bx$ may be far
+from $\bX$, and the two configurations must be carried simultaneously.
+Throughout, capital letters $\bX$, $\bN$, $\bE$, $\bS$ refer to objects
+defined on $\Omega_0$, and lowercase letters $\bx$, $\bn$, $\bb$, $\bsig$
+to objects defined on $\Omega_t$. The two configurations and the deformation
+map between them are illustrated in Figure~\ref{fig:def-map}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/def-map.pdf}
+  \caption{The deformation map $\bphi$ carries the reference configuration
+  $\Omega_0$ to the current configuration $\Omega_t$. A material particle
+  at $\bX$ is mapped to its current position $\bx = \bphi(\bX, t)$, and an
+  infinitesimal material fibre $d\bX$ at $\bX$ is mapped to $d\bx = \bF\, d\bX$
+  at $\bx$.}
+  \label{fig:def-map}
+\end{figure}
+
+\subsubsection{The Deformation Gradient}
+
+Differentiating Equation~\eqref{eq:phi} with respect to the reference
+position gives the deformation gradient,
+\begin{equation}
+  \bF \;=\; \frac{\partial \bphi}{\partial \bX},
+  \qquad
+  F_{iJ} \;=\; \frac{\partial x_i}{\partial X_J},
+  \label{eq:F-def}
+\end{equation}
+which is the central object of finite-strain kinematics. Its action on an
+infinitesimal material fibre $d\bX$ at the point $\bX$ is to produce the
+corresponding fibre $d\bx$ in the current configuration,
+\begin{equation}
+  d\bx \;=\; \bF\, d\bX.
+  \label{eq:dx}
+\end{equation}
+Note that the lowercase index $i$ in $F_{iJ}$ refers to the spatial frame
+while the uppercase index $J$ refers to the material frame, so that $\bF$
+carries one foot in each configuration; for this reason $\bF$ is referred
+to as a two-point tensor. The determinant of the deformation gradient,
+\begin{equation}
+  J \;=\; \det \bF,
+  \label{eq:J-def}
+\end{equation}
+measures the local change of volume, since $dv = J\, dV$. Physical
+admissibility of the motion, that is, the absence of self-interpenetration,
+requires $J > 0$ throughout the body.
+
+\subsubsection{The Cauchy--Green Tensors}
+
+The deformation gradient mixes stretch and rotation, and a strain measure
+must be insensitive to the rotation part. A measure with the desired
+property is obtained by examining how the dot product of two material
+fibres changes under the motion. Let $d\bX_1$ and $d\bX_2$ be two
+reference fibres and let $d\bx_a = \bF\, d\bX_a$ denote their current
+images. Substituting Equation~\eqref{eq:dx} into the spatial dot product
+gives
+\begin{equation}
+  d\bx_1 \cdot d\bx_2
+  \;=\; (\bF\, d\bX_1) \cdot (\bF\, d\bX_2)
+  \;=\; d\bX_1 \cdot (\bF^T \bF)\, d\bX_2,
+  \label{eq:dotprod}
+\end{equation}
+so that the entire effect of the deformation on lengths and angles is,
+as illustrated in Figure~\ref{fig:cauchy-green},
+carried by the right Cauchy--Green tensor,
+\begin{equation}
+  \bC \;=\; \bF^T \bF,
+  \qquad
+  C_{IJ} \;=\; F_{kI}\, F_{kJ}.
+  \label{eq:C-def}
+\end{equation}
+The tensor $\bC$ is symmetric, positive definite, and lives entirely on
+the reference configuration. Note that for any rigid motion $\bF = \bR$
+with $\bR^T \bR = \bI$ one obtains $\bC = \bI$, so that $\bC$ vanishes in
+the sense relevant to strain whenever the deformation is a pure rotation.
+This is precisely the property that the engineering strain failed to
+satisfy in the rotated block of Section~\ref{sec:intro}. The
+Green--Lagrange strain tensor follows from $\bC$ by
+\begin{equation}
+  \bE \;=\; \tfrac{1}{2} (\bC - \bI),
+  \label{eq:E-def}
+\end{equation}
+and is the natural finite-strain measure on the material configuration.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/cauchy-green.pdf}
+  \caption{Two reference fibres $d\bX_1$ and $d\bX_2$ at the particle
+  $\bX$, with their initial lengths $|d\bX_a|$ and angle $\Theta$, are
+  mapped by $\bF$ to the current fibres $d\bx_1$ and $d\bx_2$ at $\bx$,
+  with new lengths $|d\bx_a|$ and angle $\theta$. Both lengths and the
+  enclosed angle are recovered from the right Cauchy--Green tensor through
+  Equation~\eqref{eq:dotprod}.}
+  \label{fig:cauchy-green}
+\end{figure}
+
+A parallel construction in the spatial frame, in which the dot product of
+material fibres is expressed in terms of their pull-back, leads to the
+left Cauchy--Green tensor
+\begin{equation}
+  \bb \;=\; \bF\, \bF^T,
+  \qquad
+  b_{ij} \;=\; F_{iK}\, F_{jK}.
+  \label{eq:b-def}
+\end{equation}
+The tensor $\bb$ is the natural strain object in the spatial description
+and reappears in the Cauchy stress of the Neo-Hookean model derived later in
+the report. The spatial counterpart of the Green--Lagrange strain is the
+\emph{Almansi} (or Eulerian) strain tensor $\be$, defined by writing the
+change of squared length in terms of the current fibre $d\bx$ rather than
+the reference one. Starting from
+$dl^2 - dL^2 = d\bx \cdot d\bx - d\bX \cdot d\bX$ and substituting
+$d\bX = \bF^{-1} d\bx$ gives
+\begin{equation}
+  dl^2 - dL^2
+  \;=\; d\bx \cdot d\bx - d\bx \cdot \bF^{-T} \bF^{-1} d\bx
+  \;=\; 2\, d\bx \cdot \be\, d\bx,
+  \label{eq:e-derive}
+\end{equation}
+where the spatial strain tensor is
+\begin{equation}
+  \be \;=\; \tfrac{1}{2}\bigl(\bI - \bb^{-1}\bigr),
+  \qquad b^{-1}_{ij} \;=\; F^{-T}_{iK}\, F^{-1}_{Kj}.
+  \label{eq:e-def}
+\end{equation}
+The pair $(\bE, \be)$ stands to $(\bC, \bb)$ as the Green--Lagrange
+strain stands to the right Cauchy--Green tensor: each is a strain in
+its own configuration, and the two are related by the push-forward
+$\be = \bF^{-T} \bE\, \bF^{-1}$, obtained by substituting
+$\bE = \tfrac{1}{2}(\bC - \bI)$ into Equation~\eqref{eq:e-def} and
+using $\bC = \bF^T \bF$.
+
+\subsubsection{Polar Decomposition}
+
+The intuitive picture of the deformation gradient as a stretch followed
+by a rotation, or equivalently a rotation followed by a stretch, is made
+precise by the polar decomposition theorem. Every $\bF$ with $J > 0$
+admits the unique factorisation
+\begin{equation}
+  \bF \;=\; \bR\, \bU \;=\; \bV\, \bR,
+  \label{eq:polar}
+\end{equation}
+where $\bR$ is a proper rotation, $\bR^T \bR = \bI$ with $\det \bR = +1$,
+and $\bU$ and $\bV$ are symmetric positive-definite stretch tensors given
+by $\bU = \sqrt{\bC}$ and $\bV = \sqrt{\bb}$. The two equivalent paths
+implied by Equation~\eqref{eq:polar}, stretch-then-rotate and
+rotate-then-stretch, are sketched in Figure~\ref{fig:polar}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/polar.pdf}
+  \caption{Polar decomposition of the deformation gradient. The reference
+  block (left) is mapped to the current block (right) by $\bF$. The same
+  end state is reached either by first stretching with $\bU$ and then
+  rotating with $\bR$ (upper path, $\bF = \bR\bU$), or by first rotating
+  with $\bR$ and then stretching with $\bV$ (lower path,
+  $\bF = \bV\bR$).}
+  \label{fig:polar}
+\end{figure}
+Combining
+Equation~\eqref{eq:polar} with the definition $\bC = \bF^T \bF$ confirms
+that the rotation $\bR$ drops out, leaving $\bC = \bU^2$. Although the
+implementation does not evaluate $\bR$, $\bU$, or $\bV$ explicitly, the
+polar decomposition explains structurally why $\bC$ is the appropriate
+strain object: any factor of $\bR$ in $\bF$ is removed automatically by
+the product $\bF^T \bF$.
+
+\subsubsection{Volume Change}
+
+So far the deformation gradient and the Cauchy--Green tensors have
+described how lengths and angles between material fibres change. A
+finite deformation also changes \emph{volumes}, and the volumetric
+behaviour of a hyperelastic material is often very different from its
+shape-changing behaviour. Rubber, for instance, distorts easily but
+resists volume change strongly. In order to formulate constitutive
+laws that treat the two effects separately, the deformation gradient
+must first be split into a part that changes volume and a part that
+does not. The Jacobian is the scalar that controls the volumetric part.
+
+The Jacobian $J = \det \bF$ already appeared in
+Equation~\eqref{eq:J-def} as the local volume ratio. Recalling the
+spectral form $\bU = \sum_{a} \lambda_a\, \bN_a \otimes \bN_a$ and
+$\det \bF = \det \bU$ gives
+\begin{equation}
+  J \;=\; \lambda_1\, \lambda_2\, \lambda_3,
+  \label{eq:J-stretches}
+\end{equation}
+so that $J$ is the product of the principal stretches. An incompressible
+motion is characterised by $J \equiv 1$, while $J > 1$ corresponds to
+local expansion and $0 < J < 1$ to local compression. The strict
+inequality $J > 0$ rules out interpenetration of matter and is required
+of every admissible deformation.
+
+The split of the deformation gradient into a volumetric part and an
+isochoric part is convenient when the constitutive law treats the two
+contributions separately, as the Neo-Hookean strain energy of
+Section~\ref{sec:hyper} does. Introducing
+\begin{equation}
+  \bar{\bF} \;=\; J^{-1/3}\, \bF,
+  \qquad \det \bar{\bF} \;=\; 1,
+  \label{eq:Fbar}
+\end{equation}
+and accordingly $\bar{\bC} = J^{-2/3} \bC$, isolates the shape-changing
+part of the motion from the volume-changing part. The decomposition is
+used directly in the stress and tangent expressions of the implementation.
+
+\subsubsection{Velocity and Velocity Gradient}
+
+The kinematic objects introduced so far describe a single instant: the
+deformation gradient relates a reference fibre to its current image, and
+the Cauchy--Green tensors record the lengths and angles in that snapshot.
+Quasi-static hyperelasticity, the regime targeted by the present
+implementation, is in principle history-independent and one might expect
+rates of motion never to enter the discussion. They do enter, however,
+for two reasons. First, the Newton--Raphson loop that drives the solver
+treats each load step as an incremental motion and naturally produces
+rate-like quantities such as $\dot{\bF}$ and $\dot{\bE}$. Second, the
+notion of \emph{objectivity}, which any admissible constitutive law must
+respect, is most cleanly stated in terms of the velocity gradient and
+the rate of deformation. The present subsubsection introduces these
+objects; the following ones use them.
+
+The motion $\bphi(\bX, t)$ defines the material velocity
+\begin{equation}
+  \bv(\bX, t) \;=\; \frac{\partial \bphi}{\partial t}(\bX, t),
+  \label{eq:vel}
+\end{equation}
+which gives, at fixed $\bX$, the rate of change of the position of the
+particle labelled $\bX$. Expressing the same field in the spatial
+description, $\bv(\bx, t) = \bv(\bphi^{-1}(\bx, t), t)$, allows its
+spatial gradient to be formed. The result is the spatial velocity
+gradient
+\begin{equation}
+  \bm{l} \;=\; \frac{\partial \bv}{\partial \bx},
+  \qquad l_{ij} \;=\; \frac{\partial v_i}{\partial x_j}.
+  \label{eq:l-def}
+\end{equation}
+Differentiating the deformation gradient
+$F_{iJ} = \partial x_i / \partial X_J$ from Equation~\eqref{eq:F-def}
+with respect to time at fixed $\bX$ gives
+\begin{equation}
+  \dot{F}_{iJ}
+  \;=\; \frac{\partial}{\partial t}\!\left( \frac{\partial x_i}{\partial X_J} \right)
+  \;=\; \frac{\partial}{\partial X_J}\!\left( \frac{\partial x_i}{\partial t} \right)
+  \;=\; \frac{\partial v_i}{\partial X_J},
+  \label{eq:Fdot-step1}
+\end{equation}
+where the order of partial differentiation has been exchanged because
+$\bphi$ is smooth. Applying the chain rule to the right-hand side of
+Equation~\eqref{eq:Fdot-step1} converts the material gradient of $\bv$
+into a spatial gradient,
+\begin{equation}
+  \frac{\partial v_i}{\partial X_J}
+  \;=\; \frac{\partial v_i}{\partial x_k}\,\frac{\partial x_k}{\partial X_J}
+  \;=\; l_{ik}\, F_{kJ},
+  \label{eq:Fdot-step2}
+\end{equation}
+where the last equality has used Equation~\eqref{eq:l-def} for $l_{ik}$
+and Equation~\eqref{eq:F-def} for $F_{kJ}$. Combining
+Equations~\eqref{eq:Fdot-step1} and~\eqref{eq:Fdot-step2} gives
+\begin{equation}
+  \dot{F}_{iJ} \;=\; l_{ik}\, F_{kJ},
+  \qquad \text{or, in direct form,} \qquad
+  \dot{\bF} \;=\; \bm{l}\, \bF.
+  \label{eq:Fdot}
+\end{equation}
+Right-multiplying Equation~\eqref{eq:Fdot} by $\bF^{-1}$ gives the
+inverse relation
+\begin{equation}
+  \bm{l} \;=\; \dot{\bF}\, \bF^{-1}.
+  \label{eq:l-from-F}
+\end{equation}
+Equations~\eqref{eq:Fdot} and~\eqref{eq:l-from-F} are the rate
+counterparts of Equation~\eqref{eq:dx} and link the time derivative of
+the deformation gradient to the spatial velocity gradient through a
+simple push-forward. Intuitively, $\bm{l}$ packages the local stretching
+\emph{and} local rotation that a material fibre undergoes per unit time.
+Separating these two ingredients is the subject of the next subsubsection.
+
+\subsubsection{Rate of Deformation and Spin}
+
+The polar decomposition of Section~2.1.3 separated the deformation
+gradient itself into a stretch and a rotation. A similar split is
+useful at the level of rates: the velocity gradient $\bm{l}$ can be
+written as the sum of a part that captures the rate at which fibres
+stretch and a part that captures the rate at which they rotate as a
+rigid frame. The first part is the rate of deformation $\bd$ and is the
+rate counterpart of $\bU$. The second part is the spin $\bm{w}$ and is
+the rate counterpart of $\bR$. Both will be needed when objectivity is
+discussed below, since it is precisely $\bd$, and not the full velocity
+gradient, that transforms in the way an objective spatial tensor must.
+
+Every second-order tensor decomposes uniquely into a symmetric and an
+antisymmetric part. Applying this split to the velocity gradient
+introduces the rate of deformation tensor $\bd$ and the spin tensor
+$\bm{w}$,
+\begin{equation}
+  \bm{l} \;=\; \bd + \bm{w},
+  \qquad
+  \bd \;=\; \tfrac{1}{2}(\bm{l} + \bm{l}^T),
+  \qquad
+  \bm{w} \;=\; \tfrac{1}{2}(\bm{l} - \bm{l}^T),
+  \label{eq:l-split}
+\end{equation}
+with $\bd^T = \bd$ and $\bm{w}^T = -\bm{w}$ by construction. The
+physical meaning of $\bd$ follows from examining how the squared length
+of a material fibre evolves. Taking the time derivative of
+$dl^2 = d\bx \cdot d\bx$ and using $d\bx = \bF\, d\bX$ from
+Equation~\eqref{eq:dx} gives
+\begin{equation}
+  \frac{d}{dt}(dl^2)
+  \;=\; \frac{d}{dt}\bigl(d\bX \cdot \bF^T \bF\, d\bX\bigr)
+  \;=\; d\bX \cdot \bigl(\dot{\bF}^T \bF + \bF^T \dot{\bF}\bigr) d\bX,
+  \label{eq:rate-step1}
+\end{equation}
+where $d\bX$ has been treated as constant in time, since it is a
+reference object. Substituting Equation~\eqref{eq:Fdot},
+$\dot{\bF} = \bm{l}\, \bF$, and its transpose
+$\dot{\bF}^T = \bF^T \bm{l}^T$ into the bracket gives
+\begin{equation}
+  \dot{\bF}^T \bF + \bF^T \dot{\bF}
+  \;=\; \bF^T \bm{l}^T \bF + \bF^T \bm{l}\, \bF
+  \;=\; \bF^T (\bm{l} + \bm{l}^T)\, \bF
+  \;=\; 2\, \bF^T \bd\, \bF,
+  \label{eq:rate-step2}
+\end{equation}
+where the last equality has used the symmetric part of $\bm{l}$ from
+Equation~\eqref{eq:l-split}. Inserting
+Equation~\eqref{eq:rate-step2} into Equation~\eqref{eq:rate-step1} and
+pushing the result forward to the spatial frame through
+$\bF\, d\bX = d\bx$ yields
+\begin{equation}
+  \frac{1}{2}\,\frac{d}{dt}(dl^2)
+  \;=\; d\bX \cdot \bF^T \bd\, \bF\, d\bX
+  \;=\; (\bF\, d\bX) \cdot \bd\, (\bF\, d\bX)
+  \;=\; d\bx \cdot \bd\, d\bx.
+  \label{eq:rate-length}
+\end{equation}
+Hence $\bd$ vanishes precisely when every material fibre preserves its
+length, that is, on every rigid motion. The remaining antisymmetric
+piece $\bm{w}$ carries no information about lengths or angles and
+reduces, in the rigid-body case, to the angular velocity tensor of the
+moving frame.
+
+The material counterpart of $\bd$ is the rate of the Green--Lagrange
+strain. Differentiating $\bE = \tfrac{1}{2}(\bC - \bI)$ from
+Equation~\eqref{eq:E-def} with respect to time, noting that $\bI$ is
+constant, gives
+\begin{equation}
+  \dot{\bE}
+  \;=\; \tfrac{1}{2}\,\dot{\bC}
+  \;=\; \tfrac{1}{2}\,\frac{d}{dt}(\bF^T \bF)
+  \;=\; \tfrac{1}{2}\bigl(\dot{\bF}^T \bF + \bF^T \dot{\bF}\bigr).
+  \label{eq:Edot-step1}
+\end{equation}
+The bracket on the right of Equation~\eqref{eq:Edot-step1} has already
+been evaluated in Equation~\eqref{eq:rate-step2}. Substituting that
+result gives
+\begin{equation}
+  \dot{\bE} \;=\; \bF^T\, \bd\, \bF,
+  \label{eq:Edot}
+\end{equation}
+so that $\dot{\bE}$ is the pull-back of $\bd$ to the reference
+configuration. Equation~\eqref{eq:Edot} is the rate identity that
+underpins the work-conjugacy of the second Piola--Kirchhoff stress with
+$\dot{\bE}$, and it reappears in the next section when stress measures
+are introduced.
+
+The relationship~\eqref{eq:Edot} is one of two compact pull-back
+statements that connect the spatial rate $\bd$ to material rate
+quantities. The other involves the Almansi strain
+$\be = \tfrac{1}{2}(\bI - \bb^{-1})$ from Equation~\eqref{eq:e-def} and
+shows that $\bd$ is \emph{not} the material time derivative of $\be$,
+even though both objects are spatial and both measure something one
+might call a "rate of strain". Pulling $\be$ back to the reference
+configuration with the inverse push-forward
+$\bF^T \be\, \bF = \tfrac{1}{2}(\bC - \bI) = \bE$, then differentiating
+in time, then pushing forward to the spatial frame again, defines the
+\emph{Lie derivative} of $\be$ along the motion,
+\begin{equation}
+  \mathcal{L}_\bphi[\bm{g}]
+  \;=\; \bF^{-T}\,\frac{d}{dt}\!\bigl(\bF^T\, \bm{g}\, \bF\bigr) \bF^{-1},
+  \label{eq:lie}
+\end{equation}
+applicable to any spatial second-order tensor $\bm{g}$. Setting
+$\bm{g} = \be$, recalling $\bF^T \be\, \bF = \bE$, and substituting
+$\dot{\bE} = \bF^T \bd\, \bF$ from Equation~\eqref{eq:Edot} reduces the
+right-hand side of Equation~\eqref{eq:lie} to
+$\bF^{-T} \bF^T \bd\, \bF\, \bF^{-1} = \bd$. Hence
+\begin{equation}
+  \bd \;=\; \mathcal{L}_\bphi[\be]
+  \;=\; \bF^{-T}\, \dot{\bE}\, \bF^{-1},
+  \label{eq:lie-d}
+\end{equation}
+so that the rate of deformation is the Lie derivative of the Almansi
+strain along the motion, equivalently the push-forward of $\dot{\bE}$.
+The pull-back/derivative/push-forward sequence is illustrated in
+Figure~\ref{fig:lie}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/lie.pdf}
+  \caption{The Lie derivative of the spatial strain $\be$ along the
+  motion $\bphi$. The spatial tensor $\be$ is pulled back to the
+  reference configuration as $\bE$, differentiated in time to give
+  $\dot{\bE}$, and pushed forward again to give the rate of deformation
+  $\bd$. The composition $\mathcal{L}_\bphi[\be]$ defined in
+  Equation~\eqref{eq:lie} captures this round trip in a single symbol.}
+  \label{fig:lie}
+\end{figure}
+
+\subsubsection*{Spin and the Rate of Rotation}
+
+The qualitative claim that the spin $\bm{w}$ encodes the rate of
+rotation of the local frame can be made quantitative through the polar
+decomposition. Recalling Equations~\eqref{eq:polar} and~\eqref{eq:Fdot},
+the deformation gradient and its time derivative read
+\begin{equation}
+  \bF \;=\; \bR\, \bU,
+  \qquad
+  \dot{\bF} \;=\; \dot{\bR}\, \bU + \bR\, \dot{\bU}.
+  \label{eq:F-polar-rate}
+\end{equation}
+The inverse of $\bF$ is $\bF^{-1} = \bU^{-1}\, \bR^T$, since
+$\bU^{-1}\, \bR^T \bR\, \bU = \bI$. Substituting
+Equation~\eqref{eq:F-polar-rate} and this inverse into the definition
+$\bm{l} = \dot{\bF}\, \bF^{-1}$ gives
+\begin{equation}
+  \bm{l}
+  \;=\; \bigl(\dot{\bR}\, \bU + \bR\, \dot{\bU}\bigr)\, \bU^{-1}\, \bR^T
+  \;=\; \dot{\bR}\, \bR^T \,+\, \bR\, \dot{\bU}\, \bU^{-1}\, \bR^T.
+  \label{eq:l-polar}
+\end{equation}
+The transpose of Equation~\eqref{eq:l-polar} is
+$\bm{l}^T = \bR\, \bR^{-T} \dot{\bR}^T + \bR\, \bU^{-1}\, \dot{\bU}\, \bR^T$,
+and using $\bR^{-T} = \bR$ together with the identity
+$\bR\, \dot{\bR}^T = -\dot{\bR}\, \bR^T$, derived shortly, simplifies
+the first term. Subtracting $\bm{l}^T$ from $\bm{l}$ and dividing by two
+gives the spin,
+\begin{equation}
+  \bm{w}
+  \;=\; \tfrac{1}{2}(\bm{l} - \bm{l}^T)
+  \;=\; \tfrac{1}{2}\bigl(\dot{\bR}\, \bR^T - \bR\, \dot{\bR}^T\bigr)
+   + \tfrac{1}{2}\, \bR\bigl(\dot{\bU}\, \bU^{-1} - \bU^{-1}\, \dot{\bU}\bigr)\bR^T.
+  \label{eq:w-polar}
+\end{equation}
+The first bracket simplifies further. Differentiating
+$\bR\, \bR^T = \bI$ in time gives
+$\dot{\bR}\, \bR^T + \bR\, \dot{\bR}^T = \mathbf{0}$, so that
+$\bR\, \dot{\bR}^T = -\dot{\bR}\, \bR^T$ and consequently
+$\dot{\bR}\, \bR^T$ is antisymmetric. The first bracket of
+Equation~\eqref{eq:w-polar} is therefore equal to $\dot{\bR}\, \bR^T$,
+and the spin reduces to
+\begin{equation}
+  \bm{w}
+  \;=\; \dot{\bR}\, \bR^T
+  \,+\, \tfrac{1}{2}\, \bR\bigl(\dot{\bU}\, \bU^{-1} - \bU^{-1}\, \dot{\bU}\bigr)\bR^T.
+  \label{eq:w-Rdot}
+\end{equation}
+Equation~\eqref{eq:w-Rdot} expresses the spin as the rotation rate
+$\dot{\bR}\, \bR^T$ of the local frame, plus a correction depending on
+how the stretch tensor evolves in time. The second term carries the
+information that the principal axes of stretch are themselves rotating
+relative to the rotation $\bR$.
+
+The second bracket of Equation~\eqref{eq:w-Rdot} vanishes whenever the
+Lagrangian triad $\{\bN_a\}$ remains constant in time. In that case the
+spectral form
+$\bU = \sum_a \lambda_a\, \bN_a \otimes \bN_a$ may be differentiated
+keeping the $\bN_a$ fixed, giving
+\begin{equation}
+  \dot{\bU} \;=\; \sum_{a=1}^{3} \dot{\lambda}_a\, \bN_a \otimes \bN_a.
+  \label{eq:Udot-spectral}
+\end{equation}
+The inverse stretch tensor is
+$\bU^{-1} = \sum_a \lambda_a^{-1}\, \bN_a \otimes \bN_a$, so that
+\begin{equation}
+  \dot{\bU}\, \bU^{-1}
+  \;=\; \sum_{a=1}^{3} \dot{\lambda}_a\, \lambda_a^{-1}\, \bN_a \otimes \bN_a
+  \;=\; \bU^{-1}\, \dot{\bU},
+  \label{eq:UU-commute}
+\end{equation}
+where the commutativity follows because both products share the same
+eigenbasis. The bracket
+$\dot{\bU}\, \bU^{-1} - \bU^{-1}\, \dot{\bU}$ is therefore zero, and
+Equation~\eqref{eq:w-Rdot} simplifies to
+\begin{equation}
+  \bm{w} \;=\; \dot{\bR}\, \bR^T.
+  \label{eq:w-rigid}
+\end{equation}
+A simple example in which Equation~\eqref{eq:w-rigid} applies is the
+extension of a cylindrical bar along a fixed axis: the principal
+directions do not rotate, and the spin equals the rotation rate of the
+material frame.
+
+The antisymmetric tensor $\bm{w}$ may equivalently be represented by an
+\emph{angular velocity vector} $\boldsymbol{\omega}$, defined through
+\begin{equation}
+  \omega_1 \;=\; w_{32} \;=\; -w_{23},
+  \qquad
+  \omega_2 \;=\; w_{13} \;=\; -w_{31},
+  \qquad
+  \omega_3 \;=\; w_{21} \;=\; -w_{12},
+  \label{eq:omega-comp}
+\end{equation}
+or, in index notation, $\omega_i = -\tfrac{1}{2}\, \epsilon_{ijk}\, w_{jk}$.
+The action of $\bm{w}$ on a vector then coincides with the cross product
+with $\boldsymbol{\omega}$,
+\begin{equation}
+  \bm{w}\, d\bx \;=\; \boldsymbol{\omega} \times d\bx.
+  \label{eq:omega-cross}
+\end{equation}
+In a rigid-body motion, where $\bm{l} = \bm{w}$, the relative velocity
+between two neighbouring particles $p$ and $q$ separated by $d\bx$ is
+\begin{equation}
+  d\bv \;=\; \bm{l}\, d\bx \;=\; \bm{w}\, d\bx \;=\; \boldsymbol{\omega} \times d\bx,
+  \label{eq:rigid-vel}
+\end{equation}
+which is the elementary kinematic identity for rigid rotation about
+the axis $\boldsymbol{\omega}$. The geometry is illustrated in
+Figure~\ref{fig:angvel}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\linewidth]{figures/angvel.pdf}
+  \caption{Angular velocity vector $\boldsymbol{\omega}$ associated with
+  the spin tensor $\bm{w}$. For a particle $p$ and a neighbouring
+  particle $q = p + d\bx$ undergoing a rigid rotation, the relative
+  velocity is $d\bv = \boldsymbol{\omega} \times d\bx$, perpendicular
+  to the plane spanned by $\boldsymbol{\omega}$ and $d\bx$.}
+  \label{fig:angvel}
+\end{figure}
+
+A useful rate identity for $\dot{\bE}$ in the principal-axis basis
+follows from the spectral form of $\bC$. Using $\bC = \bU^2$ and
+$\bU = \sum_a \lambda_a\, \bN_a \otimes \bN_a$ gives
+$\bC = \sum_a \lambda_a^2\, \bN_a \otimes \bN_a$, and consequently
+$\bE = \tfrac{1}{2}(\bC - \bI) = \sum_a \tfrac{1}{2}(\lambda_a^2 - 1)\, \bN_a \otimes \bN_a$.
+Differentiating in time, with the $\bN_a$ in general also time-dependent,
+yields
+\begin{equation}
+  \dot{\bE}
+  \;=\; \sum_{a=1}^{3} \tfrac{1}{2}\,\frac{d \lambda_a^2}{dt}\, \bN_a \otimes \bN_a
+  \,+\, \sum_{a=1}^{3} \tfrac{1}{2}\,\lambda_a^2 \bigl(\dot{\bN}_a \otimes \bN_a + \bN_a \otimes \dot{\bN}_a\bigr).
+  \label{eq:Edot-spectral}
+\end{equation}
+Differentiating the orthonormality relation $\bN_a \cdot \bN_b = \delta_{ab}$
+in time gives $\dot{\bN}_a \cdot \bN_b = -\dot{\bN}_b \cdot \bN_a$, which
+shows that the rate of change of the Lagrangian triad is governed by an
+antisymmetric matrix $W_{ab}$ defined through
+\begin{equation}
+  \dot{\bN}_a \;=\; \sum_{b=1}^{3} W_{ab}\, \bN_b,
+  \qquad W_{ab} \;=\; -W_{ba}.
+  \label{eq:Wab}
+\end{equation}
+Substituting Equation~\eqref{eq:Wab} into Equation~\eqref{eq:Edot-spectral}
+and rearranging gives the closed form
+\begin{equation}
+  \dot{\bE}
+  \;=\; \sum_{a=1}^{3} \tfrac{1}{2}\,\frac{d \lambda_a^2}{dt}\, \bN_a \otimes \bN_a
+  \,+\, \sum_{\substack{a,b=1 \\ a \neq b}}^{3} \tfrac{1}{2}\, W_{ab}\bigl(\lambda_a^2 - \lambda_b^2\bigr)\, \bN_a \otimes \bN_b.
+  \label{eq:Edot-W}
+\end{equation}
+The first sum is diagonal and records the rate of change of the
+principal stretches. The second is off-diagonal and vanishes only when
+the principal directions remain constant, recovering the special case
+of Equation~\eqref{eq:w-rigid}. Equation~\eqref{eq:Edot-W} is invoked
+later in the report when constitutive laws written directly in
+principal directions are differentiated, and shows that an explicit
+formula for $W_{ab}$ is unnecessary: the off-diagonal coefficients are
+multiplied by $(\lambda_a^2 - \lambda_b^2)$, and stress quantities
+expressed in the same principal frame absorb them automatically.
+
+\subsubsection{Rate of Volume Change and Conservation of Mass}
+
+The Jacobian satisfies a compact rate equation that mirrors the
+identity $dv = J\, dV$ at the level of derivatives. The Jacobi formula
+collected in Appendix~\ref{sec:tensor-analysis} states that for any
+invertible tensor $\bA(t)$
+\begin{equation}
+  \frac{d}{dt}(\det \bA) \;=\; (\det \bA)\, \bA^{-T} : \dot{\bA}.
+  \label{eq:jacobi}
+\end{equation}
+Setting $\bA = \bF$ in Equation~\eqref{eq:jacobi} and substituting
+$\dot{\bF} = \bm{l}\, \bF$ from Equation~\eqref{eq:Fdot} gives
+\begin{equation}
+  \dot{J}
+  \;=\; J\, \bF^{-T} : \dot{\bF}
+  \;=\; J\, \bF^{-T} : \bm{l}\, \bF.
+  \label{eq:Jdot-step1}
+\end{equation}
+The right-hand side of Equation~\eqref{eq:Jdot-step1} is reduced through
+the identity $\bA : \bB\bC = (\bA \bC^T) : \bB$, which contracts the
+factor $\bF$ against $\bF^{-T}$,
+\begin{equation}
+  \bF^{-T} : \bm{l}\, \bF
+  \;=\; (\bF^{-T} \bF^T) : \bm{l}
+  \;=\; \bI : \bm{l}
+  \;=\; \tr \bm{l}.
+  \label{eq:Jdot-step2}
+\end{equation}
+Substituting Equation~\eqref{eq:Jdot-step2} into
+Equation~\eqref{eq:Jdot-step1} and noting that the trace of an
+antisymmetric tensor vanishes, so that $\tr \bm{l} = \tr \bd$, gives
+\begin{equation}
+  \dot{J} \;=\; J\, \tr \bd \;=\; J\, \dive \bv,
+  \label{eq:Jdot}
+\end{equation}
+where the second equality has used $\tr \bm{l} = l_{ii} = \partial v_i / \partial x_i = \dive \bv$.
+An isochoric motion is therefore characterised equivalently by $J = 1$,
+$\tr \bd = 0$, or $\dive \bv = 0$. The three conditions are the
+finite-deformation, rate, and spatial statements of incompressibility,
+and any of them may be enforced in a constitutive formulation
+depending on which configuration the energy is written in. The volume
+ratio and its rate are illustrated in Figure~\ref{fig:vol-rate}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/vol-rate.pdf}
+  \caption{Material rate of change of volume. A reference volume
+  element $dV$ at $\bX$ is mapped at time $t$ to $dv = J\, dV$ at
+  $\bx = \bphi(\bX, t)$, and at time $t + dt$ to a slightly different
+  current volume. The rate $\dot{J}$ measures the speed at which $dv$
+  changes, and Equation~\eqref{eq:Jdot} relates it to the trace of
+  $\bd$ or, equivalently, to $\dive \bv$.}
+  \label{fig:vol-rate}
+\end{figure}
+
+A second expression for $\dot{J}$, useful when incompressibility is
+enforced in the material frame, follows by re-routing
+Equation~\eqref{eq:Jdot} through $\dot{\bC}$ and $\dot{\bE}$. From
+Equation~\eqref{eq:Edot}, $\bd = \bF^{-T}\, \dot{\bE}\, \bF^{-1}$, and
+substituting into $\dot{J} = J\, \tr \bd$ gives
+\begin{equation}
+  \dot{J}
+  \;=\; J\, \tr\bigl(\bF^{-T}\, \dot{\bE}\, \bF^{-1}\bigr)
+  \;=\; J\, \bigl(\bF^{-1}\, \bF^{-T}\bigr) : \dot{\bE},
+  \label{eq:Jdot-mat-step}
+\end{equation}
+where the cyclic property $\tr(\bA \bB) = \bA^T : \bB$ has been used to
+move the inverse pair onto the left of the colon. Recognising
+$\bF^{-1}\, \bF^{-T} = (\bF^T \bF)^{-1} = \bC^{-1}$ and using
+$\dot{\bE} = \tfrac{1}{2}\, \dot{\bC}$ from Equation~\eqref{eq:Edot-step1}
+yields
+\begin{equation}
+  \dot{J}
+  \;=\; J\, \bC^{-1} : \dot{\bE}
+  \;=\; \tfrac{1}{2}\, J\, \bC^{-1} : \dot{\bC}.
+  \label{eq:Jdot-mat}
+\end{equation}
+Equation~\eqref{eq:Jdot-mat} is the material counterpart of
+Equation~\eqref{eq:Jdot} and is the form in which the rate of volume
+change is most conveniently differentiated when the strain energy is
+written as a function of $\bC$, as in the volumetric--isochoric split
+of the Neo-Hookean law.
+
+The mass content of a material element is conserved as the element
+deforms. If $\rho_0(\bX)$ denotes the reference mass density and
+$\rho(\bx, t)$ the current density, the requirement that
+$\rho_0\, dV = \rho\, dv$ for every material element, together with
+$dv = J\, dV$, gives the integral form of mass conservation,
+\begin{equation}
+  \rho \;=\; \frac{\rho_0}{J}.
+  \label{eq:mass-static}
+\end{equation}
+Differentiating Equation~\eqref{eq:mass-static} in time, with $\rho_0$
+fixed because the reference mass is set once and for all, gives
+\begin{equation}
+  \dot{\rho}
+  \;=\; -\frac{\rho_0}{J^2}\, \dot{J}
+  \;=\; -\frac{\rho}{J}\, \dot{J}.
+  \label{eq:rho-dot}
+\end{equation}
+Substituting $\dot{J} = J\, \dive \bv$ from Equation~\eqref{eq:Jdot}
+into Equation~\eqref{eq:rho-dot} cancels the factor of $J$ and yields
+the rate form of mass conservation,
+\begin{equation}
+  \dot{\rho} + \rho\, \dive \bv \;=\; 0.
+  \label{eq:mass-rate}
+\end{equation}
+The material time derivative $\dot{\rho}$ may be expressed through the
+chain rule as the sum of the spatial partial derivative and a
+convective term,
+\begin{equation}
+  \dot{\rho} \;=\; \frac{\partial \rho}{\partial t} + \bv \cdot \nabla \rho,
+  \label{eq:rho-conv}
+\end{equation}
+and substituting Equation~\eqref{eq:rho-conv} into
+Equation~\eqref{eq:mass-rate} produces the \emph{continuity equation}
+in the form most commonly encountered in fluid mechanics,
+\begin{equation}
+  \frac{\partial \rho}{\partial t} + \dive(\rho\, \bv) \;=\; 0,
+  \label{eq:continuity}
+\end{equation}
+where $\dive(\rho\, \bv) = \bv \cdot \nabla \rho + \rho\, \dive \bv$
+has been used. For the static hyperelastic problem of the present
+report, mass conservation reduces to the algebraic form
+$\rho = \rho_0/J$ in Equation~\eqref{eq:mass-static}, and the rate
+forms~\eqref{eq:mass-rate} and~\eqref{eq:continuity} are recorded for
+completeness.
+
+\subsubsection{Objectivity}
+
+The kinematic apparatus is now complete enough to address a question
+that has been postponed since the very beginning. A constitutive law
+relates stress to deformation, and the result must be the same physical
+stress whether it is computed by an observer standing still or by an
+observer who is rotating. The introductory rotated-block example of
+Section~\ref{sec:intro} was a first hint at this requirement: a strain
+measure that reports finite values under a pure rigid motion cannot
+serve as the input to a stress law. The present subsubsection states
+the requirement formally, identifies which of the kinematic objects
+introduced so far satisfy it, and verifies through direct computation
+that the rate of deformation tensor $\bd$ does, while the velocity
+gradient $\bm{l}$ does not.
+
+A constitutive law must give the same stress regardless of the rigid
+motion of the observer. To make this requirement precise, consider a
+second motion obtained from the first by a superimposed rigid rotation
+$\bQ(t)$, with $\bQ^T \bQ = \bI$, so that the new placement of every
+particle is
+\begin{equation}
+  \tilde{\bx} \;=\; \bQ(t)\, \bx,
+  \qquad \tilde{\bF} \;=\; \bQ\, \bF.
+  \label{eq:objQ}
+\end{equation}
+The geometry of the three configurations involved, namely the reference
+$\Omega_0$, the current $\Omega_t$, and the rotated current $\tilde{\Omega}_t$,
+is sketched in Figure~\ref{fig:objectivity}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/objectivity.pdf}
+  \caption{Superimposed rigid body motion. A reference fibre $d\bX$ at
+  $\bX$ is mapped by $\bphi$ to $d\bx$ at $\bx$, and a further rigid
+  rotation $\bQ(t)$ takes the entire current configuration to the
+  rotated configuration in which the fibre is $d\tilde{\bx} = \bQ\, d\bx$
+  at $\tilde{\bx} = \bQ\, \bx$. Quantities whose intrinsic value is the
+  same for both observers, such as fibre lengths and angles, are called
+  objective.}
+  \label{fig:objectivity}
+\end{figure}
+A spatial vector $\bm{a}$ is called objective when it transforms under
+Equation~\eqref{eq:objQ} as $\tilde{\bm{a}} = \bQ\, \bm{a}$, and a
+spatial second-order tensor $\bA$ is called objective when it transforms
+as $\tilde{\bA} = \bQ\, \bA\, \bQ^T$. Material objects, defined entirely
+on $\Omega_0$, are unaffected by $\bQ$ by construction.
+
+The right Cauchy--Green tensor is invariant under the superimposed
+rotation. Substituting $\tilde{\bF} = \bQ\, \bF$ from
+Equation~\eqref{eq:objQ} into the definition $\bC = \bF^T \bF$ gives
+\begin{equation}
+  \tilde{\bC}
+  \;=\; \tilde{\bF}^T \tilde{\bF}
+  \;=\; (\bQ\, \bF)^T (\bQ\, \bF)
+  \;=\; \bF^T \bQ^T \bQ\, \bF
+  \;=\; \bF^T \bF
+  \;=\; \bC,
+  \label{eq:C-obj}
+\end{equation}
+where the orthogonality $\bQ^T \bQ = \bI$ has been used to collapse the
+middle pair. The Green--Lagrange strain inherits the same invariance
+through Equation~\eqref{eq:E-def},
+$\tilde{\bE} = \tfrac{1}{2}(\tilde{\bC} - \bI) = \tfrac{1}{2}(\bC - \bI) = \bE$.
+The left Cauchy--Green tensor is spatial and transforms as
+\begin{equation}
+  \tilde{\bb}
+  \;=\; \tilde{\bF}\, \tilde{\bF}^T
+  \;=\; (\bQ\, \bF)(\bQ\, \bF)^T
+  \;=\; \bQ\, \bF\, \bF^T \bQ^T
+  \;=\; \bQ\, \bb\, \bQ^T,
+  \label{eq:b-obj}
+\end{equation}
+in agreement with the spatial transformation rule for objective
+second-order tensors.
+
+Velocity, in contrast, is not objective. Differentiating
+$\tilde{\bx} = \bQ\, \bx$ from Equation~\eqref{eq:objQ} with respect to
+time and applying the product rule gives
+\begin{equation}
+  \tilde{\bv}
+  \;=\; \frac{d \tilde{\bx}}{dt}
+  \;=\; \dot{\bQ}\, \bx + \bQ\, \dot{\bx}
+  \;=\; \bQ\, \bv + \dot{\bQ}\, \bx,
+  \label{eq:vel-nonobj}
+\end{equation}
+where $\dot{\bx} = \bv$ has been used. The term $\dot{\bQ}\, \bx$
+spoils the transformation rule and reflects the angular velocity of the
+rotating observer. The same defect propagates to the velocity gradient.
+Differentiating $\tilde{\bF} = \bQ\, \bF$ in time gives
+\begin{equation}
+  \dot{\tilde{\bF}}
+  \;=\; \dot{\bQ}\, \bF + \bQ\, \dot{\bF},
+  \label{eq:Ftilde-dot}
+\end{equation}
+and inverting $\tilde{\bF} = \bQ\, \bF$ gives
+$\tilde{\bF}^{-1} = \bF^{-1} \bQ^T$. Substituting both into
+Equation~\eqref{eq:l-from-F} for the rotated configuration produces
+\begin{align}
+  \tilde{\bm{l}}
+  &\;=\; \dot{\tilde{\bF}}\, \tilde{\bF}^{-1} \notag \\
+  &\;=\; \bigl(\dot{\bQ}\, \bF + \bQ\, \dot{\bF}\bigr)\, \bF^{-1} \bQ^T \notag \\
+  &\;=\; \dot{\bQ}\, \bF\, \bF^{-1} \bQ^T + \bQ\, \dot{\bF}\, \bF^{-1} \bQ^T \notag \\
+  &\;=\; \dot{\bQ}\, \bQ^T + \bQ\, \bm{l}\, \bQ^T,
+  \label{eq:l-tilde}
+\end{align}
+where Equation~\eqref{eq:l-from-F} has been used in the last step. The
+transpose of Equation~\eqref{eq:l-tilde} reads
+$\tilde{\bm{l}}^T = \bQ\, \bm{l}^T \bQ^T + \bQ\, \dot{\bQ}^T$. Adding
+the two and dividing by two gives the rotated rate of deformation,
+\begin{equation}
+  \tilde{\bd}
+  \;=\; \tfrac{1}{2}(\tilde{\bm{l}} + \tilde{\bm{l}}^T)
+  \;=\; \bQ\, \bd\, \bQ^T
+  \,+\, \tfrac{1}{2}\bigl(\dot{\bQ}\, \bQ^T + \bQ\, \dot{\bQ}^T\bigr).
+  \label{eq:d-tilde-step}
+\end{equation}
+The bracket in Equation~\eqref{eq:d-tilde-step} is the time derivative
+of the orthogonality constraint $\bQ\, \bQ^T = \bI$, since
+\begin{equation}
+  \frac{d}{dt}(\bQ\, \bQ^T)
+  \;=\; \dot{\bQ}\, \bQ^T + \bQ\, \dot{\bQ}^T
+  \;=\; \dot{\bI}
+  \;=\; \mathbf{0},
+  \label{eq:Q-orthog}
+\end{equation}
+and consequently vanishes identically. Substituting
+Equation~\eqref{eq:Q-orthog} into Equation~\eqref{eq:d-tilde-step}
+leaves
+\begin{equation}
+  \tilde{\bd} \;=\; \bQ\, \bd\, \bQ^T,
+  \label{eq:d-obj}
+\end{equation}
+so that the rate of deformation is objective. The spin inherits the
+remainder. Subtracting Equation~\eqref{eq:l-tilde}'s transpose from
+itself and dividing by two gives
+$\tilde{\bm{w}} = \bQ\, \bm{w}\, \bQ^T + \tfrac{1}{2}(\dot{\bQ}\, \bQ^T - \bQ\, \dot{\bQ}^T)$,
+in which the second bracket does not vanish and renders $\bm{w}$
+non-objective. This is consistent with the physical picture of $\bm{w}$
+as a rate of rotation: an observer who is himself rotating sees a
+different rotation rate than a stationary one. Stress and strain, by
+contrast, must be insensitive to the observer, and the kinematic
+objects that enter the constitutive law in the next section, namely
+$\bC$, $\bE$, and $\bd$, have all been shown to satisfy the appropriate
+form of objectivity. Objectivity of the
+Cauchy stress and of the strain-energy function is imposed in
+Section~\ref{sec:hyper} as a constitutive principle, and the
+identifications above ensure that the resulting expressions are
+compatible with it.
+
+\appendix
+\section{Mathematical Preliminaries}\label{app:math}
+
+This appendix is collecting, in one place, the algebraic and analytical tools
+that the rest of the report is leaning on. It is reference material rather
+than a chapter to be read in order; the main flow is pointing back to it
+whenever a notation or identity is needed. Throughout we are working in
+$\mathbb{R}^3$ with a fixed orthonormal basis
+$\{\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3\}$, and Latin indices
+$i, j, k, \dots$ run over $\{1, 2, 3\}$.
+
+\subsection{Index and Direct Notation}\label{sec:index}
+A vector can be written either in direct form, $\bu$, or in components,
+$u_i = \bu\cdot\mathbf{e}_i$. Same thing for tensors, just with
+more indices.
+
+\subsubsection{Einstein Summation Convention}
+Whenever an index is appearing \emph{twice} in the same term, we are
+summing over it without writing the $\sum$ sign:
+$$
+a_i b_i \;\equiv\; \sum_{i=1}^{3} a_i b_i,
+\qquad
+A_{ij} B_{jk} \;\equiv\; \sum_{j=1}^{3} A_{ij} B_{jk}.
+$$
+A repeated index is called a \textit{dummy} index. An index that appears
+only once is called \textit{free}. Note that free indices on two sides of an equation
+must match. So the convention is doing the bookkeeping of sums for us,
+and the formulas will be more compact, but we have to be careful about the indices.
+
+\subsubsection{Kronecker Delta and Levi-Civita Symbol}
+The Kronecker delta $\delta_{ij}$ is $1$ when $i=j$ and $0$
+otherwise. Its components are exactly the identity tensor $\bI$ in any
+orthonormal basis.
+The Levi-Civita symbol (permutation symbol) $\epsilon_{ijk}$
+is $+1$ for even permutations of $(1,2,3)$, $-1$ for odd permutations,
+and $0$ if any index is repeated.
+These two objects are connected by the $\epsilon$--$\delta$ identity:
+$$
+\epsilon_{ijk}\,\epsilon_{ilm}
+\;=\;
+\delta_{jl}\delta_{km} - \delta_{jm}\delta_{kl}.
+$$
+This identity will be the key to converting between cross products and tensor products,
+and to proving the Jacobi formula for the derivative of the determinant.
+
+\subsection{Vector and Tensor Algebra}\label{sec:tensor-algebra}
+Now we build up the algebra of vectors and second order tensors, then
+extend to fourth order tensors which we will need for the elasticity
+tensor.
+
+\subsubsection{Inner, Cross, and Tensor Products}
+
+For two vectors $\bu,\bv \in \mathbb{R}^3$ we have three basic products:
+\begin{align*}
+\bu\cdot\bv \;&=\; u_i v_i
+&&\text{(scalar; inner product})\\
+(\bu\times\bv)_i \;&=\; \epsilon_{ijk}\, u_j v_k
+&&\text{(vector; cross product})\\
+(\bu\otimes\bv)_{ij} \;&=\; u_i v_j
+&&\text{(rank-2 tensor; dyadic product})
+\end{align*}
+
+The dyadic product is the one we are going to use the most. It is the building block of all
+algebraic manipulations in this project. For example, the deformation gradient
+$\bF$ is a sum of dyads $\sum \partial x_i/\partial X_j\,\mathbf{e}_i\otimes\mathbf{e}_j$.
+
+
+\subsubsection{Second-Order Tensors as Linear Maps}
+
+A second order tensor $\bA$ is a linear map
+$\mathbb{R}^3 \to \mathbb{R}^3$. In an orthonormal basis it is
+represented by a $3\times 3$ matrix of components $A_{ij}$, and its
+action on a vector reads $(\bA\bv)_i = A_{ij}\,v_j$.
+
+The transpose, sum, and product are defined in the obvious way:
+$(\bA^T)_{ij}=A_{ji}$, $(\bA\bB)_{ij}=A_{ik}B_{kj}$. A tensor is
+symmetric if $\bA=\bA^T$ and skew if $\bA=-\bA^T$.
+Every tensor splits uniquely as
+$\bA = \tfrac12(\bA+\bA^T) + \tfrac12(\bA-\bA^T)$.
+
+\subsubsection{Trace, Determinant, Inverse}
+
+The trace and determinant in index form:
+$$
+\tr\bA = A_{ii},
+\qquad
+\det\bA = \tfrac{1}{6}\,\epsilon_{ijk}\epsilon_{lmn}\,A_{il}A_{jm}A_{kn}.
+$$
+$\bA$ is invertible when $\det\bA \neq 0$, and then
+$\bA^{-1}\bA = \bA\bA^{-1} = \bI$.
+
+Some identities we will use later without proof:
+\begin{align*}
+   \det(\bA\bB) &= \det\bA\,\det\bB, \\
+   \det(\bA^T) &= \det\bA, \\
+   (\bA\bB)^{-1} &= \bB^{-1}\bA^{-1}, \\
+   (\bA^{-1})^T &= (\bA^T)^{-1}\;\equiv\; \bA^{-T}.
+\end{align*}
+
+\subsubsection{Double Contraction}
+
+The double contraction of two second-order tensors is a scalar:
+$$
+\bA : \bB \;=\; A_{ij}\,B_{ij}.
+$$
+So $\bA:\bB$ is the natural inner product on the space of second-order
+tensors. We will see it everywhere in the report.
+
+\subsubsection{Fourth-Order Tensors and Their Symmetries}
+
+A fourth-order tensor $\mathbb{C}$ is a linear map from
+second-order tensors to second-order tensors:
+$(\mathbb{C}:\bA)_{ij} = C_{ijkl}\,A_{kl}$.
+
+We say $\mathbb{C}$ has minor symmetries if
+$C_{ijkl} = C_{jikl} = C_{ijlk}$, and major symmetry if
+$C_{ijkl} = C_{klij}$.
+
+
+\subsection{Spectral and Polar Decomposition}\label{sec:spectral}
+
+These are the two structural results about second-order tensors that we
+will use later, when polar decomposing $\bF = \bR\bU = \bV\bR$ and when
+talking about principal stretches.
+
+\subsubsection{Eigenvalues and Eigenvectors}
+
+$(\lambda,\bn)$ with $\bn\neq\mathbf{0}$ is an eigenpair of
+$\bA$ if $\bA\bn = \lambda\bn$. The eigenvalues $\lambda$ are the roots
+of the characteristic polynomial $\det(\bA - \lambda\bI) = 0$.
+
+\subsubsection{Spectral Decomposition of Symmetric Tensors}
+
+If $\bA$ is symmetric, its three eigenvalues $\lambda_a$ are real and
+the eigenvectors $\bn_a$ can be chosen orthonormal. Then
+$$
+\bA \;=\; \sum_{a=1}^{3} \lambda_a\, \bn_a \otimes \bn_a.
+$$
+If $\bA$ is also positive definite ($\bv\cdot\bA\bv > 0$ for all
+$\bv\neq\mathbf{0}$), then all $\lambda_a > 0$ and we can define a
+unique symmetric square root
+$\bA^{1/2} = \sum \sqrt{\lambda_a}\,\bn_a\otimes\bn_a$.
+
+\subsubsection{Polar Decomposition Statement}
+Every invertible tensor $\bF$ with $\det\bF > 0$ can be written uniquely as
+$\bF \;=\; \bR\,\bU \;=\; \bV\,\bR,$
+where $\bR$ is orthogonal ($\bR^T\bR=\bI$, $\det\bR=+1$), and $\bU$, $\bV$
+are symmetric positive definite. We are getting them from
+$\bU = (\bF^T\bF)^{1/2}$, $\bV = (\bF\bF^T)^{1/2}.$
+Equivalently, $\bC := \bF^T\bF$, $\bB := \bF\bF^T,$
+we have $\bC = \bU^2$, $\bB = \bV^2$, $\bV = \bR\,\bU\,\bR^T.$
+If $\lambda_a$ are the eigenvalues of $\bU$ (principal stretches), then
+$ J = \det\bF = \det\bU = \lambda_1\lambda_2\lambda_3 > 0.$
+
+So every admissible deformation gradient is a stretch followed by a
+rotation, or a rotation followed by a stretch. We will not be using
+$\bR$, $\bU$, $\bV$ explicitly in the implementation, but they are the
+intuition behind why $\bC = \bF^T\bF$ is the right strain object:
+the rotation $\bR$ is getting filtered out.
+
+
+\subsection{Tensor Analysis}\label{sec:tensor-analysis}
+
+So far everything has been algebra. Now we let things depend on
+position $\bX$ (or $\bx$) and we differentiate.
+
+\subsubsection{Gradient, Divergence, Curl}
+
+For a scalar field $\varphi$, a vector field $\bv$, and a tensor field $\bA$:
+\begin{align*}
+(\nabla \varphi)_i&= \partial \varphi / \partial x_i, \\
+(\nabla \bv)_{ij}&= \partial v_i / \partial x_j, \\
+\dive \bv&= \partial v_i / \partial x_i, \\
+(\dive \bA)_i&= \partial A_{ij}/\partial x_j, \\
+(\curl \bv)_i&= \epsilon_{ijk}\, \partial v_k / \partial x_j.
+\end{align*}
+We will need the same operators in two frames: $\nabla_{\!\bX}$
+(material) and $\nabla_{\!\bx}$ (spatial). They are related by the
+chain rule through $\bF$.
+
+\subsubsection{Directional Derivative}
+
+Let $f$ be a function (scalar, vector, or tensor valued). Its
+directional derivative at $\bx$ in the direction $\bu$ is
+$$
+D f(\bx)[\bu] \;=\; \left.\frac{d}{d\epsilon}\right|_{\epsilon=0}
+f(\bx + \epsilon\,\bu).
+$$
+This is the Newton--Raphson procedure. The tangent stiffness is exactly
+the directional derivative of the internal force with respect to the
+displacement.
+
+\subsubsection{Chain Rule, Product Rule, and Identities for Determinant and Inverse}
+
+For an invertible tensor field $\bA(t)$, the three identities we will
+use most:
+\begin{align*}
+D(\bA\bB)[\,\cdot\,] &= D\bA[\,\cdot\,]\,\bB + \bA\,D\bB[\,\cdot\,], \\
+D(\det \bA)[\,\cdot\,] &= (\det\bA)\, \bA^{-T} : D\bA[\,\cdot\,], \\
+D(\bA^{-1})[\,\cdot\,] &= -\bA^{-1}\, D\bA[\,\cdot\,]\, \bA^{-1}.
+\end{align*}
+The middle one is the famous Jacobi formula, and we will use it the
+moment we differentiate $J = \det \bF$ for the volumetric part of the
+Neo-Hookean energy.
+
+\subsubsection{Divergence (Gauss) Theorem}
+
+For a domain $\Omega$ with outward unit normal $\bn$ on $\partial\Omega$:
+$$
+\int_{\Omega} \dive \bA \; dv \;=\; \int_{\partial\Omega} \bA\,\bn \; da,
+\qquad
+\int_{\Omega} \dive \bv \; dv \;=\; \int_{\partial\Omega} \bv\cdot\bn \; da.
+$$
+This is the bridge between the strong form
+$\dive\bsig + \mathbf{f} = \mathbf{0}$ and the weak (virtual work)
+form.
+
+
+\subsection{Voigt Notation}\label{sec:voigt}
+
+For implementation we cannot afford a 4-index object with 81 components.
+Voigt notation is packing symmetric second-order tensors into
+6-vectors and fourth-order tensors with minor symmetries into $6\times 6$
+matrices.
+
+\subsubsection{Symmetric Second-Order Tensors as 6-Vectors}
+
+For a symmetric tensor $\bA$ ($A_{ij}=A_{ji}$):
+$$
+\{\bA\}_{\rm V}
+\;=\; \begin{bmatrix} A_{11} & A_{22} & A_{33} & A_{12} & A_{13} & A_{23} \end{bmatrix}^T.
+$$
+
+\subsubsection{\texorpdfstring{Fourth-Order Tensors as $6\times 6$ Matrices}{Fourth-Order Tensors as 6x6 Matrices}}
+
+For $\mathbb{C}$ with minor symmetries, we are mapping the index pair
+$(i,j)$ to a single Voigt index through Table~\ref{tab:voigt-map}. Then
+$\mathbb{C}:\bA$ in tensor notation becomes $D_{KL}\,\{\bA\}_{{\rm V},L}$
+in Voigt notation.
+
+\subsubsection{Index Map Used in the Implementation}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c|cccccc}
+Voigt index $K$  & 1 & 2 & 3 & 4 & 5 & 6 \\ \hline
+Tensor pair $(i,j)$ & (1,1) & (2,2) & (3,3) & (1,2) & (1,3) & (2,3) \\
+\end{tabular}
+\caption{Voigt index map used in the Fortran subroutine \texttt{voigt\_ij}.}
+\label{tab:voigt-map}
+\end{table}
+
+We are using the \emph{stress-style} convention here: the off-diagonal
+entries are not multiplied by $2$. The factor of $2$ is instead absorbed
+into the strain-displacement matrix $\bB$ when we assemble the element,
+so that $\bB^T\bD\bB$ produces the correct stiffness without any
+post-multiplication. The exact map shown here is the one implemented in
+\texttt{brick\_element.for}.
+
+
+\end{document}

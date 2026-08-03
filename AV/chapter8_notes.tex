@@ -1,0 +1,625 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amssymb, amsthm, bm}
+\usepackage{cancel}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\setlength{\headheight}{14pt}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, decorations.pathmorphing, patterns, shapes.geometric}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\tcbuselibrary{theorems, breakable, skins}
+
+% Theorem environments
+\newtcbtheorem[number within=section]{example}{Example}{
+    enhanced,
+    breakable,
+    colback=blue!5,
+    colframe=blue!75!black,
+    fonttitle=\bfseries,
+    separator sign={:},
+}{ex}
+
+\newtcbtheorem[number within=section]{remark}{Remark}{
+    enhanced,
+    breakable,
+    colback=green!5,
+    colframe=green!50!black,
+    fonttitle=\bfseries,
+}{rem}
+
+% Header/Footer setup
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Bonet \& Wood: Nonlinear Continuum Mechanics}
+\rhead{Chapter 8 Notes}
+\rfoot{\thepage}
+
+% Title format
+\titleformat{\section}
+  {\normalfont\Large\bfseries}{\thesection}{1em}{}
+
+\title{\textbf{Chapter 8: Linearized Equilibrium Equations}\\ \large{Detailed Notes with Complete Algebraic Derivations (Sections 8.1 -- 8.5)}}
+\author{Based on Bonet \& Wood (2nd Edition)}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+%======================================================================
+\section{Introduction (Section 8.1)}
+%======================================================================
+
+The virtual work representation of the equilibrium equation presented in Section~5.4 is \textbf{nonlinear} with respect to both the geometry and the material. For a given material and loading conditions, its solution is given by a deformed configuration $\bm{\phi}$ in a state of equilibrium. In order to obtain this equilibrium position using a \textbf{Newton--Raphson} iterative solution, it is necessary to \textbf{linearize} the equilibrium equations using the general directional derivative procedure discussed in Chapter~2.
+
+Two approaches are in common use: some authors prefer to \textit{discretize the equilibrium equations and then linearize} with respect to the nodal positions, whereas others prefer to \textit{linearize the virtual work statement and then discretize}. The latter approach is more suitable for solid continua and will be adopted here.
+
+\begin{tcolorbox}[colback=yellow!3, colframe=yellow!60!black, title=\textbf{Intuitive summary}, breakable]
+\textbf{What we are doing:} We have a nonlinear equation $\delta W = 0$ that we cannot solve directly. Newton--Raphson replaces it with a sequence of \textit{linear} problems. Each linear problem requires a ``tangent'' --- the directional derivative $D\delta W[\mathbf{u}]$. This chapter derives that tangent explicitly, in both material and spatial descriptions.
+
+\textbf{Why it matters:} After finite element discretization, $D\delta W[\mathbf{u}]$ becomes the \textbf{tangent stiffness matrix} $\mathbf{K}$, which is needed at every Newton--Raphson iteration.
+
+\textbf{Analogy:} Think of walking in a hilly landscape trying to reach a valley (equilibrium). At each step, you look at the local slope (the residual $\delta W$) and the local curvature (the tangent $D\delta W$) to decide how far and in which direction to step. Newton--Raphson is this ``smart stepping'' strategy.
+\end{tcolorbox}
+
+\newpage
+%======================================================================
+\section{Linearization and the Newton--Raphson Process (Section 8.2)}
+%======================================================================
+
+The principle of virtual work has been expressed in Chapter~5 in terms of the virtual velocity as:
+\begin{equation}
+    \delta W(\bm{\phi}, \delta\mathbf{v}) 
+    = \int_v \bm{\sigma}:\delta\mathbf{d}\,dv 
+    - \int_v \mathbf{f}\cdot\delta\mathbf{v}\,dv 
+    - \int_{\partial v}\mathbf{t}\cdot\delta\mathbf{v}\,da 
+    = 0
+    \label{eq:8.1}
+\end{equation}
+
+Considering a trial solution $\bm{\phi}_k$, the above equation can be linearized in the direction of an increment $\mathbf{u}$ in $\bm{\phi}_k$ as:
+\begin{equation}
+    \boxed{\delta W(\bm{\phi}_k, \delta\mathbf{v}) + D\delta W(\bm{\phi}_k, \delta\mathbf{v})[\mathbf{u}] = 0}
+    \label{eq:8.2}
+\end{equation}
+
+Consequently, it is necessary to find the directional derivative of the virtual work equation at $\bm{\phi}_k$ in the direction of $\mathbf{u}$.
+
+\begin{tcolorbox}[colback=cyan!3, colframe=cyan!60!black, title=\textbf{What does this mean physically?}, breakable]
+It is worth pausing to ask what this means. A virtual velocity $\delta\mathbf{v}(\bm{\phi}(\mathbf{X}))$ is associated with every particle labeled $\mathbf{X}$ in the body, and it is \textbf{not allowed to alter} during the incremental change $\mathbf{u}(\mathbf{x})$.
+
+At a trial solution position $\bm{\phi}_k$, the value $\delta W(\bm{\phi}_k, \delta\mathbf{v})$ will have some value --- probably \textbf{not} equal to zero as required for equilibrium. The directional derivative $D\delta W(\bm{\phi}_k, \delta\mathbf{v})[\mathbf{u}]$ is simply the \textbf{change in $\delta W$} due to $\bm{\phi}_k$ changing to $\bm{\phi}_k + \mathbf{u}$.
+
+Since $\delta\mathbf{v}$ remains constant during this change, the directional derivative must represent the \textbf{change in the internal forces due to $\mathbf{u}$} (assuming that external forces are constant). This is precisely what is needed in the Newton--Raphson procedure to adjust the configuration $\bm{\phi}_k$ in order to bring the internal forces into equilibrium with the external forces.
+
+Hence, the directional derivative of the virtual work equation will be the source of the \textbf{tangent matrix}.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9, >=Stealth]
+    % Draw R(phi) curve
+    \draw[->] (0,-1.5) -- (0,3.5) node[above]{$\delta W$};
+    \draw[->] (-0.5,0) -- (8.5,0) node[right]{$\bm{\phi}$};
+    \draw[thick, blue, domain=0.5:8, samples=80] plot (\x, {0.4*(\x-5)*(\x-5) - 1.5 + 0.15*(\x-3)}) ;
+    % Root
+    \filldraw[red] (4.02,0) circle (2pt) node[below=4pt]{$\bm{\phi}^*$ (equilibrium)};
+    % Iteration k=0
+    \def\xa{7}
+    \pgfmathsetmacro{\ya}{0.4*(\xa-5)*(\xa-5) - 1.5 + 0.15*(\xa-3)}
+    \filldraw (\xa,\ya) circle (2pt);
+    \draw[dashed, gray] (\xa,0) -- (\xa,\ya);
+    \node[below] at (\xa,0) {$\bm{\phi}_0$};
+    \node[right] at (\xa,\ya) {$\delta W(\bm{\phi}_0) \neq 0$};
+    % Tangent line at phi_0
+    \pgfmathsetmacro{\slope}{0.8*(\xa-5) + 0.15}
+    \def\xb{\xa - \ya/\slope}
+    \draw[red, thick] (\xa-0.5, {\ya - 0.5*\slope}) -- ({\xa+0.7}, {\ya + 0.7*\slope});
+    \node[red, above right] at ({\xa+0.2}, {\ya + 0.5*\slope}) {tangent $= D\delta W[\mathbf{u}]$};
+    % Arrow for u
+    \draw[->, thick, orange] (\xa, -0.3) -- ({\xa - \ya/\slope}, -0.3) node[midway, below]{$\mathbf{u}$};
+    \node[below] at ({\xa - \ya/\slope}, 0) {$\bm{\phi}_1$};
+    \draw[dashed, gray] ({\xa - \ya/\slope}, 0) -- ({\xa - \ya/\slope}, -0.3);
+\end{tikzpicture}
+\end{center}
+\vspace{-0.3cm}
+\textbf{Figure:} Newton--Raphson iteration. The residual $\delta W(\bm{\phi}_0) \neq 0$ at the trial configuration. The tangent $D\delta W[\mathbf{u}]$ (red line) determines the correction $\mathbf{u}$ that moves toward the equilibrium $\bm{\phi}^*$ where $\delta W = 0$.
+\end{tcolorbox}
+
+The linearization of the equilibrium equation will be considered in terms of the internal and external virtual work components as:
+\begin{equation}
+    D\delta W(\bm{\phi}, \delta\mathbf{v})[\mathbf{u}] = D\delta W_{\text{int}}(\bm{\phi}, \delta\mathbf{v})[\mathbf{u}] - D\delta W_{\text{ext}}(\bm{\phi}, \delta\mathbf{v})[\mathbf{u}]
+    \label{eq:8.3}
+\end{equation}
+where:
+\begin{align}
+    \delta W_{\text{int}}(\bm{\phi}, \delta\mathbf{v}) &= \int_v \bm{\sigma}:\delta\mathbf{d}\,dv \label{eq:8.4a}\\[6pt]
+    \delta W_{\text{ext}}(\bm{\phi}, \delta\mathbf{v}) &= \int_v \mathbf{f}\cdot\delta\mathbf{v}\,dv + \int_{\partial v}\mathbf{t}\cdot\delta\mathbf{v}\,da \label{eq:8.4b}
+\end{align}
+
+\newpage
+%======================================================================
+\section{Lagrangian Linearized Internal Virtual Work (Section 8.3)}
+%======================================================================
+
+Although the eventual discretization of the linearized equilibrium equations will be formulated only for the Eulerian case, it is nevertheless convenient to perform the linearization with respect to the \textbf{material description} of the equilibrium equations, simply because the initial elemental volume $dV$ is \textbf{constant} during the linearization. This will then be transformed by a push-forward operation to the spatial configuration.
+
+Recall from Equation~(5.43) that the internal virtual work can be expressed in a Lagrangian form as:
+\begin{equation}
+    \delta W_{\text{int}}(\bm{\phi}, \delta\mathbf{v}) = \int_V \mathbf{S}:\delta\dot{\mathbf{E}}\,dV
+    \label{eq:8.5}
+\end{equation}
+
+\begin{tcolorbox}[colback=cyan!3, colframe=cyan!60!black, title=\textbf{Why the Lagrangian description is convenient for linearization}, breakable]
+The key advantage is that the integration domain $V$ (the reference configuration) does \textbf{not change} when we perturb the deformation $\bm{\phi} \to \bm{\phi} + \varepsilon\mathbf{u}$. This means we can pass the $\frac{d}{d\varepsilon}$ inside the integral without worrying about the domain changing. In the spatial description, the domain $v$ itself changes, which complicates the derivation.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85, >=Stealth]
+    % Reference config
+    \draw[thick, fill=gray!10] (0,0) rectangle (2.5,2) node[midway]{$V$};
+    \node[below] at (1.25,0) {Reference (fixed)};
+    % Arrow
+    \draw[->, very thick] (3,1) -- (4.5,1) node[midway, above]{$\bm{\phi}$};
+    % Current config
+    \draw[thick, fill=blue!10] (5,0.2) -- (7.8,0) -- (8,2.3) -- (5.3,2.1) -- cycle;
+    \node at (6.5,1.1) {$v$};
+    \node[below] at (6.5,0) {Current (changes!)};
+    % Perturbed
+    \draw[thick, dashed, red, fill=red!5, fill opacity=0.3] (5.2,0.4) -- (8.1,0.1) -- (8.3,2.5) -- (5.5,2.3) -- cycle;
+    \node[red] at (7.8,2.7) {$v + \delta v$};
+    \draw[->, red, thick] (7.5,1.5) -- (8.0,1.7) node[right]{$\mathbf{u}$};
+    % Label
+    \draw[<->, thick, green!50!black] (0,-0.8) -- (2.5,-0.8) node[midway, below, text=black]{$dV$ = const};
+    \draw[<->, thick, red!70!black] (5,-0.8) -- (8,-0.8) node[midway, below, text=black]{$dv$ changes};
+\end{tikzpicture}
+\end{center}
+\vspace{-0.3cm}
+\textbf{Figure:} In the material description, the integration domain $V$ is fixed; when we perturb $\bm{\phi} \to \bm{\phi} + \varepsilon\mathbf{u}$, the domain does not move. In the spatial description, the domain $v$ itself deforms (dashed red), making differentiation under the integral sign more delicate.
+\end{tcolorbox}
+
+%----------------------------------------------------------------------
+\subsection{The Directional Derivative via the Product Rule}
+%----------------------------------------------------------------------
+
+Using the product rule for directional derivatives and the definition of the material elasticity tensor, the directional derivative is obtained as:
+\begin{align}
+    D\delta W_{\text{int}}(\bm{\phi}, \delta\mathbf{v})[\mathbf{u}] 
+    &= \int_V D\big(\delta\dot{\mathbf{E}}:\mathbf{S}\big)[\mathbf{u}]\,dV \nonumber\\[6pt]
+    &= \int_V \delta\dot{\mathbf{E}}:D\mathbf{S}[\mathbf{u}]\,dV + \int_V \mathbf{S}:D\delta\dot{\mathbf{E}}[\mathbf{u}]\,dV \nonumber\\[6pt]
+    &= \int_V \delta\dot{\mathbf{E}}:\mathcal{C}:D\mathbf{E}[\mathbf{u}]\,dV + \int_V \mathbf{S}:D\delta\dot{\mathbf{E}}[\mathbf{u}]\,dV
+    \label{eq:8.6}
+\end{align}
+
+We explain each step. In the first line, the derivative passes inside the integral because $V$ is independent of $\varepsilon$. In the second line, we applied the product rule $D(A:B) = A:DB + DA:B$ (with $A = \delta\dot{\mathbf{E}}$ and $B = \mathbf{S}$, noting that $\delta\dot{\mathbf{E}}$ also depends on $\bm{\phi}$). In the third line, we used the chain rule $D\mathbf{S}[\mathbf{u}] = \frac{\partial\mathbf{S}}{\partial\mathbf{E}}:D\mathbf{E}[\mathbf{u}] = \mathcal{C}:D\mathbf{E}[\mathbf{u}]$, where $\mathcal{C} = \frac{\partial\mathbf{S}}{\partial\mathbf{E}}$ is the \textbf{material elasticity tensor} (derived in Chapter~6 for specific materials).
+
+The quantity $D\mathbf{E}[\mathbf{u}]$ is given by Equation~(4.71) of the textbook.
+
+%----------------------------------------------------------------------
+\subsection{The Virtual Rate of Strain \texorpdfstring{$\delta\dot{\mathbf{E}}$}{delta-E-dot} and Its Directional Derivative}
+%----------------------------------------------------------------------
+
+The term $D\delta\dot{\mathbf{E}}[\mathbf{u}]$ in the second integral of Equation~\eqref{eq:8.6} emerges from the fact that $\delta\dot{\mathbf{E}}$, as given by Equation~(4.97), is a function not only of $\delta\mathbf{v}$ but also of the configuration $\bm{\phi}$:
+\begin{equation}
+    \delta\dot{\mathbf{E}} = \frac{1}{2}\left(\delta\dot{\mathbf{F}}^T\mathbf{F} + \mathbf{F}^T\delta\dot{\mathbf{F}}\right), \qquad \delta\dot{\mathbf{F}} = \frac{\partial\delta\mathbf{v}}{\partial\mathbf{X}} = \nabla_0\delta\mathbf{v}
+    \label{eq:8.7}
+\end{equation}
+
+In index notation, $\delta\dot{E}_{IJ} = \frac{1}{2}\bigl(\delta\dot{F}_{kI}F_{kJ} + F_{kI}\delta\dot{F}_{kJ}\bigr)$ where $\delta\dot{F}_{kI} = \frac{\partial\delta v_k}{\partial X_I}$.
+
+The directional derivative of this expression can be easily found by recalling from Equation~(4.70) that $D\mathbf{F}[\mathbf{u}] = \nabla_0\mathbf{u}$. Since the virtual velocities $\delta\mathbf{v}$ are \textbf{not} a function of the configuration, the term $\nabla_0\delta\mathbf{v}$ remains constant during the perturbation. Therefore:
+\begin{align}
+    D\bigl(\delta\dot{E}_{IJ}\bigr)[\mathbf{u}] 
+    &= \frac{d}{d\varepsilon}\bigg|_{\varepsilon=0}\frac{1}{2}\Big[\delta\dot{F}_{kI}\underbrace{(F_{kJ} + \varepsilon\,u_{k,J})}_{\text{perturbed}} + \underbrace{(F_{kI} + \varepsilon\,u_{k,I})}_{\text{perturbed}}\delta\dot{F}_{kJ}\Big] \nonumber\\[6pt]
+    &= \frac{1}{2}\Big[\delta\dot{F}_{kI}\,u_{k,J} + u_{k,I}\,\delta\dot{F}_{kJ}\Big] \nonumber\\[6pt]
+    &= \frac{1}{2}\left[\frac{\partial\delta v_k}{\partial X_I}\frac{\partial u_k}{\partial X_J} + \frac{\partial u_k}{\partial X_I}\frac{\partial\delta v_k}{\partial X_J}\right]
+\end{align}
+
+In tensor notation:
+\begin{equation}
+    \boxed{D\delta\dot{\mathbf{E}}[\mathbf{u}] = \frac{1}{2}\Big[(\nabla_0\delta\mathbf{v})^T\nabla_0\mathbf{u} + (\nabla_0\mathbf{u})^T\nabla_0\delta\mathbf{v}\Big]}
+    \label{eq:8.8}
+\end{equation}
+
+Observe that because the virtual velocities are not a function of the configuration, only the $\mathbf{F}$ factor inside $\delta\dot{\mathbf{E}}$ contributes to the directional derivative --- the $\nabla_0\delta\mathbf{v}$ part remains unchanged.
+
+%----------------------------------------------------------------------
+\subsection{Assembly: The Lagrangian Linearized Virtual Work}
+%----------------------------------------------------------------------
+
+Substituting Equation~\eqref{eq:8.8} into~\eqref{eq:8.6} and noting the symmetry of $\mathbf{S}$ (which allows $\mathbf{S}:\bigl[(\nabla_0\delta\mathbf{v})^T\nabla_0\mathbf{u}\bigr] = \mathbf{S}:\bigl[(\nabla_0\mathbf{u})^T\nabla_0\delta\mathbf{v}\bigr]$, so the two terms in the bracket give equal contributions), the material or \textbf{Lagrangian linearized principle of virtual work} is:
+\begin{equation}
+    \boxed{D\delta W_{\text{int}}(\bm{\phi}, \delta\mathbf{v})[\mathbf{u}] 
+    = \int_V \delta\dot{\mathbf{E}}:\mathcal{C}:D\mathbf{E}[\mathbf{u}]\,dV 
+    + \int_V \mathbf{S}:\Big[(\nabla_0\mathbf{u})^T\nabla_0\delta\mathbf{v}\Big]\,dV}
+    \label{eq:8.9}
+\end{equation}
+
+\begin{tcolorbox}[colback=cyan!3, colframe=cyan!60!black, title=\textbf{What does each term mean physically?}, breakable]
+\textbf{First integral} ($\int_V \delta\dot{\mathbf{E}}:\mathcal{C}:D\mathbf{E}[\mathbf{u}]\,dV$): This is the \textbf{constitutive (material) stiffness}. It represents the change in internal forces due to the \textit{change in stress} caused by the incremental strain $D\mathbf{E}[\mathbf{u}]$, filtered through the material's tangent modulus $\mathcal{C}$. This is the dominant term for small-strain problems.
+
+\textbf{Second integral} ($\int_V \mathbf{S}:[(\nabla_0\mathbf{u})^T\nabla_0\delta\mathbf{v}]\,dV$): This is the \textbf{initial stress (geometric) stiffness}. It arises because the virtual strain $\delta\dot{\mathbf{E}}$ itself changes when the configuration changes. The existing stress $\mathbf{S}$ interacts with this change in geometry. This term is essential for capturing \textbf{buckling} phenomena and is present even when the material is infinitely stiff.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8, >=Stealth]
+    % ---- Constitutive stiffness ----
+    \begin{scope}[shift={(0,0)}]
+        \node[above, font=\bfseries] at (2,3.5) {Constitutive Stiffness};
+        % Spring analogy
+        \draw[thick] (0,0) -- (0,3);
+        \draw[thick] (4,0) -- (4,3);
+        \draw[fill=gray!20] (0,0) rectangle (4,0.4);
+        \node at (2,0.2) {\small fixed base};
+        % Spring (wavy line)
+        \draw[thick, decorate, decoration={coil, segment length=5pt, amplitude=4pt}] (1.5,0.4) -- (1.5,2);
+        \draw[thick, decorate, decoration={coil, segment length=5pt, amplitude=4pt}] (2.5,0.4) -- (2.5,2);
+        \draw[fill=blue!20, thick] (0.5,2) rectangle (3.5,2.5);
+        \node at (2,2.25) {\small $\mathcal{C}$};
+        \draw[->, thick, orange] (2,2.5) -- (2,3.3) node[right]{$D\mathbf{E}[\mathbf{u}]$};
+        \node[below, text width=4cm, align=center, font=\footnotesize] at (2,-0.3) {Stiffer material $\Rightarrow$\\larger restoring force};
+    \end{scope}
+    % ---- Geometric stiffness ----
+    \begin{scope}[shift={(7,0)}]
+        \node[above, font=\bfseries] at (2,3.5) {Geometric Stiffness};
+        % Column under compression
+        \draw[very thick] (2,0.4) -- (2,2.8);
+        \draw[fill=gray!20] (0.5,0) rectangle (3.5,0.4);
+        \node at (2,0.2) {\small fixed base};
+        \draw[->, thick, red] (2,3.3) -- (2,2.8) node[right, pos=0]{\small $\mathbf{P}$ (compression)};
+        % Buckled shape
+        \draw[thick, dashed, blue] (2,0.4) .. controls (3,1.5) and (3,2) .. (2.1,2.8);
+        \draw[->, thick, orange] (2.5,1.5) -- (3.1,1.5) node[right]{$\mathbf{u}$};
+        \node[below, text width=4cm, align=center, font=\footnotesize] at (2,-0.3) {Existing stress $\mathbf{S}$ destabilizes\\$\Rightarrow$ buckling possible};
+    \end{scope}
+\end{tikzpicture}
+\end{center}
+\vspace{-0.3cm}
+\textbf{Figure (left):} The constitutive stiffness is like a spring: the material resists additional deformation through $\mathcal{C}$. A stiffer material (larger $\mathcal{C}$) produces a larger restoring force for the same strain increment.
+
+\textbf{Figure (right):} The geometric stiffness arises from existing stress $\mathbf{S}$. A compressed column (red arrow $\mathbf{P}$) can buckle sideways (dashed blue curve) even if the material itself is infinitely stiff. The existing compressive stress makes the configuration \textit{unstable} by reducing the effective stiffness. This is purely a \textit{geometric} effect --- the geometry of the column changes the direction in which forces act.
+
+\textbf{When each term dominates:}
+\begin{itemize}
+    \item \textbf{Small strains, moderate loads:} constitutive stiffness dominates. The geometric stiffness is small and is often neglected (this recovers linear elasticity).
+    \item \textbf{Large loads, slender structures:} geometric stiffness can be comparable to or larger than the constitutive stiffness, especially near buckling. Neglecting it would miss the critical load entirely.
+    \item \textbf{Rigid body rotation:} constitutive stiffness is zero (no strain change), but geometric stiffness is non-zero if there is initial stress.
+\end{itemize}
+\end{tcolorbox}
+
+Given the relationship between the directional and time derivatives as explained in Section~4.11.3, note that $\delta\dot{\mathbf{E}}$ can be expressed as $D\mathbf{E}[\delta\mathbf{v}]$, which enables Equation~\eqref{eq:8.9} to be written in a more obviously \textbf{symmetric} form:
+\begin{equation}
+    \boxed{D\delta W_{\text{int}}(\bm{\phi}, \delta\mathbf{v})[\mathbf{u}] 
+    = \int_V D\mathbf{E}[\delta\mathbf{v}]:\mathcal{C}:D\mathbf{E}[\mathbf{u}]\,dV 
+    + \int_V \mathbf{S}:\Big[(\nabla_0\mathbf{u})^T\nabla_0\delta\mathbf{v}\Big]\,dV}
+    \label{eq:8.10}
+\end{equation}
+
+Here the symmetry in $\delta\mathbf{v}$ and $\mathbf{u}$ is manifest: the first term is symmetric because $\mathcal{C}$ has major symmetry ($\mathcal{C}_{IJKL} = \mathcal{C}_{KLIJ}$), and the second term is symmetric because $S_{IJ} = S_{JI}$.
+
+\newpage
+%======================================================================
+\section{Eulerian Linearized Internal Virtual Work (Section 8.4)}
+%======================================================================
+
+Equation~\eqref{eq:8.10} can perfectly well be used, and may indeed be more appropriate in some cases, for the development of the tangent stiffness matrix. Nevertheless, much simplification can be gained by employing the equivalent \textbf{spatial alternative} to give the same tangent matrix. To this end, the materially based terms in Equation~\eqref{eq:8.10} must be expressed in terms of spatially based quantities.
+
+%----------------------------------------------------------------------
+\subsection{Pull-Back and Push-Forward Relations}
+%----------------------------------------------------------------------
+
+These relationships are manifest in the following pull-back and push-forward operations:
+\begin{align}
+    D\mathbf{E}[\mathbf{u}] &= \bm{\phi}^{-1}_*[\bm{\varepsilon}] = \mathbf{F}^T\bm{\varepsilon}\mathbf{F}, \qquad 2\bm{\varepsilon} = \nabla\mathbf{u} + (\nabla\mathbf{u})^T \label{eq:8.11a}\\[6pt]
+    D\mathbf{E}[\delta\mathbf{v}] &= \bm{\phi}^{-1}_*[\delta\mathbf{d}] = \mathbf{F}^T\delta\mathbf{d}\,\mathbf{F}, \qquad 2\delta\mathbf{d} = \nabla\delta\mathbf{v} + (\nabla\delta\mathbf{v})^T \label{eq:8.11b}\\[6pt]
+    J\bm{\sigma} &= \bm{\phi}_*[\mathbf{S}] = \mathbf{F}\mathbf{S}\mathbf{F}^T \label{eq:8.11c}\\[6pt]
+    Jc_{ijkl} &= \sum_{I,J,K,L}F_{iI}F_{jJ}F_{kK}F_{lL}\,\mathcal{C}_{IJKL} \label{eq:8.11d}\\[6pt]
+    J\,dV &= dv \label{eq:8.11e}
+\end{align}
+
+\begin{tcolorbox}[colback=cyan!3, colframe=cyan!60!black, title=\textbf{Interpretation of these relations}, breakable]
+Equations~\eqref{eq:8.11a}--\eqref{eq:8.11e} are the ``dictionary'' between material and spatial descriptions:
+\begin{itemize}
+    \item \eqref{eq:8.11a} and \eqref{eq:8.11b}: The directional derivatives of the Green--Lagrange strain are pull-backs of the symmetric part of the spatial velocity gradient. In other words, $D\mathbf{E}[\mathbf{u}]$ in the material frame corresponds to $\bm{\varepsilon}$ in the spatial frame.
+    \item \eqref{eq:8.11c}: The second Piola--Kirchhoff stress $\mathbf{S}$ pushes forward to $J\bm{\sigma}$ (the Kirchhoff stress).
+    \item \eqref{eq:8.11d}: The material elasticity tensor $\mathcal{C}$ pushes forward to $J\mathbf{c}$ (where $\mathbf{c}$ is the spatial elasticity tensor).
+    \item \eqref{eq:8.11e}: The volume element transforms as $dv = J\,dV$.
+\end{itemize}
+These five relations are all we need to convert the entire Lagrangian linearized virtual work into its Eulerian counterpart.
+\end{tcolorbox}
+
+%----------------------------------------------------------------------
+\subsection{Transformation of the Constitutive Stiffness (Proof of Eq.~8.12)}
+%----------------------------------------------------------------------
+
+With the help of these transformations, it can be shown that the first integrand in Equation~\eqref{eq:8.10} can be re-expressed in a spatial framework as:
+\begin{equation}
+    D\mathbf{E}[\delta\mathbf{v}]:\mathcal{C}:D\mathbf{E}[\mathbf{u}]\,dV = \delta\mathbf{d}:\mathbf{c}:\bm{\varepsilon}\,dv
+    \label{eq:8.12}
+\end{equation}
+
+We now prove this identity in complete detail using index notation.
+
+\textbf{Proof.} First, rewrite Expressions~\eqref{eq:8.11a}--\eqref{eq:8.11b} in index notation:
+\begin{equation}
+    DE_{IJ}[\delta\mathbf{v}] = \sum_{i,j}F_{iI}\,\delta d_{ij}\,F_{jJ}, \qquad
+    DE_{KL}[\mathbf{u}] = \sum_{k,l}F_{kK}\,\varepsilon_{kl}\,F_{lL}
+\end{equation}
+
+The left-hand side of Equation~\eqref{eq:8.12} is:
+\begin{equation}
+    D\mathbf{E}[\delta\mathbf{v}]:\mathcal{C}:D\mathbf{E}[\mathbf{u}]\,dV = \sum_{I,J,K,L}DE_{IJ}[\delta\mathbf{v}]\,\mathcal{C}_{IJKL}\,DE_{KL}[\mathbf{u}]\,dV
+\end{equation}
+
+Substituting the index expressions for $DE_{IJ}$ and $DE_{KL}$, and replacing $dV = J^{-1}dv$ from Equation~\eqref{eq:8.11e}:
+\begin{align}
+    &= \sum_{I,J,K,L}\left(\sum_{i,j}F_{iI}\,\delta d_{ij}\,F_{jJ}\right)\mathcal{C}_{IJKL}\left(\sum_{k,l}F_{kK}\,\varepsilon_{kl}\,F_{lL}\right)J^{-1}\,dv
+\end{align}
+
+The crucial step: since $\delta d_{ij}$ and $\varepsilon_{kl}$ do not carry the summation indices $I, J, K, L$, we can pull them outside the sum over $I, J, K, L$ and regroup:
+\begin{align}
+    &= \sum_{i,j,k,l}\delta d_{ij}\underbrace{\left(\sum_{I,J,K,L}F_{iI}\,F_{jJ}\,F_{kK}\,F_{lL}\,\mathcal{C}_{IJKL}\,J^{-1}\right)}_{= c_{ijkl} \text{ by Eq.~\eqref{eq:8.11d}}}\varepsilon_{kl}\,dv \nonumber\\[6pt]
+    &= \sum_{i,j,k,l}\delta d_{ij}\,c_{ijkl}\,\varepsilon_{kl}\,dv \nonumber\\[6pt]
+    &= \delta\mathbf{d}:\mathbf{c}:\bm{\varepsilon}\,dv \qquad \square
+\end{align}
+
+The essential algebraic maneuver was to recognize that all four copies of $\mathbf{F}$ (from the two pull-back relations) combine with $\mathcal{C}_{IJKL}$ and $J^{-1}$ to form exactly $c_{ijkl}$, which is the definition of the push-forward of the material elasticity tensor (Equation~\eqref{eq:8.11d}).
+
+%----------------------------------------------------------------------
+\subsection{Transformation of the Geometric Stiffness (Proof of Eq.~8.14)}
+%----------------------------------------------------------------------
+
+Additionally, the gradient with respect to the initial particle coordinates appearing in the second integral in Equation~\eqref{eq:8.10} can be related to the spatial gradient using the chain rule --- see Equation~(4.69) --- to give:
+\begin{align}
+    \nabla_0\mathbf{u} &= (\nabla\mathbf{u})\mathbf{F} \label{eq:8.13a}\\
+    \nabla_0\delta\mathbf{v} &= (\nabla\delta\mathbf{v})\mathbf{F} \label{eq:8.13b}
+\end{align}
+
+In index notation: $\frac{\partial u_k}{\partial X_I} = \frac{\partial u_k}{\partial x_i}\,F_{iI}$. This is simply the chain rule $\frac{\partial}{\partial X_I} = \frac{\partial x_i}{\partial X_I}\frac{\partial}{\partial x_i} = F_{iI}\frac{\partial}{\partial x_i}$.
+
+Substituting these expressions into the second term of Equation~\eqref{eq:8.10} and using Equation~\eqref{eq:8.11c} for the relationship between Cauchy and second Piola--Kirchhoff stresses, the second integrand can be rewritten as:
+\begin{equation}
+    \mathbf{S}:\Big[(\nabla_0\mathbf{u})^T(\nabla_0\delta\mathbf{v})\Big]\,dV = \bm{\sigma}:\Big[(\nabla\mathbf{u})^T(\nabla\delta\mathbf{v})\Big]\,dv
+    \label{eq:8.14}
+\end{equation}
+
+\textbf{Proof in index notation.} The left-hand side is:
+\begin{equation}
+    S_{IJ}\left(\frac{\partial u_k}{\partial X_I}\right)\left(\frac{\partial\delta v_k}{\partial X_J}\right)dV
+\end{equation}
+
+Substituting $\frac{\partial u_k}{\partial X_I} = \frac{\partial u_k}{\partial x_i}F_{iI}$ and $\frac{\partial\delta v_k}{\partial X_J} = \frac{\partial\delta v_k}{\partial x_j}F_{jJ}$:
+\begin{align}
+    S_{IJ}\frac{\partial u_k}{\partial X_I}\frac{\partial\delta v_k}{\partial X_J}\,dV
+    &= S_{IJ}\left(\frac{\partial u_k}{\partial x_i}F_{iI}\right)\left(\frac{\partial\delta v_k}{\partial x_j}F_{jJ}\right)dV \nonumber\\[6pt]
+    &= \frac{\partial u_k}{\partial x_i}\frac{\partial\delta v_k}{\partial x_j}\underbrace{F_{iI}S_{IJ}F_{jJ}}_{= J\sigma_{ij}}\,\underbrace{dV}_{= J^{-1}dv} \nonumber\\[6pt]
+    &= \frac{\partial u_k}{\partial x_i}\frac{\partial\delta v_k}{\partial x_j}\,J\sigma_{ij}\,J^{-1}dv \nonumber\\[6pt]
+    &= \sigma_{ij}\frac{\partial u_k}{\partial x_i}\frac{\partial\delta v_k}{\partial x_j}\,dv
+\end{align}
+
+In the second line, we factored out the spatial gradients (which do not carry the summation indices $I, J$), identified the push-forward $F_{iI}S_{IJ}F_{jJ} = J\sigma_{ij}$ from Equation~\eqref{eq:8.11c}, and used $dV = J^{-1}dv$. The factors of $J$ and $J^{-1}$ cancel perfectly:
+\begin{equation}
+    = \bm{\sigma}:\Big[(\nabla\mathbf{u})^T(\nabla\delta\mathbf{v})\Big]\,dv \qquad \square
+\end{equation}
+
+%----------------------------------------------------------------------
+\subsection{The Eulerian Linearized Virtual Work}
+%----------------------------------------------------------------------
+
+Finally, Equation~\eqref{eq:8.10} can be rewritten using Equations~\eqref{eq:8.12} and~\eqref{eq:8.14} to give the spatial or \textbf{Eulerian linearized equilibrium equations}:
+\begin{equation}
+    \boxed{D\delta W_{\text{int}}(\bm{\phi}, \delta\mathbf{v})[\mathbf{u}] 
+    = \int_v \delta\mathbf{d}:\mathbf{c}:\bm{\varepsilon}\,dv 
+    + \int_v \bm{\sigma}:\Big[(\nabla\mathbf{u})^T\nabla\delta\mathbf{v}\Big]\,dv}
+    \label{eq:8.15}
+\end{equation}
+
+This equation will be the basis for the Eulerian or spatial evaluation of the tangent matrix.
+
+\begin{tcolorbox}[colback=cyan!3, colframe=cyan!60!black, title=\textbf{Symmetry of the linearized virtual work}, breakable]
+Observe that the functional relationship between $\delta\mathbf{d}$ and $\delta\mathbf{v}$ is identical to the relationship between $\bm{\varepsilon}$ and $\mathbf{u}$ (both are the symmetric part of the respective spatial gradient). This, together with the symmetry of $\mathbf{c}$ (major symmetry $c_{ijkl} = c_{klij}$) and $\bm{\sigma}$ ($\sigma_{ij} = \sigma_{ji}$), implies that the terms $\mathbf{u}$ and $\delta\mathbf{v}$ can be interchanged in Equation~\eqref{eq:8.15} without altering the result:
+\begin{equation}
+    D\delta W_{\text{int}}(\bm{\phi}, \delta\mathbf{v})[\mathbf{u}] = D\delta W_{\text{int}}(\bm{\phi}, \mathbf{u})[\delta\mathbf{v}]
+    \label{eq:8.16}
+\end{equation}
+This symmetry will, upon discretization, yield a \textbf{symmetric tangent stiffness matrix}. A symmetric matrix is computationally advantageous: it requires half the storage and can be factored more efficiently (Cholesky decomposition).
+\end{tcolorbox}
+
+\begin{remark}{Summary of the Lagrangian-to-Eulerian Transformation}{lag_to_eul}
+The transformation involves five key replacements:
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{c|c|c}
+ & \textbf{Lagrangian} & \textbf{Eulerian} \\ \hline
+Strain increment & $D\mathbf{E}[\mathbf{u}]$ & $\bm{\varepsilon} = \frac{1}{2}[\nabla\mathbf{u} + (\nabla\mathbf{u})^T]$ \\
+Virtual strain & $D\mathbf{E}[\delta\mathbf{v}]$ & $\delta\mathbf{d} = \frac{1}{2}[\nabla\delta\mathbf{v} + (\nabla\delta\mathbf{v})^T]$ \\
+Stress & $\mathbf{S}$ & $\bm{\sigma}$ \\
+Elasticity tensor & $\mathcal{C}$ & $\mathbf{c}$ \\
+Volume element & $dV$ & $dv$
+\end{tabular}
+\end{center}
+Each transformation uses the deformation gradient $\mathbf{F}$ and the Jacobian $J = \det\mathbf{F}$.
+\end{remark}
+
+\newpage
+%======================================================================
+\section{Linearized External Virtual Work (Section 8.5)}
+%======================================================================
+
+The external virtual work consists of body force and surface traction contributions. The linearization of each is considered separately.
+
+%----------------------------------------------------------------------
+\subsection{Body Forces (Section 8.5.1)}
+%----------------------------------------------------------------------
+
+Body forces such as gravity are typically \textbf{independent of the deformation}. More precisely, the body force per unit \textit{reference} volume $\mathbf{f}_0$ is constant, meaning:
+\begin{equation}
+    \delta W_{\text{ext,body}} = \int_V \mathbf{f}_0\cdot\delta\mathbf{v}\,dV
+\end{equation}
+
+Since neither $V$, nor $\mathbf{f}_0$, nor $\delta\mathbf{v}$ depends on the configuration $\bm{\phi}$, the directional derivative is:
+\begin{equation}
+    \boxed{D\delta W_{\text{ext,body}}[\mathbf{u}] = 0}
+    \label{eq:body_force}
+\end{equation}
+
+Body forces (under dead loading) make \textbf{no contribution} to the tangent stiffness.
+
+\begin{tcolorbox}[colback=cyan!3, colframe=cyan!60!black, title=\textbf{When would body forces contribute?}, breakable]
+If the body force itself depends on the deformation (e.g., centrifugal forces that change with the deformed shape, or electromagnetic body forces), then $D\delta W_{\text{ext,body}}[\mathbf{u}] \neq 0$. In practice, such ``follower body forces'' are rare in structural mechanics but arise in multiphysics problems.
+\end{tcolorbox}
+
+%----------------------------------------------------------------------
+\subsection{Surface Forces: Deformation-Dependent Pressure (Section 8.5.2)}
+%----------------------------------------------------------------------
+
+The situation is fundamentally different for \textbf{pressure loading}, where a uniform pressure $p$ acts \textbf{normal to the current (deformed) surface}:
+\begin{equation}
+    \mathbf{t} = -p\,\mathbf{n}
+\end{equation}
+where $\mathbf{n}$ is the outward unit normal to the current surface. Both $\mathbf{n}$ and the surface element $da$ depend on the deformation, so the pressure virtual work depends on $\bm{\phi}$ and must be linearized.
+
+Using \textbf{Nanson's formula} $\mathbf{n}\,da = J\,\mathbf{F}^{-T}\mathbf{N}\,dA$ (where $\mathbf{N}$ and $dA$ are the normal and area element in the reference configuration), the pressure contribution to the external virtual work can be written as:
+\begin{equation}
+    \delta W_{\text{ext,pressure}} = -\int_{\partial V}p\,J\,\mathbf{F}^{-T}\mathbf{N}\cdot\delta\mathbf{v}\,dA = -\int_{\partial V}p\,J\,(F^{-1})_{Ij}\,N_I\,\delta v_j\,dA
+    \label{eq:pressure_vw}
+\end{equation}
+
+To linearize this expression, we need the directional derivative of $J\,(F^{-1})_{Ij}$. We begin by computing each factor separately.
+
+\textbf{Directional derivative of $J$:} From Chapter~4, $DJ[\mathbf{u}] = J\,\text{div}\,\mathbf{u} = J\frac{\partial u_k}{\partial x_k}$.
+
+\textbf{Directional derivative of $(F^{-1})_{Kj}$:} Starting from $F_{kI}(F^{-1})_{Ij} = \delta_{kj}$, we differentiate with respect to $\varepsilon$:
+\begin{equation}
+    \frac{dF_{kI}}{d\varepsilon}(F^{-1})_{Ij} + F_{kI}\frac{d(F^{-1})_{Ij}}{d\varepsilon} = 0
+\end{equation}
+
+Since $\frac{dF_{kI}}{d\varepsilon}\big|_{\varepsilon=0} = u_{k,I} = \frac{\partial u_k}{\partial x_m}F_{mI}$ (chain rule), the first term becomes $\frac{\partial u_k}{\partial x_m}\underbrace{F_{mI}(F^{-1})_{Ij}}_{=\delta_{mj}} = \frac{\partial u_k}{\partial x_j}$. From the remaining equation $\frac{\partial u_k}{\partial x_j} + F_{kI}\frac{d(F^{-1})_{Ij}}{d\varepsilon} = 0$, we multiply by $(F^{-1})_{Kk}$ (giving $\underbrace{F_{kI}(F^{-1})_{Kk}}_{=\delta_{IK}}$) to isolate:
+\begin{equation}
+    D(F^{-1})_{Kj}[\mathbf{u}] = -(F^{-1})_{Kk}\frac{\partial u_k}{\partial x_j}
+    \label{eq:DFinv}
+\end{equation}
+
+\textbf{Now applying the product rule to $J(F^{-1})_{Ij}$:}
+\begin{align}
+    D\Big(J(F^{-1})_{Ij}\Big)[\mathbf{u}] 
+    &= DJ[\mathbf{u}]\cdot(F^{-1})_{Ij} + J\cdot D(F^{-1})_{Ij}[\mathbf{u}] \nonumber\\[6pt]
+    &= J\frac{\partial u_k}{\partial x_k}(F^{-1})_{Ij} + J\left[-(F^{-1})_{Ik}\frac{\partial u_k}{\partial x_j}\right] \nonumber\\[6pt]
+    &= J\left[\frac{\partial u_k}{\partial x_k}(F^{-1})_{Ij} - (F^{-1})_{Ik}\frac{\partial u_k}{\partial x_j}\right]
+\end{align}
+
+Substituting into the directional derivative of Equation~\eqref{eq:pressure_vw} (with $p$ assumed constant):
+\begin{equation}
+    D\delta W_{\text{ext,pressure}}[\mathbf{u}] = -\int_{\partial V}p\,J\left[\frac{\partial u_k}{\partial x_k}(F^{-1})_{Ij} - (F^{-1})_{Ik}\frac{\partial u_k}{\partial x_j}\right]N_I\,\delta v_j\,dA
+\end{equation}
+
+Converting back to the spatial surface using Nanson's formula ($J(F^{-1})_{Ij}N_I\,dA = n_j\,da$):
+\begin{equation}
+    \boxed{D\delta W_{\text{ext,pressure}}[\mathbf{u}] = -\int_{\partial v}p\left[\frac{\partial u_k}{\partial x_k}\,n_j - n_k\frac{\partial u_k}{\partial x_j}\right]\delta v_j\,da}
+    \label{eq:8.pressure}
+\end{equation}
+
+In tensor notation:
+\begin{equation}
+    D\delta W_{\text{ext,pressure}}[\mathbf{u}] = -\int_{\partial v}p\Big[(\text{div}\,\mathbf{u})\,\mathbf{n} - (\nabla\mathbf{u})^T\mathbf{n}\Big]\cdot\delta\mathbf{v}\,da
+\end{equation}
+
+\begin{tcolorbox}[colback=cyan!3, colframe=cyan!60!black, title=\textbf{Physical interpretation of the two pressure terms}, breakable]
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85, >=Stealth]
+    % ---- Area change (left) ----
+    \begin{scope}[shift={(0,0)}]
+        \node[above, font=\bfseries\small] at (1.5,4) {Effect 1: Area change};
+        % Original surface
+        \draw[thick, blue] (0,0.5) -- (3,0.5);
+        \draw[->, thick, red] (0.5,0.5) -- (0.5,1.5);
+        \draw[->, thick, red] (1.5,0.5) -- (1.5,1.5);
+        \draw[->, thick, red] (2.5,0.5) -- (2.5,1.5);
+        \node[blue, left] at (0,0.5) {$da$};
+        \node[red, right] at (2.5,1.2) {$p\mathbf{n}$};
+        % Expanded surface
+        \draw[thick, blue, dashed] (-0.5,2.5) -- (3.5,2.5);
+        \draw[->, thick, red] (0,2.5) -- (0,3.5);
+        \draw[->, thick, red] (0.75,2.5) -- (0.75,3.5);
+        \draw[->, thick, red] (1.5,2.5) -- (1.5,3.5);
+        \draw[->, thick, red] (2.25,2.5) -- (2.25,3.5);
+        \draw[->, thick, red] (3,2.5) -- (3,3.5);
+        \node[blue, left] at (-0.5,2.5) {$da'> da$};
+        \draw[->, thick, orange] (1.5,0.5) -- (1.5,2.5) node[midway, right]{$\mathbf{u}$};
+        \node[below, font=\footnotesize, text width=4cm, align=center] at (1.5,-0.2) {Same $p$, same $\mathbf{n}$\\but \textbf{larger area} $\Rightarrow$\\more total force};
+    \end{scope}
+    % ---- Normal rotation (right) ----
+    \begin{scope}[shift={(7,0)}]
+        \node[above, font=\bfseries\small] at (1.5,4) {Effect 2: Normal rotation};
+        % Original surface
+        \draw[thick, blue] (0,0.5) -- (3,0.5);
+        \draw[->, thick, red] (1.5,0.5) -- (1.5,1.8) node[right]{$\mathbf{n}$};
+        % Rotated surface
+        \draw[thick, blue, dashed] (0,2.5) -- (3,3.3);
+        \draw[->, thick, red] (1.5,2.9) -- (1.1,4.1) node[left]{$\mathbf{n}'$};
+        \node[red, font=\footnotesize] at (2.5,3.8) {rotated!};
+        \draw[->, thick, orange] (2.5,0.5) -- (2.5,3.1) node[midway, right]{$\mathbf{u}$};
+        \draw[->, thick, orange] (0.5,0.5) -- (0.5,2.5);
+        % Angle
+        \draw[thick, dashed, gray] (1.5,2.9) -- (1.5,4.1);
+        \draw[gray] (1.5,3.6) arc (90:112:0.7) node[midway, above, font=\tiny]{$\theta$};
+        \node[below, font=\footnotesize, text width=4cm, align=center] at (1.5,-0.2) {Same $p$, same area\\but \textbf{rotated normal} $\Rightarrow$\\force changes direction};
+    \end{scope}
+\end{tikzpicture}
+\end{center}
+\vspace{-0.3cm}
+
+\begin{itemize}
+    \item $(\text{div}\,\mathbf{u})\,\mathbf{n}$ \textbf{(left figure)}: This term captures the change in \textbf{surface area}. When the body expands ($\text{div}\,\mathbf{u} > 0$), the surface area increases from $da$ to $da' > da$. Even though the pressure $p$ and the normal direction $\mathbf{n}$ remain the same, the total force $p\,\mathbf{n}\,da$ increases because there is more area to push on. Physically, inflating a balloon increases the net pressure force simply because the balloon's surface grows.
+    \item $-(\nabla\mathbf{u})^T\mathbf{n}$ \textbf{(right figure)}: This term captures the change in \textbf{surface orientation}. Even without area change, the normal $\mathbf{n}$ rotates to $\mathbf{n}'$ as the surface tilts, redirecting the pressure force. This is the ``follower'' nature of the load --- the load direction follows the surface orientation. Think of a sail in the wind: as the sail tilts, the wind force changes direction.
+\end{itemize}
+These two effects together make pressure loading \textbf{deformation-dependent}, which is why it contributes to the tangent stiffness unlike dead body forces. In contrast, gravity always points downward regardless of how the body deforms --- it does not ``follow'' the body.
+\end{tcolorbox}
+
+\begin{remark}{Symmetry of the Pressure Stiffness}{pressure_sym}
+The pressure stiffness matrix resulting from discretization of Equation~\eqref{eq:8.pressure} is, in general, \textbf{not symmetric}. This is characteristic of follower loads. However, for a closed surface with constant pressure (hydrostatic loading), the overall tangent matrix (internal + external) remains symmetric because the antisymmetric parts cancel --- reflecting the fact that hydrostatic pressure is a conservative loading.
+\end{remark}
+
+\newpage
+%======================================================================
+\section*{Summary of Key Results}
+\addcontentsline{toc}{section}{Summary of Key Results}
+%======================================================================
+
+\begin{tcolorbox}[colback=blue!5, colframe=blue!75!black, title=\textbf{Summary: Linearized Equilibrium Equations (Chapter 8)}, breakable]
+
+\textbf{1. Newton--Raphson iteration (Eq.~8.2):}
+\begin{equation}
+    \delta W(\bm{\phi}_k, \delta\mathbf{v}) + D\delta W(\bm{\phi}_k, \delta\mathbf{v})[\mathbf{u}] = 0
+\end{equation}
+
+\textbf{2. Lagrangian linearized internal virtual work (Eq.~8.10):}
+\begin{equation}
+    D\delta W_{\text{int}}[\mathbf{u}] = \int_V D\mathbf{E}[\delta\mathbf{v}]:\mathcal{C}:D\mathbf{E}[\mathbf{u}]\,dV + \int_V \mathbf{S}:\Big[(\nabla_0\mathbf{u})^T\nabla_0\delta\mathbf{v}\Big]\,dV
+\end{equation}
+
+\textbf{3. Eulerian linearized internal virtual work (Eq.~8.15):}
+\begin{equation}
+    D\delta W_{\text{int}}[\mathbf{u}] = \int_v \delta\mathbf{d}:\mathbf{c}:\bm{\varepsilon}\,dv + \int_v \bm{\sigma}:\Big[(\nabla\mathbf{u})^T\nabla\delta\mathbf{v}\Big]\,dv
+\end{equation}
+
+\textbf{4. Pull-back / push-forward dictionary:}
+\begin{align}
+    D\mathbf{E}[\mathbf{u}] &= \mathbf{F}^T\bm{\varepsilon}\mathbf{F} &\qquad J\bm{\sigma} &= \mathbf{F}\mathbf{S}\mathbf{F}^T \\
+    J\,c_{ijkl} &= F_{iI}F_{jJ}F_{kK}F_{lL}\,\mathcal{C}_{IJKL} &\qquad dv &= J\,dV
+\end{align}
+
+\textbf{5. Symmetry:} $D\delta W_{\text{int}}(\bm{\phi}, \delta\mathbf{v})[\mathbf{u}] = D\delta W_{\text{int}}(\bm{\phi}, \mathbf{u})[\delta\mathbf{v}]$ $\implies$ symmetric tangent matrix.
+
+\textbf{6. Linearized external work:}
+\begin{itemize}
+    \item Body forces (dead load): $D\delta W_{\text{ext,body}}[\mathbf{u}] = 0$
+    \item Pressure: $D\delta W_{\text{ext,pressure}}[\mathbf{u}] = -\int_{\partial v}p\Big[(\text{div}\,\mathbf{u})\mathbf{n} - (\nabla\mathbf{u})^T\mathbf{n}\Big]\cdot\delta\mathbf{v}\,da$
+\end{itemize}
+\end{tcolorbox}
+
+\end{document}

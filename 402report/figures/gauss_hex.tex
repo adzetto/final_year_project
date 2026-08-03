@@ -1,0 +1,78 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{figure-common.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round,>=Latex,
+  every node/.style={font=\small},
+  edge/.style={draw=black,line width=0.78pt},
+  hidden/.style={draw=black,line width=0.50pt,
+                 dash pattern=on 2.4pt off 2pt},
+  natax/.style={draw=black!72,line width=0.62pt,
+                -{Latex[length=2.2mm,width=1.4mm]}}]
+
+\path[use as bounding box] (-0.10,-0.60) rectangle (5.70,4.90);
+
+% Reference element origin (node 1 = front-bottom-left corner, xi=(-1,-1,-1))
+\coordinate (RO) at (1.50,1.00);
+
+% Isometric basis: xi1 -> (1.80,0), xi2 -> (1.02,0.81), xi3 -> (0,1.80)
+% All 8 corner nodes
+\coordinate (N1) at ($(RO)+(0,0)$);
+\coordinate (N2) at ($(RO)+(1.80,0)$);
+\coordinate (N3) at ($(RO)+(2.82,0.81)$);
+\coordinate (N4) at ($(RO)+(1.02,0.81)$);
+\coordinate (N5) at ($(RO)+(0,1.80)$);
+\coordinate (N6) at ($(RO)+(1.80,1.80)$);
+\coordinate (N7) at ($(RO)+(2.82,2.61)$);
+\coordinate (N8) at ($(RO)+(1.02,2.61)$);
+
+% Hidden edges (behind the element in this isometric view)
+\draw[hidden] (N1) -- (N4) -- (N3);
+\draw[hidden] (N4) -- (N8);
+
+% Visible edges
+\draw[edge]
+  (N1) -- (N2) -- (N3)
+  (N1) -- (N5) -- (N6) -- (N7) -- (N8) -- (N5)
+  (N2) -- (N6)
+  (N3) -- (N7)
+  (N8) -- (N4);
+
+% Corner nodes: hollow circles so filled Gauss points stand out clearly
+\foreach \i in {1,2,3,4,5,6,7,8}
+  \draw[draw=black,fill=white,line width=0.60pt] (N\i) circle (1.40pt);
+
+% Natural coordinate axes
+\coordinate (AO) at (0.52,0.40);
+\draw[natax] (AO) -- ++(0.72,0)       node[right=1pt,smalllab] {$\xi_1$};
+\draw[natax] (AO) -- ++(0.41,0.32)    node[above right=-2pt,smalllab] {$\xi_2$};
+\draw[natax] (AO) -- ++(0,0.72)       node[above=1pt,smalllab] {$\xi_3$};
+
+% ±1 labels on three visible boundary nodes
+\node[smalllab] at ($(N1)+(-0.26,-0.22)$) {$-1$};
+\node[smalllab] at ($(N2)+(0.26,-0.22)$)  {$+1$};
+\node[smalllab] at ($(N5)+(-0.30,0.10)$)  {$+1$};
+
+% 8 Gauss points at xi_g = +-1/sqrt(3) in each direction.
+% Screen coords from: x = (xi1+1)/2*1.80 + (xi2+1)/2*1.02
+%                     y = (xi2+1)/2*0.81 + (xi3+1)/2*1.80
+% with (xi+1)/2 = 0.2113 for xi=-0.5774 and 0.7887 for xi=+0.5774.
+\coordinate (G1) at ($(RO)+(0.596,0.552)$);  % (---)
+\coordinate (G2) at ($(RO)+(1.636,0.552)$);  % (+--) annotated
+\coordinate (G3) at ($(RO)+(1.185,1.019)$);  % (-+-)
+\coordinate (G4) at ($(RO)+(2.225,1.019)$);  % (++-)
+\coordinate (G5) at ($(RO)+(0.596,1.592)$);  % (--+)
+\coordinate (G6) at ($(RO)+(1.636,1.592)$);  % (+-+)
+\coordinate (G7) at ($(RO)+(1.185,2.059)$);  % (-++)
+\coordinate (G8) at ($(RO)+(2.225,2.059)$);  % (+++)
+
+\foreach \i in {1,...,8} \fill[dot] (G\i) circle (0.78pt);
+
+% Annotation: dashed leader from G2 to the label
+\coordinate (Ann) at ($(G2)+(0.60,-0.75)$);
+\draw[thinarr,dash pattern=on 3pt off 2pt] (G2) -- (Ann);
+\node[smalllab,align=left] at ($(Ann)+(0.96,0.00)$)
+  {$\boldsymbol\xi_g = \pm\tfrac{1}{\sqrt{3}}$,\; $w_g = 1$};
+
+\end{tikzpicture}
+\end{document}

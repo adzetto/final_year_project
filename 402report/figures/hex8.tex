@@ -1,0 +1,105 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{figure-common.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round,>=Latex,
+  every node/.style={font=\small},
+  edge/.style={draw=black,line width=0.78pt},
+  hidden/.style={draw=black,line width=0.50pt,
+                 dash pattern=on 2.4pt off 2pt},
+  natax/.style={draw=black!72,line width=0.62pt,
+                -{Latex[length=2.2mm,width=1.4mm]}}]
+
+\path[use as bounding box] (-0.10,-0.45) rectangle (13.40,7.20);
+
+%==========================================================================
+% Reference element on the left.
+% Isometric: x = X1 + 0.55*X2,  y = X3 + 0.45*X2.
+%==========================================================================
+\RefAxes{(0.42,0.50)}
+\node at (3.45,0.20) {Time $=0$};
+\node[lab] at (4.95,5.65) {$\Omega_0$};
+
+\coordinate (RO) at (2.20,1.30);
+\coordinate (R1) at ($(RO)+(0,0)$);
+\coordinate (R2) at ($(RO)+(2.10,0)$);
+\coordinate (R3) at ($(RO)+(3.26,0.95)$);
+\coordinate (R4) at ($(RO)+(1.16,0.95)$);
+\coordinate (R5) at ($(RO)+(0,2.10)$);
+\coordinate (R6) at ($(RO)+(2.10,2.10)$);
+\coordinate (R7) at ($(RO)+(3.26,3.05)$);
+\coordinate (R8) at ($(RO)+(1.16,3.05)$);
+
+\draw[hidden] (R1) -- (R4) -- (R3);
+\draw[hidden] (R4) -- (R8);
+
+\draw[edge]
+  (R1) -- (R2) -- (R3)
+  (R1) -- (R5) -- (R6) -- (R7) -- (R8) -- (R5)
+  (R2) -- (R6)
+  (R3) -- (R7)
+  (R8) -- (R4);
+
+\foreach \i in {1,2,3,4,5,6,7,8} \fill[dot] (R\i) circle (1.05pt);
+
+\node[lab] at ($(R2)+(0.18,-0.20)$) {$a$};
+\node[lab] at ($(R3)+(0.22, 0.18)$) {$b$};
+
+\coordinate (NC) at ($(RO)+(0.32,0.55)$);
+\draw[natax] (NC) -- ++(1.10,0)        node[right=1pt,smalllab] {$\xi_1$};
+\draw[natax] (NC) -- ++(0.62,0.50)     node[above right=-1pt,smalllab] {$\xi_2$};
+\draw[natax] (NC) -- ++(0,1.10)        node[above=1pt,smalllab] {$\xi_3$};
+
+\node[smalllab] at ($(RO)+(1.10,1.55)$) {$(e)$};
+
+%==========================================================================
+% Current element on the right (distorted hex).
+%==========================================================================
+\CurAxes{(7.40,0.50)}
+\node at (10.55,0.20) {Time $=t$};
+\node[lab] at (12.10,5.65) {$\Omega_t$};
+
+\coordinate (CO) at (8.95,1.45);
+\coordinate (C1) at ($(CO)+(0,0)$);
+\coordinate (C2) at ($(CO)+(2.30,-0.10)$);
+\coordinate (C3) at ($(CO)+(3.60,1.05)$);
+\coordinate (C4) at ($(CO)+(1.20,0.85)$);
+\coordinate (C5) at ($(CO)+(0.20,2.30)$);
+\coordinate (C6) at ($(CO)+(2.45,2.50)$);
+\coordinate (C7) at ($(CO)+(3.55,3.40)$);
+\coordinate (C8) at ($(CO)+(1.05,3.20)$);
+
+\draw[hidden] (C1) -- (C4) -- (C3);
+\draw[hidden] (C4) -- (C8);
+
+\draw[edge]
+  (C1) -- (C2) -- (C3)
+  (C1) -- (C5) -- (C6) -- (C7) -- (C8) -- (C5)
+  (C2) -- (C6)
+  (C3) -- (C7)
+  (C8) -- (C4);
+
+\foreach \i in {1,2,3,4,5,6,7,8} \fill[dot] (C\i) circle (1.05pt);
+
+\node[lab] at ($(C2)+(0.20,-0.22)$) {$a$};
+\node[lab] at ($(C3)+(0.24, 0.20)$) {$b$};
+
+\coordinate (Cav) at ($(C2)+(0.35,-0.80)$);
+\coordinate (Cbu) at ($(C3)+(0.40,0.95)$);
+\draw[thinarr,dash pattern=on 3pt off 2pt] (C2) -- (Cav);
+\node[smalllab] at ($(Cav)+(0.40,0.00)$) {$\delta\bm v_a$};
+\draw[arr] (C3) -- (Cbu);
+\node[smalllab] at ($(Cbu)+(0.42,0.08)$) {$\bm u_b$};
+
+\node[smalllab] at ($(CO)+(1.30,1.85)$) {$(e)$};
+
+%==========================================================================
+% Mapping arrow.
+%==========================================================================
+\draw[maparrow]
+  ($(R7)+(0.18,0.30)$) .. controls (7.10,7.10) and (8.95,7.10) ..
+  ($(C7)+(-0.20,0.30)$)
+  node[pos=0.50,above=3pt] {$\bphi$};
+
+\end{tikzpicture}
+\end{document}

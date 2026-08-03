@@ -1,0 +1,841 @@
+
+\appendix
+\section{Mathematical Preliminaries}\label{app:math}
+
+This appendix collects the algebraic and analytical
+tools used in the main body of the report. It is reference
+material, not a chapter to be read in order. The main text points
+back to it whenever a notation or identity is needed. Throughout we work in
+$\mathbb{R}^3$ with a fixed orthonormal basis
+$\{\mathbf{e}_1,\mathbf{e}_2,\mathbf{e}_3\}$. Latin indices
+$i,j,k,\dots$ run over $\{1,2,3\}$.
+
+\subsection{Index and Direct Notation}\label{sec:index}
+A vector is written either in direct form, $\bu$, or in components,
+$u_i=\bu\cdot\mathbf{e}_i$. Tensors are written the same way, with
+more indices.
+
+\subsubsection{Einstein Summation Convention}
+Whenever an index appears \emph{twice} in the same term, we sum
+over it without writing the $\sum$ sign:
+$$
+a_i b_i \;\equiv\; \sum_{i=1}^{3} a_i b_i,
+\qquad
+A_{ij} B_{jk} \;\equiv\; \sum_{j=1}^{3} A_{ij} B_{jk}.
+$$
+A repeated index is called a \textit{dummy} index. An index that
+appears only once is called \textit{free}. Free indices on the two
+sides of an equation must match. The convention keeps track of the
+sums for us. The formulas become compact, but the indices have to
+be tracked carefully.
+
+\subsubsection{Kronecker Delta and Levi-Civita Symbol}
+The Kronecker delta $\delta_{ij}$ is $1$ when $i=j$ and $0$
+otherwise. Its components are exactly the identity tensor $\bI$ in any
+orthonormal basis.
+The Levi-Civita symbol (permutation symbol) $\epsilon_{ijk}$
+is $+1$ for even permutations of $(1,2,3)$, $-1$ for odd permutations,
+and $0$ if any index is repeated.
+These two objects are connected by the $\epsilon$--$\delta$
+identity:
+$$
+\epsilon_{ijk}\,\epsilon_{ilm}
+\;=\;
+\delta_{jl}\delta_{km} - \delta_{jm}\delta_{kl}.
+$$
+This identity converts between cross products and tensor products.
+It is also used to prove the Jacobi formula for the derivative of
+the determinant.
+
+\subsection{Vector and Tensor Algebra}\label{sec:tensor-algebra}
+We now build up the algebra of vectors and second-order tensors.
+We then extend it to the fourth-order tensors needed for the
+elasticity tensor.
+
+\subsubsection{Inner, Cross, and Tensor Products}
+
+For two vectors $\bu,\bv \in \mathbb{R}^3$ we have three basic products:
+\begin{align*}
+\bu\cdot\bv \;&=\; u_i v_i
+&&\text{(scalar; inner product})\\
+(\bu\times\bv)_i \;&=\; \epsilon_{ijk}\, u_j v_k
+&&\text{(vector; cross product})\\
+(\bu\otimes\bv)_{ij} \;&=\; u_i v_j
+&&\text{(rank-2 tensor; dyadic product})
+\end{align*}
+
+The dyadic product is used the most in this project. For example,
+the deformation gradient $\bF$ is a sum of dyads
+$\sum \partial x_i/\partial X_j\,\mathbf{e}_i\otimes\mathbf{e}_j$.
+
+
+\subsubsection{Second-Order Tensors as Linear Maps}
+
+A second-order tensor $\bA$ is a linear map
+$\mathbb{R}^3 \to \mathbb{R}^3$. In an orthonormal basis it is
+represented by a $3\times 3$ matrix of components $A_{ij}$. Its
+action on a vector reads $(\bA\bv)_i = A_{ij}\,v_j$.
+
+The transpose, sum, and product are defined in the standard way:
+$(\bA^T)_{ij}=A_{ji}$ and $(\bA\bB)_{ij}=A_{ik}B_{kj}$. A tensor
+is symmetric if $\bA=\bA^T$ and skew if $\bA=-\bA^T$. Every
+tensor splits uniquely as
+$\bA = \tfrac12(\bA+\bA^T) + \tfrac12(\bA-\bA^T)$.
+
+\subsubsection{Trace, Determinant, Inverse}
+
+The trace and determinant in index form:
+$$
+\tr\bA = A_{ii},
+\qquad
+\det\bA = \tfrac{1}{6}\,\epsilon_{ijk}\epsilon_{lmn}\,A_{il}A_{jm}A_{kn}.
+$$
+$\bA$ is invertible when $\det\bA \neq 0$, and then
+$\bA^{-1}\bA = \bA\bA^{-1} = \bI$.
+
+Some identities we will use later without proof:
+\begin{align*}
+   \det(\bA\bB) &= \det\bA\,\det\bB, \\
+   \det(\bA^T) &= \det\bA, \\
+   (\bA\bB)^{-1} &= \bB^{-1}\bA^{-1}, \\
+   (\bA^{-1})^T &= (\bA^T)^{-1}\;\equiv\; \bA^{-T}.
+\end{align*}
+
+\subsubsection{Double Contraction}
+
+The double contraction of two second-order tensors is a scalar:
+$$
+\bA : \bB \;=\; A_{ij}\,B_{ij}.
+$$
+So $\bA:\bB$ is the natural inner product on the space of
+second-order tensors. It appears throughout the report.
+
+\subsubsection{Fourth-Order Tensors and Their Symmetries}
+
+A fourth-order tensor $\mathbb{C}$ is a linear map from
+second-order tensors to second-order tensors:
+$(\mathbb{C}:\bA)_{ij} = C_{ijkl}\,A_{kl}$.
+
+We say $\mathbb{C}$ has minor symmetries if
+$C_{ijkl} = C_{jikl} = C_{ijlk}$, and major symmetry if
+$C_{ijkl} = C_{klij}$.
+
+
+\subsection{Spectral and Polar Decomposition}\label{sec:spectral}
+
+These are the two structural results about second-order tensors
+used later in the report. They appear in the polar decomposition
+$\bF = \bR\bU = \bV\bR$ and in the principal-stretch arguments.
+
+\subsubsection{Eigenvalues and Eigenvectors}
+
+$(\lambda,\bn)$ with $\bn\neq\mathbf{0}$ is an eigenpair of
+$\bA$ if $\bA\bn = \lambda\bn$. The eigenvalues $\lambda$ are the roots
+of the characteristic polynomial $\det(\bA - \lambda\bI) = 0$.
+
+\subsubsection{Spectral Decomposition of Symmetric Tensors}
+
+If $\bA$ is symmetric, its three eigenvalues $\lambda_a$ are real and
+the eigenvectors $\bn_a$ can be chosen orthonormal. Then
+$$
+\bA \;=\; \sum_{a=1}^{3} \lambda_a\, \bn_a \otimes \bn_a.
+$$
+If $\bA$ is also positive definite ($\bv\cdot\bA\bv > 0$ for all
+$\bv\neq\mathbf{0}$), then all $\lambda_a > 0$ and we can define a
+unique symmetric square root
+$\bA^{1/2} = \sum \sqrt{\lambda_a}\,\bn_a\otimes\bn_a$.
+
+\subsubsection{Polar Decomposition Statement}
+Every invertible tensor $\bF$ with $\det\bF>0$ can be written
+uniquely as $\bF = \bR\,\bU = \bV\,\bR$. Here $\bR$ is orthogonal
+($\bR^T\bR=\bI$, $\det\bR=+1$), and $\bU,\bV$ are symmetric
+positive definite. They are obtained from $\bU=(\bF^T\bF)^{1/2}$
+and $\bV=(\bF\bF^T)^{1/2}$. Setting $\bC:=\bF^T\bF$ and
+$\bB:=\bF\bF^T$, we have $\bC=\bU^2$, $\bB=\bV^2$, and
+$\bV=\bR\,\bU\,\bR^T$. If $\lambda_a$ are the eigenvalues of $\bU$,
+called principal stretches, then
+$J=\det\bF=\det\bU=\lambda_1\lambda_2\lambda_3>0$.
+
+So every admissible deformation gradient is a stretch followed by
+a rotation, or a rotation followed by a stretch. We do not use
+$\bR$, $\bU$, $\bV$ explicitly in the implementation. They give
+the intuition for why $\bC=\bF^T\bF$ is the right strain object.
+The rotation $\bR$ is filtered out by the product $\bF^T\bF$.
+
+
+\subsection{Tensor Analysis}\label{sec:tensor-analysis}
+
+So far everything has been algebra. We now let things depend on
+position $\bX$ (or $\bx$) and we differentiate.
+
+\subsubsection{Gradient, Divergence, Curl}
+
+For a scalar field $\varphi$, a vector field $\bv$, and a tensor field $\bA$:
+\begin{align*}
+(\nabla \varphi)_i&= \partial \varphi / \partial x_i, \\
+(\nabla \bv)_{ij}&= \partial v_i / \partial x_j, \\
+\dive \bv&= \partial v_i / \partial x_i, \\
+(\dive \bA)_i&= \partial A_{ij}/\partial x_j, \\
+(\curl \bv)_i&= \epsilon_{ijk}\, \partial v_k / \partial x_j.
+\end{align*}
+We need the same operators in two frames. The material gradient
+is $\nabla_{\!\bX}$ and the spatial gradient is $\nabla_{\!\bx}$.
+They are related by the chain rule through $\bF$.
+
+\subsubsection{Directional Derivative}
+
+Let $f$ be a function (scalar, vector, or tensor valued). Its
+directional derivative at $\bx$ in the direction $\bu$ is
+$$
+D f(\bx)[\bu] \;=\; \left.\frac{d}{d\epsilon}\right|_{\epsilon=0}
+f(\bx + \epsilon\,\bu).
+$$
+This is the operation that underlies Newton--Raphson. The tangent
+stiffness is the directional derivative of the internal force with
+respect to the displacement.
+
+\subsubsection{Chain Rule, Product Rule, and Identities for Determinant and Inverse}
+
+For an invertible tensor field $\bA(t)$, the three identities used
+most often in the report are
+\begin{align*}
+D(\bA\bB)[\,\cdot\,] &= D\bA[\,\cdot\,]\,\bB + \bA\,D\bB[\,\cdot\,], \\
+D(\det \bA)[\,\cdot\,] &= (\det\bA)\, \bA^{-T} : D\bA[\,\cdot\,], \\
+D(\bA^{-1})[\,\cdot\,] &= -\bA^{-1}\, D\bA[\,\cdot\,]\, \bA^{-1}.
+\end{align*}
+The middle one is the Jacobi formula. We use it as soon as we
+differentiate $J = \det \bF$ for the volumetric part of the
+Neo-Hookean energy.
+
+\emph{Proof of the Jacobi formula.} Write the determinant in index form
+using the Levi-Civita symbol from Section~\ref{sec:index},
+$$
+  \det \bA \;=\; \tfrac{1}{6}\, \epsilon_{ijk}\, \epsilon_{lmn}\, A_{il}\, A_{jm}\, A_{kn}.
+$$
+The directional derivative in the direction $\bH$ uses the product rule
+three times,
+$$
+  D(\det \bA)[\bH]
+  \;=\; \tfrac{1}{6}\, \epsilon_{ijk}\, \epsilon_{lmn}\bigl(H_{il}\, A_{jm}\, A_{kn} + A_{il}\, H_{jm}\, A_{kn} + A_{il}\, A_{jm}\, H_{kn}\bigr).
+$$
+The three terms are equal after relabelling the dummy indices, so the
+prefactor becomes $\tfrac{1}{2}$,
+$$
+  D(\det \bA)[\bH]
+  \;=\; \tfrac{1}{2}\, \epsilon_{ijk}\, \epsilon_{lmn}\, A_{jm}\, A_{kn}\, H_{il}.
+$$
+The combination $\tfrac{1}{2}\, \epsilon_{ijk}\, \epsilon_{lmn}\, A_{jm}\, A_{kn}$
+is exactly the cofactor $\mathrm{cof}(\bA)_{il}$, and the cofactor
+satisfies $\mathrm{cof}(\bA) = (\det \bA)\, \bA^{-T}$ for any invertible
+$\bA$ (this is the matrix form of Cramer's rule). Substituting gives
+$$
+  D(\det \bA)[\bH]
+  \;=\; (\det \bA)\,(A^{-T})_{il}\, H_{il}
+  \;=\; (\det \bA)\, \bA^{-T} : \bH,
+$$
+which is the Jacobi formula. For the third identity, differentiate
+$\bA\bA^{-1} = \bI$. This gives
+$\bH\bA^{-1} + \bA\,D(\bA^{-1})[\bH] = \mathbf{0}$,
+so $D(\bA^{-1})[\bH] = -\bA^{-1}\bH\bA^{-1}$.
+
+\subsubsection{Divergence (Gauss) Theorem}
+
+For a domain $\Omega$ with outward unit normal $\bn$ on $\partial\Omega$:
+$$
+\int_{\Omega} \dive \bA \; dv \;=\; \int_{\partial\Omega} \bA\,\bn \; da,
+\qquad
+\int_{\Omega} \dive \bv \; dv \;=\; \int_{\partial\Omega} \bv\cdot\bn \; da.
+$$
+This is the bridge between the strong form
+$\dive\bsig + \mathbf{f} = \mathbf{0}$ and the weak (virtual work)
+form.
+
+
+\subsection{Nanson's Formula}\label{sec:nanson}
+
+Nanson's formula relates a current vector area element $\bn\, da$ on
+$\Omega_t$ to the corresponding reference vector area element
+$\bN\, dA$ on $\Omega_0$. It is the area-change counterpart of the
+fibre relation $d\bx = \bF\, d\bX$ and the volume relation $dv = J\, dV$.
+
+Take a material area element $\bN\, dA$ in $\Omega_0$ that is spanned
+by two material fibres $d\bX_1$ and $d\bX_2$, so that
+$\bN\, dA = d\bX_1 \times d\bX_2$. Their push-forwards
+$d\bx_a = \bF\, d\bX_a$ span the corresponding current area element,
+$$
+  \bn\, da \;=\; d\bx_1 \times d\bx_2 \;=\; (\bF\, d\bX_1) \times (\bF\, d\bX_2).
+$$
+The cross product $(\bA \bu) \times (\bA \bv)$ for any invertible
+$\bA$ satisfies the identity
+$$
+  (\bA \bu) \times (\bA \bv) \;=\; (\det \bA)\, \bA^{-T}(\bu \times \bv),
+$$
+which can be derived in index notation. The determinant identity
+from Section~\ref{sec:tensor-algebra},
+$$
+  \epsilon_{ijk}\,(\det \bA) = \epsilon_{lmn}\, A_{li}\, A_{mj}\, A_{nk},
+$$
+multiplied by $(A^{-1})_{ip}$ and using $A_{li}(A^{-1})_{ip}=\delta_{lp}$ gives
+$$
+  \epsilon_{pmn}\, A_{mj}\, A_{nk}
+  \;=\; (\det \bA)\, \epsilon_{ijk}\,(A^{-1})_{ip}
+  \;=\; (\det \bA)\, (A^{-T})_{pi}\, \epsilon_{ijk}.
+$$
+The $p$-th component of $(\bA \bu) \times (\bA \bv)$ is therefore
+$$
+  \epsilon_{pmn}\, A_{mj}\, u_j\, A_{nk}\, v_k
+  \;=\; (\det \bA)\, (A^{-T})_{pi}\, \epsilon_{ijk}\, u_j\, v_k
+  \;=\; (\det \bA)\, (A^{-T})_{pi}\, (\bu \times \bv)_i,
+$$
+which is the identity in index form. Setting $\bA = \bF$ and
+$\bu \times \bv = d\bX_1 \times d\bX_2 = \bN\, dA$ gives Nanson's
+formula,
+$$
+  \bn\, da \;=\; J\, \bF^{-T}\, \bN\, dA,
+  \qquad
+  n_i\, da \;=\; J\, (F^{-T})_{iJ}\, N_J\, dA.
+$$
+This is the identity used in Equation~\eqref{eq:nanson} of
+Section~\ref{sec:stress} to relate the spatial area element to its
+reference image and to derive the first Piola--Kirchhoff stress.
+
+\subsection{Derivatives of the Invariants of $\bC$}
+\label{app:inv-derivs}
+
+The stress and tangent expressions of Section~\ref{sec:hyper} need
+the first and second derivatives of the three invariants with
+respect to $\bC$. We derive them here. Throughout, $\bC$ is
+symmetric, and every derivative with respect to a symmetric tensor
+is symmetrised in its index pair.
+
+\subsubsection{First Derivatives}\label{app:inv-grad}
+
+For the first invariant, $I_1 = C_{KK}$, so
+$$
+\frac{\partial I_1}{\partial C_{IJ}}
+\;=\; \frac{\partial C_{KK}}{\partial C_{IJ}}
+\;=\; \delta_{KI}\,\delta_{KJ}
+\;=\; \delta_{IJ},
+\qquad
+\frac{\partial I_1}{\partial\bC} \;=\; \bI.
+$$
+For the second invariant we start from
+$I_2 = \tfrac12\bigl[(\tr\bC)^2 - \tr(\bC^2)\bigr]$. The first
+piece follows from the chain rule and the result for $I_1$,
+$\partial(\tr\bC)^2/\partial C_{IJ} = 2\,(\tr\bC)\,\delta_{IJ}$.
+The second piece is $\tr(\bC^2) = C_{KL}\,C_{LK}$, so
+$$
+\frac{\partial\,\tr(\bC^2)}{\partial C_{IJ}}
+\;=\; \delta_{KI}\,\delta_{LJ}\,C_{LK} + C_{KL}\,\delta_{LI}\,\delta_{KJ}
+\;=\; 2\,C_{IJ},
+$$
+where the symmetry of $\bC$ was used in the last step. Combining
+the two pieces gives
+$$
+\frac{\partial I_2}{\partial C_{IJ}}
+\;=\; I_1\,\delta_{IJ} - C_{IJ},
+\qquad
+\frac{\partial I_2}{\partial\bC} \;=\; I_1\,\bI - \bC.
+$$
+For the third invariant, $I_3 = \det\bC$, the Jacobi formula of
+Section~\ref{sec:tensor-analysis} with $\bA = \bC$ and
+$\bC^{-T} = \bC^{-1}$ gives directly
+$$
+\frac{\partial I_3}{\partial C_{IJ}} \;=\; I_3\,(C^{-1})_{IJ},
+\qquad
+\frac{\partial I_3}{\partial\bC} \;=\; I_3\,\bC^{-1}.
+$$
+These are the results quoted in
+Equations~\eqref{eq:dI1dC}--\eqref{eq:dI3dC} of the main text.
+
+\subsubsection{Second Derivatives}\label{app:inv-hess}
+
+The first invariant is linear in $\bC$, so its second derivative
+vanishes,
+$$
+\frac{\partial^2 I_1}{\partial C_{IJ}\,\partial C_{KL}} \;=\; 0.
+$$
+For the second invariant we differentiate
+$\partial I_2/\partial C_{IJ} = I_1\,\delta_{IJ} - C_{IJ}$ once
+more. The derivative of $I_1$ gives $\delta_{IJ}\,\delta_{KL}$.
+The derivative of $C_{IJ}$ gives the symmetrised identity
+$\tfrac12(\delta_{IK}\delta_{JL} + \delta_{IL}\delta_{JK})$. So
+$$
+\frac{\partial^2 I_2}{\partial C_{IJ}\,\partial C_{KL}}
+\;=\; \delta_{IJ}\,\delta_{KL}
+- \tfrac12\bigl(\delta_{IK}\delta_{JL} + \delta_{IL}\delta_{JK}\bigr).
+$$
+For the third invariant we differentiate
+$\partial I_3/\partial C_{IJ} = I_3\,(C^{-1})_{IJ}$ by the product
+rule. The factor $I_3$ contributes
+$I_3\,(C^{-1})_{KL}\,(C^{-1})_{IJ}$ through its own first
+derivative. The factor $(C^{-1})_{IJ}$ contributes through the
+symmetrised derivative of the inverse,
+Equation~\eqref{eq:dCinv}. Adding the two contributions gives
+$$
+\frac{\partial^2 I_3}{\partial C_{IJ}\,\partial C_{KL}}
+\;=\; I_3\Bigl[(C^{-1})_{IJ}(C^{-1})_{KL}
+- \tfrac12\bigl((C^{-1})_{IK}(C^{-1})_{JL}
++ (C^{-1})_{IL}(C^{-1})_{JK}\bigr)\Bigr].
+$$
+These are the results quoted in
+Equations~\eqref{eq:d2I1}--\eqref{eq:d2I3} of the main text.
+
+\subsection{Voigt Notation}\label{sec:voigt}
+
+For implementation we cannot afford a 4-index object with 81
+components. Voigt notation packs symmetric second-order tensors
+into 6-vectors. Fourth-order tensors with minor symmetries are
+packed into $6\times 6$ matrices.
+
+\subsubsection{Symmetric Second-Order Tensors as 6-Vectors}
+
+For a symmetric tensor $\bA$ ($A_{ij}=A_{ji}$):
+$$
+\{\bA\}_{\rm V}
+\;=\; \begin{bmatrix} A_{11} & A_{22} & A_{33} & A_{12} & A_{13} & A_{23} \end{bmatrix}^T.
+$$
+
+\subsubsection{\texorpdfstring{Fourth-Order Tensors as $6\times 6$ Matrices}{Fourth-Order Tensors as 6x6 Matrices}}
+
+For $\mathbb{C}$ with minor symmetries, the index pair $(i,j)$ is
+mapped to a single Voigt index through Table~\ref{tab:voigt-map}.
+The contraction $\mathbb{C}:\bA$ in tensor notation becomes
+$D_{KL}\,\{\bA\}_{{\rm V},L}$ in Voigt notation.
+
+\subsubsection{Index Map Used in the Implementation}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c|cccccc}
+Voigt index $K$  & 1 & 2 & 3 & 4 & 5 & 6 \\ \hline
+Tensor pair $(i,j)$ & (1,1) & (2,2) & (3,3) & (1,2) & (1,3) & (2,3) \\
+\end{tabular}
+\caption{Voigt index map used in the Fortran subroutine \texttt{voigt\_ij}.}
+\label{tab:voigt-map}
+\end{table}
+
+We use the \emph{stress-style} convention here. The off-diagonal
+entries are not multiplied by $2$. Instead, the factor of $2$ is
+absorbed into the strain-displacement matrix $\bB$ during assembly.
+The product $\bB^T\bD\bB$ then gives the correct stiffness without
+any post-multiplication. The map shown here is the one implemented
+in \texttt{brick\_element.for}.
+
+\subsubsection{Voigt Form of the Neo-Hookean Spatial Tangent}
+\label{app:voigt-nh}
+
+The spatial tangent of the Neo-Hookean model,
+Equation~\eqref{eq:nh-c}, is the isotropic tensor
+$$
+c_{ijkl}
+\;=\; \mu'\,(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk})
++ \lambda'\,\delta_{ij}\delta_{kl},
+\qquad
+\mu' = \frac{\mu - \lambda\ln J}{J},
+\qquad
+\lambda' = \frac{\lambda}{J}.
+$$
+The $6\times 6$ matrix $\bD$ of Equation~\eqref{eq:Dmat} collects
+the components $D_{KL} = c_{ijkl}$, where the Voigt index $K$ maps
+to the pair $(i,j)$ and $L$ maps to $(k,l)$ through
+Table~\ref{tab:voigt-map}. Three cases cover all entries.
+
+First, both Voigt indices are diagonal, $K, L \in \{1,2,3\}$. For
+$K = L$, say $(i,j) = (k,l) = (1,1)$,
+$$
+c_{1111}
+\;=\; \mu'\,(\delta_{11}\delta_{11} + \delta_{11}\delta_{11})
++ \lambda'\,\delta_{11}\delta_{11}
+\;=\; \lambda' + 2\mu'.
+$$
+For $K \neq L$, say $(i,j) = (1,1)$ and $(k,l) = (2,2)$, both
+$\mu'$ terms vanish because they carry $\delta_{12}$, and
+$$
+c_{1122} \;=\; \lambda'\,\delta_{11}\,\delta_{22} \;=\; \lambda'.
+$$
+Second, one Voigt index is diagonal and the other is a shear
+pair, for example $(i,j) = (1,1)$ and $(k,l) = (1,2)$. Every term
+then carries at least one off-diagonal Kronecker delta, so the
+entry is zero. This produces the zero off-diagonal blocks of
+Equation~\eqref{eq:Dmat}.
+
+Third, both Voigt indices are shear pairs. For $K = L$, say
+$(i,j) = (k,l) = (1,2)$,
+$$
+c_{1212}
+\;=\; \mu'\,(\delta_{11}\delta_{22} + \delta_{12}\delta_{21})
++ \lambda'\,\delta_{12}\delta_{12}
+\;=\; \mu'.
+$$
+For two different shear pairs, say $(1,2)$ and $(1,3)$, every
+delta product vanishes and the entry is zero. Collecting the
+three cases fills exactly the matrix of Equation~\eqref{eq:Dmat}.
+
+\section{User Element Implementation}\label{app:impl-uel}
+
+This appendix describes the user element subroutine that
+produced the verification results of
+Section~\ref{sec:verification}. The sources are written in
+fixed-form Fortran~77 and organised into five files.
+
+\subsection{Source File Structure}\label{app:files}
+
+The Fortran implementation is organised into five sources, pulled
+together by a top-level driver:
+\begin{equation*}
+\begin{array}{ll}
+  \texttt{main.for}            & \text{driver; defines } \texttt{UEL}; \text{ includes the other files} \\
+  \texttt{brick\_element.for}  & \text{element-level routine } \texttt{elem\_calc} \text{ and helpers} \\
+  \texttt{material\_laws.for}  & \texttt{neo\_hookean}, \texttt{st\_venant}, \texttt{neo\_hookean\_abaqus} \\
+  \texttt{UVARM.for}           & \text{post-processing routine for stress visualisation} \\
+  \texttt{Brick\_post.blc}     & \text{common block declaration shared by all routines}
+\end{array}
+\end{equation*}
+The order of the \texttt{INCLUDE} statements at the top of
+\texttt{main.for} controls compilation. The material laws file
+is included first. The element file comes second, and the
+post-processing file comes last. All Fortran sources are then
+compiled in this single translation unit, so Abaqus is given
+only \texttt{main.for} as the user subroutine path. The node
+coordinates and the element connectivity are kept in separate
+include decks. They are pulled into the input file by
+\texttt{*INCLUDE} statements.
+
+\subsection{Abaqus UEL Interface}\label{app:uel-iface}
+
+Abaqus calls \texttt{UEL} once per element per iteration. The
+subroutine signature is fixed by the host code. The variables that
+the implementation actually reads or writes are
+\begin{equation*}
+\begin{array}{ll}
+  \texttt{COORDS(MCRD,NNODE)} & \text{reference nodal coordinates } \bX_a,\ a=1,\dots,8 \\
+  \texttt{U(NDOFEL)}          & \text{current nodal displacement vector } \bu_a \\
+  \texttt{PROPS(NPROPS)}      & \text{floating-point properties: } \mu,\ \lambda,\ \dots \\
+  \texttt{JPROPS(NJPROP)}     & \text{integer properties: material identifier} \\
+  \texttt{LFLAGS(*)}          & \text{flags controlling what to assemble} \\
+  \texttt{RHS(MLVARX,*)}      & \text{output: } -\bT^{\,e}\ \text{(internal force, negated)} \\
+  \texttt{AMATRX(NDOFEL,NDOFEL)} & \text{output: } \bK^{\,e}\ \text{(element tangent stiffness)}
+\end{array}
+\end{equation*}
+The current nodal positions are recovered as
+$\bx_a = \bX_a + \bu_a$ and stored in a local array
+\texttt{Xcur(3,8)}. The reference coordinates are copied into
+\texttt{Xref(3,8)}. Both arrays are then passed to
+\texttt{elem\_calc}, which returns the element internal force
+vector \texttt{fe(24)} and the element tangent stiffness
+\texttt{ke(24,24)}.
+
+The flag \texttt{LFLAGS(3)} tells the subroutine which
+quantities the host solver wants. The implementation honours
+three values. \texttt{LFLAGS(3) = 1} requests both the residual
+and the tangent. This is the standard Newton step.
+\texttt{LFLAGS(3) = 2} requests the tangent only, which Abaqus
+uses during stiffness updates. \texttt{LFLAGS(3) = 5} requests
+the residual only, which is used in some implicit dynamics
+paths. The output array \texttt{RHS} is filled with
+$-\bT^{\,e}$, not $\bT^{\,e}$. This sign convention follows
+the Abaqus rule that \texttt{RHS} is the right-hand side of
+$\bK^{\,e}\bu = \mathit{RHS}$.
+
+\subsection{Common Block and Field Output Strategy}\label{app:common}
+
+Abaqus has no direct way to plot a Gauss-point field returned
+by a user element. The reason is that the host code has no
+built-in knowledge of what a user element actually stores. The
+standard workaround is the \emph{shadow element} strategy,
+sometimes also called the \emph{overlay} strategy. A second
+mesh of low-stiffness built-in C3D8 elements is laid on top of
+the user-element mesh, sharing the same nodes. The Cauchy
+stress computed at every Gauss point of the user element is
+written into a common block. Then Abaqus calls the user routine
+\texttt{UVARM} on each shadow element. \texttt{UVARM} reads
+back the same values from the common block. So the Gauss-point
+stress field of the user element appears as a regular UVARM
+output, ready for contour plotting.
+
+The common block lives in \texttt{Brick\_post.blc}:
+\begin{verbatim}
+       integer maxel
+       parameter(maxel=250000)
+       real*8 Brick_stress(maxel,8,6)
+       integer nbel
+       COMMON/Brick_post/Brick_stress, nbel
+\end{verbatim}
+The first dimension indexes the user element by its offset from
+the shadow numbering. The second indexes the eight Gauss points.
+The third holds the six independent Cauchy stress components in
+Voigt order $(11,22,33,12,13,23)$. The integer \texttt{nbel} is
+the number of shadow C3D8 elements; for the verification mesh it
+equals $3\,680$.
+
+Inside \texttt{elem\_calc}, after the Cauchy stress is computed
+through the material law, the Voigt-ordered components are written
+to the common block:
+\begin{equation*}
+  \texttt{Brick\_stress(JELEM-nbel,\,igp,\,p) = sigma(ii,jj)},
+\end{equation*}
+where \texttt{JELEM} is the user-element identifier (numbered
+$3681$ to $7360$ in the verification mesh), \texttt{igp} is the
+Gauss-point index, and \texttt{p} is the Voigt index returned by
+\texttt{voigt\_ij}. The shadow element with identifier
+\texttt{JELEM-nbel} occupies the same physical region.
+
+The companion routine \texttt{UVARM} is called by Abaqus once per
+shadow element, per Gauss point, per increment. It reads the
+matching entry of \texttt{Brick\_stress} and copies it into the
+output array \texttt{UVAR}:
+\begin{equation*}
+  \texttt{UVAR(p) = Brick\_stress(NOEL,\,NPT,\,p)},
+  \qquad p = 1,\dots,6.
+\end{equation*}
+The shadow elements are assigned a near-zero Young's modulus
+($E = 10^{-16}$), so they contribute no measurable stiffness to
+the global system. The UVARM field plotted on the shadow mesh
+is therefore the true Cauchy stress field of the user element.
+This shadow-element trick is standard practice when working with
+user elements.
+
+\subsection{Abaqus Neo-Hookean Material Model}\label{app:abq-nh}
+
+The Abaqus built-in keyword \texttt{*Hyperelastic, neo~hooke} uses
+a deviatoric--volumetric split of the strain energy. The form is
+\begin{equation}
+  \Psi(\bF) \;=\;
+  C_{10}\bigl(\bar{I}_1 - 3\bigr)
+  \,+\, \frac{1}{D_1}\,(J - 1)^2,
+  \label{eq:abq-psi}
+\end{equation}
+where $\bar{I}_1 = J^{-2/3}\,\tr\bb$ is the modified first
+invariant, evaluated on the isochoric part
+$\bar{\bF} = J^{-1/3}\bF$ of the deformation gradient. The
+parameters are related to the Lam\'e constants by
+\begin{equation}
+  C_{10} \;=\; \tfrac{1}{2}\mu,
+  \qquad
+  D_1 \;=\; \frac{2}{\kappa},
+  \qquad
+  \kappa \;=\; \lambda + \tfrac{2}{3}\mu.
+  \label{eq:abq-params-app}
+\end{equation}
+This split form differs from the Simo--Ciarlet form
+$\Psi = \tfrac{\mu}{2}(I_1-3)-\mu\ln J+\tfrac{\lambda}{2}(\ln J)^2$
+of Section~\ref{sec:hyper}. The two energies share the same
+small-strain limit. They also share the same volumetric--isochoric
+decomposition at $J=1$. They differ only at finite volumetric
+strain. The verification therefore compares like with like. The
+user element evaluates the same form as the Abaqus built-in.
+
+The Cauchy stress for Equation~\eqref{eq:abq-psi} follows from
+the standard hyperelastic relation
+$\bsig = \tfrac{2}{J}\bF\,\partial\Psi/\partial\bC\,\bF^T$. The
+chain rule for the modified invariant is then applied. The
+result is
+\begin{equation}
+  \bsig
+  \;=\; \frac{2 C_{10}}{J}\,\Bigl(\bar{\bb} - \tfrac{1}{3}\tr\bar{\bb}\,\bI\Bigr)
+  \,+\, \kappa(J - 1)\,\bI,
+  \qquad
+  \bar{\bb} \;=\; J^{-2/3}\,\bb.
+  \label{eq:abq-sigma}
+\end{equation}
+The first bracket is the deviatoric Kirchhoff stress divided by
+$J$. The modified left Cauchy--Green tensor $\bar{\bb}$ replaces
+$\bb$ there. The second term is a pure pressure proportional to
+$J-1$. The Cauchy stress vanishes at the reference state
+$\bF=\bI$, where $J=1$, $\bar{\bb}=\bI$, and $\tr\bar{\bb}=3$.
+
+The spatial tangent moduli $c_{ijkl}$ associated with
+Equation~\eqref{eq:abq-psi} are obtained by differentiating
+Equation~\eqref{eq:abq-sigma}. The result, in component form, is
+\begin{align}
+  c_{ijkl}
+  &\;=\; -\tfrac{2}{3}\,\frac{2C_{10}}{J}
+        \bigl(\bar{b}_{ij}\delta_{kl} + \delta_{ij}\bar{b}_{kl}\bigr)
+        + \tfrac{2}{9}\,\frac{2C_{10}}{J}\,\tr\bar{\bb}\,\delta_{ij}\delta_{kl} \notag\\
+  &\quad + \tfrac{1}{3}\,\frac{2C_{10}}{J}\,\tr\bar{\bb}\,
+          \bigl(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk}\bigr) \notag\\
+  &\quad + \kappa(2J - 1)\,\delta_{ij}\delta_{kl}
+        - \kappa(J - 1)\bigl(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk}\bigr).
+  \label{eq:abq-c}
+\end{align}
+The first three terms are the deviatoric contribution. The last
+two are the volumetric contribution. The structure is the spatial
+counterpart of Bonet--Wood Equation~$6.55$. The implementation in
+\texttt{neo\_hookean\_abaqus} evaluates Equations~\eqref{eq:abq-sigma}
+and~\eqref{eq:abq-c} component by component. The code uses the
+abbreviation $\mathit{kap}=2C_{10}/J=\mu/J$ for the recurring
+prefactor.
+
+\subsubsection*{Push-forward of the Material Tangent}
+
+The St.~Venant--Kirchhoff routine \texttt{st\_venant} (material
+identifier $2$) follows a different path. It first evaluates the
+second Piola--Kirchhoff stress and the material tangent in the
+reference configuration. It then \emph{pushes them forward} to
+the current configuration through the Piola transformation
+\begin{align}
+  c_{ijkl}
+  &\;=\; \frac{1}{J}\,
+        F_{iI}\,F_{jJ}\,
+        C_{IJKL}\,
+        F_{kK}\,F_{lL}, \notag\\
+  C_{IJKL}
+  &\;=\; \lambda\,\delta_{IJ}\delta_{KL}
+        + \mu(\delta_{IK}\delta_{JL} + \delta_{IL}\delta_{JK}),
+  \label{eq:push-forward}
+\end{align}
+This is the four-leg generalisation of the two-leg push-forward
+$\bsig=J^{-1}\bF\bS\bF^T$. The expression is the source of the
+four nested $3$-loops in \texttt{st\_venant} that fill the
+spatial tangent array. The Neo-Hookean routine avoids this cost.
+It computes $c_{ijkl}$ directly in spatial form through
+Equation~\eqref{eq:nh-c}, as recorded in \texttt{neo\_hookean}.
+
+\subsection{Annotated Input File Layout}\label{app:inp-format}
+
+The user element is connected to Abaqus through three input-deck
+constructs. The first registers the new element type:
+\begin{verbatim}
+*User Element, type=U1, nodes=8, coordinates=3,
+               properties=2, i properties=1, variables=1
+\end{verbatim}
+This card declares an eight-node, three-dimensional element. The
+element carries two floating-point properties ($\mu$ and
+$\lambda$), one integer property (the material identifier), and
+one solution-dependent state variable per Gauss point. The
+second card supplies the actual property values:
+\begin{verbatim}
+*UEL property, ELSET=User_brick
+ 76923.077, 115384.615, 3
+\end{verbatim}
+which fills \texttt{PROPS(1)} $= \mu$, \texttt{PROPS(2)} $=
+\lambda$, and \texttt{JPROPS(1)} $= 3$. The third card defines
+the element set:
+\begin{verbatim}
+*Elset, elset=User_brick, generate
+ 3681, 7360, 1
+\end{verbatim}
+so the user-element block occupies element identifiers $3681$ to
+$7360$. The identifiers $1$ to $3680$ are reserved for the
+shadow C3D8 mesh that drives the UVARM output of
+Appendix~\ref{app:common}. The shadow elements are made
+effectively inactive by a dummy material:
+\begin{verbatim}
+*Material, name=Material-1
+*Elastic
+ 1e-16, 0.0
+*User Output Variables
+ 6,
+\end{verbatim}
+This assigns a Young's modulus of $10^{-16}$ to the shadow mesh.
+It also reserves six \texttt{UVARM} slots for the Cauchy stress
+components. The boundary conditions, the step definition, and
+the output requests are then written exactly as for any standard
+Abaqus analysis.
+
+\subsection{Element Calculation Algorithm}\label{app:elem-alg}
+
+The steps performed by \texttt{elem\_calc} at every call are
+collected in Algorithm~\ref{alg:elem-calc}. The inputs are the
+reference and the current nodal coordinates $\bX_a$ and
+$\bx_a$, the Lam\'e constants, and the material identifier. The
+outputs are the element internal force vector
+$\bT^{\,e}\in\mathbb{R}^{24}$ and the element tangent stiffness
+$\bK^{\,e}\in\mathbb{R}^{24\times 24}$.
+
+\begin{algorithm}[H]
+\caption{\texttt{elem\_calc}: element internal force and tangent
+  stiffness for the eight-node hexahedral UEL.}
+\label{alg:elem-calc}
+\begin{algorithmic}[1]
+\small
+
+\Require $\bX_a$, $\bx_a$ ($a = 1,\dots,8$),\;
+  $\mu$, $\lambda$,\; \texttt{MATID} $\in \{1,2,3\}$
+\Ensure $\bT^{\,e}\in\mathbb{R}^{24}$,\;
+  $\bK^{\,e}\in\mathbb{R}^{24\times 24}$
+
+\State $\bT^{\,e}\leftarrow\bzero$;\quad $\bK^{\,e}\leftarrow\bzero$
+  \cgray{initialise outputs}
+\State Retrieve Gauss points $\boldsymbol\xi_g$ and weights $w_g$
+  \cgray{$2{\times}2{\times}2$ rule, Eq.~\eqref{eq:gauss}}
+
+\For{$g \leftarrow 1,\,2,\,\dots,\,8$}
+  \Comment{Gauss-point loop}
+
+  \State Compute $\nabla_\xi N_a(\boldsymbol\xi_g)$ for $a=1,\dots,8$
+    \cgreen{shape-function natural gradients}
+
+  \State $\bm{J}_0 \leftarrow \sum_{a=1}^{8} \bX_a \otimes \nabla_\xi N_a$;\quad
+         $\det\bm{J}_0$;\quad $\bm{J}_0^{-1}$
+    \cgreen{reference Jacobian, Eq.~\eqref{eq:hex-jac0}}
+
+  \State $\nabla_0 N_a \leftarrow \bm{J}_0^{-T}\nabla_\xi N_a$
+    \cgreen{material gradients, Eq.~\eqref{eq:hex-jac0}}
+
+  \State $\bF \leftarrow \sum_{a=1}^{8} \bx_a\otimes\nabla_0 N_a$;\quad
+         $J \leftarrow \det\bF$;\quad $\bF^{-1}$
+    \cgreen{deformation gradient, Eq.~\eqref{eq:hex-F}}
+
+  \State $\nabla N_a \leftarrow \bF^{-T}\nabla_0 N_a$
+    \cgreen{spatial gradients, Eq.~\eqref{eq:hex-jacx}}
+
+  \If{\texttt{MATID} $= 1$}
+    \State $\bb \leftarrow \bF\bF^T$;\;
+           call \texttt{neo\_hookean}$(\mu,\lambda,J,\bb)
+           \!\to\!(\bsig,c_{ijkl})$
+      \cblue{spatial form, Eqs.~\eqref{eq:nh-sigma-tensor},~\eqref{eq:nh-c}}
+  \ElsIf{\texttt{MATID} $= 2$}
+    \State call \texttt{st\_venant}$(\mu,\lambda,\bF,J)
+           \!\to\!(\bsig,c_{ijkl})$
+      \cblue{push-forward, Eq.~\eqref{eq:push-forward}}
+  \ElsIf{\texttt{MATID} $= 3$}
+    \State $\bb \leftarrow \bF\bF^T$;\;
+           call \texttt{neo\_hookean\_abaqus}$(\mu,\lambda,J,\bb)
+           \!\to\!(\bsig,c_{ijkl})$
+      \cblue{Abaqus form, Eqs.~\eqref{eq:abq-sigma},~\eqref{eq:abq-c}}
+  \EndIf
+
+  \State Store $\bsig$ in
+    \texttt{Brick\_stress(JELEM$-$nbel,\,$g$,\,$p$)}
+    \cgray{post-processing, Appendix~\ref{app:common}}
+
+  \State Pack $\bsig\to\underline{\bsig}$;\;
+         pack $c_{ijkl}\to\bD$
+    \cgray{Voigt conversion, Eq.~\eqref{eq:Dmat}}
+
+  \State Build $\bB_a$ from $\nabla N_a$ for $a=1,\dots,8$
+    \cgreen{strain--displacement matrix, Eq.~\eqref{eq:Ba}}
+
+  \State $dv \leftarrow w_g\,(\det\bm{J}_0)\,J$
+    \cgreen{spatial volume element}
+
+  \State $\bT_a^{\,e}\;\mathrel{+}=\;
+    dv\,\bB_a^T\,\underline{\bsig}$
+    \cgreen{internal force, Eq.~\eqref{eq:Tae-voigt}}
+
+  \State $\bK_{c,ab}^{\,e}\;\mathrel{+}=\;
+    dv\,\bB_a^T\,\bD\,\bB_b$
+    \cgreen{constitutive stiffness, Eq.~\eqref{eq:Kc-gauss}}
+
+  \State $\bK_{\sigma,ab}^{\,e}\;\mathrel{+}=\;
+    dv\,(\nabla N_a\!\cdot\!\bsig\,\nabla N_b)\,\bI_3$
+    \cgreen{geometric stiffness, Eq.~\eqref{eq:Ksig-gauss}}
+
+\EndFor
+
+\State \Return $\bT^{\,e}$, $\bK^{\,e} = \bK_c^{\,e} + \bK_\sigma^{\,e}$
+  \cblue{element residual and tangent}
+
+\end{algorithmic}
+\end{algorithm}
+
+The driver subroutine \texttt{UEL} wraps
+Algorithm~\ref{alg:elem-calc} with the Abaqus interface logic.
+It first assembles the current nodal positions
+$\bx_a = \bX_a + \bu_a$ from \texttt{COORDS} and \texttt{U}. It
+then calls \texttt{elem\_calc}. Finally it writes the results
+into \texttt{RHS} and \texttt{AMATRX} according to the
+\texttt{LFLAGS(3)} flag described in
+Appendix~\ref{app:uel-iface}.

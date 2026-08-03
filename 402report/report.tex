@@ -1,0 +1,3460 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools}
+\usepackage{bm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathmorphing}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\numberwithin{equation}{section}
+
+% ---- Colour palette for algorithm comments ---------------------------------
+\definecolor{cBlue}{HTML}{1A6FAA}
+\definecolor{cGreen}{HTML}{2E7D52}
+\definecolor{cGray}{HTML}{6B6B6B}
+\newcommand{\cblue}[1]{\hfill\textcolor{cBlue}{\small$\triangleright$\;#1}}
+\newcommand{\cgreen}[1]{\hfill\textcolor{cGreen}{\small$\triangleright$\;#1}}
+\newcommand{\cgray}[1]{\hfill\textcolor{cGray}{\small$\triangleright$\;#1}}
+\algrenewcommand\algorithmiccomment[1]{%
+  \hfill\textcolor{cBlue}{\small$\triangleright$\;#1}}
+
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\dive}{div}
+\DeclareMathOperator{\curl}{curl}
+
+
+\newcommand{\bF}{\mathbf{F}}
+\newcommand{\bX}{\mathbf{X}}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\bu}{\mathbf{u}}
+\newcommand{\bv}{\mathbf{v}}
+\newcommand{\bA}{\mathbf{A}}
+\newcommand{\bB}{\mathbf{B}}
+\newcommand{\bC}{\mathbf{C}}
+\newcommand{\bD}{\mathbf{D}}
+\newcommand{\bI}{\mathbf{I}}
+\newcommand{\bR}{\mathbf{R}}
+\newcommand{\bU}{\mathbf{U}}
+\newcommand{\bV}{\mathbf{V}}
+\newcommand{\bn}{\mathbf{n}}
+\newcommand{\bd}{\mathbf{d}}
+\newcommand{\bb}{\mathbf{b}}
+\newcommand{\bE}{\mathbf{E}}
+\newcommand{\be}{\mathbf{e}}
+\newcommand{\bS}{\mathbf{S}}
+\newcommand{\bP}{\mathbf{P}}
+\newcommand{\bN}{\mathbf{N}}
+\newcommand{\bQ}{\mathbf{Q}}
+\newcommand{\bff}{\mathbf{f}}
+\newcommand{\btr}{\mathbf{t}}
+\newcommand{\bp}{\mathbf{p}}
+\newcommand{\br}{\mathbf{r}}
+\newcommand{\bphi}{\boldsymbol{\phi}}
+\newcommand{\btau}{\boldsymbol{\tau}}
+\newcommand{\bzero}{\mathbf{0}}
+\newcommand{\bsig}{\boldsymbol{\sigma}}
+\newcommand{\beps}{\boldsymbol{\varepsilon}}
+\newcommand{\bH}{\mathbf{H}}
+\newcommand{\bG}{\mathbf{G}}
+\newcommand{\bK}{\mathbf{K}}
+\newcommand{\bT}{\mathbf{T}}
+\newcommand{\calC}{\mathcal{C}}
+
+\begin{document}
+
+\tableofcontents
+\clearpage
+
+\listoffigures
+\clearpage
+
+\section{Introduction}\label{sec:intro}
+
+Many real engineering problems involve very large deformations. For
+example, a metal sheet is pressed into the shape of a car body part.
+When the press is opened, the sheet bounces back by a few millimetres.
+If the tool is not designed with this back-spring in mind, the final
+shape is wrong. In forging, a soft aluminium block flows many times
+its own thickness to fill the mould. A rubber seal is squeezed between
+two metal parts. A car tyre is flattened by the weight of the car. A
+medical tool presses into soft tissue. In all of these cases the
+motion is large, the strains are large, and the shape of the body
+keeps changing \emph{while} the load is being applied. So the shape on
+which we must write the equilibrium equations is not known before we
+start to solve the problem.
+
+In such cases the classical small-strain rule
+$\bsig = \mathbf{E}\,\beps$ on the original geometry no longer works.
+A simple example, used in many textbooks, shows what goes wrong with
+the linear strain measure when the body rotates a lot. Consider a
+two-dimensional block rotated rigidly by $90^\circ$. The motion is a pure rotation, so the
+body has not deformed in any physical sense. The displacement field of a
+particle at $(X, Y)$ is
+$$
+  u_x \;=\; -X - Y, \qquad u_y \;=\; X - Y,
+$$
+and substitution into the engineering strain
+$\varepsilon_{ij} = \tfrac12 (\partial u_i/\partial X_j + \partial u_j/\partial X_i)$
+yields
+$$
+  \varepsilon_{xx} \;=\; -1, \qquad \varepsilon_{yy} \;=\; -1,
+  \qquad \varepsilon_{xy} \;=\; 0.
+$$
+The formula reports full compression in both directions, even though
+the body has not deformed at all. So we need a different strain
+measure. It must give zero for every rigid motion, and it must still
+make sense when rotations and stretches are large.
+Section~\ref{sec:kinematics} comes back to this block and builds the
+right object, $\bC = \bF^T \bF$.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.0,
+nd/.style={circle,draw=black,fill=white,inner sep=1.5pt},
+axis/.style={->,thick,gray!70!black},
+every node/.style={font=\scriptsize}]
+\begin{scope}[shift={(0,0)}]
+\draw[thick] (0,0) rectangle (1.6,1.2);
+\node[nd] at (0,0)    {}; \node[below left=1pt]  at (0,0)    {$(0,0)$};
+\node[nd] at (1.6,0)  {}; \node[below right=1pt] at (1.6,0)  {$(a,0)$};
+\node[nd] at (1.6,1.2){}; \node[above right=1pt] at (1.6,1.2){$(a,b)$};
+\node[nd] at (0,1.2)  {}; \node[above left=1pt]  at (0,1.2)  {$(0,b)$};
+\node at (0.8,0.6) {\small reference};
+\draw[axis] (-1.2,-0.9) -- (-0.6,-0.9) node[right]{$X$};
+\draw[axis] (-1.2,-0.9) -- (-1.2,-0.3) node[above]{$Y$};
+\end{scope}
+\draw[->,very thick] (2.0,2.6) to[bend left=20]
+node[midway,above=3pt]{$\boldsymbol{\phi}$ : rigid $90^\circ$ rotation} (5.6,2.6);
+\begin{scope}[shift={(6.0,0)}]
+\draw[thick,dashed] (0,0) rectangle (1.2,1.6);
+\node[nd] at (0,0)    {}; \node[below left=1pt]  at (0,0)    {$(-b,0)$};
+\node[nd] at (1.2,0)  {}; \node[below right=1pt] at (1.2,0)  {$(0,0)$};
+\node[nd] at (1.2,1.6){}; \node[above right=1pt] at (1.2,1.6){$(0,a)$};
+\node[nd] at (0,1.6)  {}; \node[above left=1pt]  at (0,1.6)  {$(-b,a)$};
+\node at (0.6,0.8) {\small current};
+\draw[axis] (-1.2,-0.9) -- (-0.6,-0.9) node[right]{$x$};
+\draw[axis] (-1.2,-0.9) -- (-1.2,-0.3) node[above]{$y$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+The theory that handles the deformed shape inside the equilibrium
+equations, and that relates stress to strain in a consistent way under
+large motion, is called nonlinear continuum mechanics. Most of its
+parts were developed before the computer was invented. Cauchy, around
+$1822$, introduced the stress tensor that still carries his name. He
+also gave the local equilibrium equation
+$\dive \bsig + \bff = \bzero$. Green, in $1841$, defined a strain
+measure based on squared lengths. This measure is unchanged under rigid
+rotations, and it is the ancestor of the Green--Lagrange strain
+$\bE = \tfrac12 (\bC - \bI)$ that we use in this report. Piola in the
+$1830$s and Kirchhoff in the $1850$s produced the material versions of
+the Cauchy stress. These stress measures let us write equilibrium in either the reference
+configuration or the current configuration. Mooney ($1940$) and Rivlin ($1948$) wrote the first
+strain-energy functions for rubber, including the compressible
+Neo-Hookean form. Truesdell and his school organised these results
+into the modern theory in the mid-twentieth century. The numerical
+side followed: Argyris, Marcal, and the Swansea group developed the
+first finite-strain finite element formulations in the $1960$s and
+$70$s.
+
+This report covers both the theory of finite-strain solid mechanics
+and its implementation as a user element (UEL) for Abaqus. The two
+halves are meant to be read together. The theory shows where every
+term in the element comes from, and the implementation shows what
+each term costs to evaluate at every Gauss point. The element
+itself is an eight-node hexahedron with a compressible Neo-Hookean
+material law, written in Fortran. It is verified against the
+built-in Abaqus C3D8 element on a three-dimensional block-with-hole
+biaxial test, which is the standard first check for a new
+finite-strain element.
+
+The presentation follows the same order as the code path inside
+the element. First we set up finite-deformation kinematics,
+because every other quantity in the formulation is built from
+$\bF$, $\bC$, and $J$. Then we introduce the stress measures.
+Each of $\bsig$, $\bP$, and $\bS$ appears at a different stage of
+the implementation, and each one is the right object for its own
+task. The equilibrium equations follow, in both their pointwise
+differential form and their integral virtual-work form. The user
+element discretises the virtual-work form. The Neo-Hookean
+constitutive law is then derived as the simplest member of the
+isotropic hyperelastic family, with closed-form expressions for
+both the Cauchy stress and the spatial tangent moduli. Next we
+linearise the internal virtual work. This step produces the
+tangent stiffness matrix that Newton--Raphson needs at every
+iteration. Finally we discretise the resulting expressions on the
+eight-node hexahedron and write down the explicit element-level
+internal force vector and tangent stiffness matrix that the UEL
+returns to Abaqus. Tensor-calculus identities used along the way
+are collected in Appendix~\ref{app:math}.
+
+\section{Nonlinear Continuum Mechanics}\label{sec:ncm}
+
+Continuum mechanics treats matter as a continuous medium. The
+molecular structure of the material is replaced by smooth fields of
+density, displacement, velocity, and stress, all defined at every
+point of the body. Under this continuum assumption, the basic laws of
+physics become partial differential equations on the body. These laws
+are conservation of mass, balance of linear and angular momentum, and
+the laws of thermodynamics. The behaviour of the material itself is
+added through extra equations that relate stress to deformation.
+
+In the linear theory we assume that the deformation is small. The
+reference and current configurations are then almost the same, and
+the strain depends linearly on the displacement gradient. In the
+nonlinear theory we drop both of these assumptions. Equilibrium is
+written on the deformed configuration. The strain may depend on the
+deformation in any frame-indifferent way. This chapter collects the
+kinematic, stress, and equilibrium tools needed by the finite element
+formulation that follows.
+
+\subsection{Kinematics}\label{sec:kinematics}
+
+Before we can talk about stress, energy, or equilibrium, we must
+define the motion of the body. We also need a clear language for
+the geometric quantities that come from this motion. Kinematics
+gives us this language. Its main object is the deformation
+gradient.
+
+Let the body in its undeformed state occupy a region
+$\Omega_0 \subset \mathbb{R}^3$. At the current time $t$ the same body
+occupies the deformed region $\Omega_t$. Each material particle is
+labelled by its reference position $\bX \in \Omega_0$. Its current
+position $\bx$ is given by the deformation map
+\begin{equation}
+  \bx \;=\; \bphi(\bX, t).
+  \label{eq:phi}
+\end{equation}
+For fixed $t$, Equation~\eqref{eq:phi} is a one-to-one map between
+$\Omega_0$ and $\Omega_t$. For fixed $\bX$, it traces the trajectory
+of one particle. In linear analysis the displacement $\bu = \bx - \bX$ is assumed
+small. The two configurations are then almost the same. Here
+$\bx$ can be far from $\bX$, so we must carry both configurations
+at the same time. Capital letters $\bX$, $\bN$, $\bE$, $\bS$
+refer to objects on $\Omega_0$. Lowercase letters $\bx$, $\bn$,
+$\bb$, $\bsig$ refer to objects on $\Omega_t$. The two
+configurations and the map between them are shown in
+Figure~\ref{fig:def-map}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/def-map.pdf}
+  \caption[The deformation map between the reference and current configurations.]{The deformation map $\bphi$ carries the reference configuration
+  $\Omega_0$ to the current configuration $\Omega_t$. A material particle
+  at $\bX$ is mapped to its current position $\bx = \bphi(\bX, t)$, and an
+  infinitesimal material fibre $d\bX$ at $\bX$ is mapped to $d\bx = \bF\, d\bX$
+  at $\bx$.}
+  \label{fig:def-map}
+\end{figure}
+
+
+\subsubsection{The Deformation Gradient}
+
+Differentiating Equation~\eqref{eq:phi} with respect to the reference
+position gives the deformation gradient,
+\begin{equation}
+  \bF \;=\; \frac{\partial \bphi}{\partial \bX},
+  \qquad
+  F_{iJ} \;=\; \frac{\partial x_i}{\partial X_J},
+  \label{eq:F-def}
+\end{equation}
+which is the main object of finite-strain kinematics. It acts on a
+small material fibre $d\bX$ at the point $\bX$ and gives the
+corresponding fibre $d\bx$ in the current configuration,
+\begin{equation}
+  d\bx \;=\; \bF\, d\bX.
+  \label{eq:dx}
+\end{equation}
+In $F_{iJ}$, the index $i$ is spatial and $J$ is material,
+making $\bF$ a two-point tensor. Its determinant,
+\begin{equation}
+  J \;=\; \det \bF,
+  \label{eq:J-def}
+\end{equation}
+gives the local volume ratio $dv = J\,dV$, so $J > 0$
+must hold to prevent material self-overlap.
+
+\subsubsection{The Cauchy--Green Tensors}
+
+The deformation gradient contains both stretch and rotation. A good strain
+measure should depend on stretch, not on rigid rotation. To find one, we look at how
+the dot product of two material fibres changes during the motion. Let
+$d\bX_1$ and $d\bX_2$ be two reference fibres, and let
+$d\bx_a = \bF\, d\bX_a$ be their current images. Substituting
+Equation~\eqref{eq:dx} into the spatial dot product gives
+\begin{equation}
+  d\bx_1 \cdot d\bx_2
+  \;=\; (\bF\, d\bX_1) \cdot (\bF\, d\bX_2)
+  \;=\; d\bX_1 \cdot (\bF^T \bF)\, d\bX_2,
+  \label{eq:dotprod}
+\end{equation}
+so the whole effect of the deformation on lengths and angles is
+carried by the right Cauchy--Green tensor (see
+Figure~\ref{fig:cauchy-green}),
+\begin{equation}
+  \bC \;=\; \bF^T \bF,
+  \qquad
+  C_{IJ} \;=\; F_{kI}\, F_{kJ}.
+  \label{eq:C-def}
+\end{equation}
+The tensor $\bC$ is symmetric and positive definite. It is written
+completely in the reference configuration. For any rigid motion $\bF = \bR$ with
+$\bR^T \bR = \bI$ we get $\bC = \bI$. So $\bC$ stays at the identity
+whenever the deformation is a pure rotation. This is exactly the
+property that the engineering strain failed to satisfy in the rotated
+block of Section~\ref{sec:intro}. The Green--Lagrange strain tensor
+is built from $\bC$ as
+\begin{equation}
+  \bE \;=\; \tfrac{1}{2} (\bC - \bI),
+  \label{eq:E-def}
+\end{equation}
+or in components $E_{IJ} = \tfrac{1}{2}(F_{kI}F_{kJ}-\delta_{IJ})$.
+This is the natural finite-strain measure on the material side.
+Since $\bC$ is symmetric, $E_{IJ} = E_{JI}$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/cauchy-green.pdf}
+  \caption[Fibre lengths and angles measured by the right Cauchy--Green tensor.]{Two reference fibres $d\bX_1$ and $d\bX_2$ at the particle
+  $\bX$, with their initial lengths $|d\bX_a|$ and angle $\Theta$, are
+  mapped by $\bF$ to the current fibres $d\bx_1$ and $d\bx_2$ at $\bx$,
+  with new lengths $|d\bx_a|$ and angle $\theta$. Both lengths and the
+  enclosed angle are recovered from the right Cauchy--Green tensor through
+  Equation~\eqref{eq:dotprod}.}
+  \label{fig:cauchy-green}
+\end{figure}
+
+A similar construction on the spatial side, where we express the dot
+product of material fibres through their pull-back, gives the left
+Cauchy--Green tensor
+\begin{equation}
+  \bb \;=\; \bF\, \bF^T,
+  \qquad
+  b_{ij} \;=\; F_{iK}\, F_{jK}.
+  \label{eq:b-def}
+\end{equation}
+The tensor $\bb$ is the natural strain object on the spatial side. It
+will come back later in the Cauchy stress of the Neo-Hookean model.
+
+The Green--Lagrange strain $\bE$ is written on the reference
+configuration. We can also write a strain on the current configuration.
+This is called the \emph{Almansi} strain tensor, denoted $\be$. We
+build it the same way as $\bE$, but starting from $d\bx$ instead of
+$d\bX$. The change of squared length is
+\begin{equation}
+  dl^2 - dL^2
+  \;=\; d\bx \cdot d\bx - d\bX \cdot d\bX.
+  \label{eq:e-start}
+\end{equation}
+We use $d\bX = \bF^{-1} d\bx$ to rewrite the second term in the current
+frame,
+\begin{equation}
+  d\bX \cdot d\bX
+  \;=\; (\bF^{-1} d\bx) \cdot (\bF^{-1} d\bx)
+  \;=\; d\bx \cdot \bF^{-T} \bF^{-1}\, d\bx.
+  \label{eq:e-pull}
+\end{equation}
+Putting Equation~\eqref{eq:e-pull} back into
+Equation~\eqref{eq:e-start} gives
+\begin{equation}
+  dl^2 - dL^2
+  \;=\; d\bx \cdot \bigl(\bI - \bF^{-T} \bF^{-1}\bigr) d\bx
+  \;=\; 2\, d\bx \cdot \be\, d\bx,
+  \label{eq:e-derive}
+\end{equation}
+so the Almansi strain is
+\begin{equation}
+  \be \;=\; \tfrac{1}{2}\bigl(\bI - \bb^{-1}\bigr),
+  \qquad
+  e_{ij} \;=\; \tfrac{1}{2}\bigl(\delta_{ij} - b^{-1}_{ij}\bigr),
+  \label{eq:e-def}
+\end{equation}
+because $\bF^{-T} \bF^{-1} = (\bF\, \bF^T)^{-1} = \bb^{-1}$. The tensor
+$\be$ is the spatial twin of $\bE$, and the two are related by a
+push-forward through $\bF^{-T}$. Substituting
+$\bE = \tfrac{1}{2}(\bF^T \bF - \bI)$ from Equation~\eqref{eq:E-def}
+into $\bF^{-T} \bE\, \bF^{-1}$ gives
+\begin{equation}
+  \bF^{-T}\, \bE\, \bF^{-1}
+  \;=\; \tfrac{1}{2}\, \bF^{-T}\bigl(\bF^T \bF - \bI\bigr)\bF^{-1}
+  \;=\; \tfrac{1}{2}\bigl(\bI - \bF^{-T} \bF^{-1}\bigr)
+  \;=\; \tfrac{1}{2}\bigl(\bI - \bb^{-1}\bigr)
+  \;=\; \be,
+  \label{eq:e-pushforward}
+\end{equation}
+where the first product collapses through
+$\bF^{-T} \bF^T \bF\, \bF^{-1} = \bI$ and the second through
+$\bF^{-T} \bF^{-1} = \bb^{-1}$. In index notation,
+$e_{ij} = (F^{-1})_{Ii}\, E_{IJ}\, (F^{-1})_{Jj}$. So $\bE$ and $\be$
+carry the same physical content; one lives on $\Omega_0$, the other
+on $\Omega_t$.
+
+\subsubsection{Polar Decomposition}
+
+There is an intuitive picture for $\bF$. We can think of it as a
+stretch followed by a rotation, or as a rotation followed by a
+stretch. The polar decomposition theorem makes this picture precise.
+Every $\bF$ with $J > 0$ has the unique factorisation
+\begin{equation}
+  \bF \;=\; \bR\, \bU \;=\; \bV\, \bR,
+  \label{eq:polar}
+\end{equation}
+where $\bR$ is a proper rotation, that is $\bR^T \bR = \bI$ and
+$\det \bR = +1$. The tensors $\bU$ and $\bV$ are symmetric positive
+definite. They are given by $\bU = \sqrt{\bC}$ and $\bV = \sqrt{\bb}$.
+We can explain why this factorisation exists and why it is unique in three steps. First, $\bC$ is symmetric and positive definite. So its unique
+symmetric positive-definite square root $\bU = \bC^{1/2}$ is well
+defined through the spectral decomposition in
+Appendix~\ref{sec:spectral}. Second, define $\bR := \bF\, \bU^{-1}$.
+The orthogonality of $\bR$ follows from
+\begin{equation}
+  \bR^T \bR
+  \;=\; \bU^{-T} \bF^T \bF\, \bU^{-1}
+  \;=\; \bU^{-1}\, \bU^2\, \bU^{-1}
+  \;=\; \bI,
+  \label{eq:polar-RtR}
+\end{equation}
+and $\det \bR = \det \bF / \det \bU > 0$, so $\bR$ is a proper
+rotation. Third, define $\bV := \bR\, \bU\, \bR^T$. By construction
+$\bV$ is symmetric and positive definite. Also
+$\bV \bR = \bR\, \bU\, \bR^T \bR = \bR\, \bU = \bF$, which gives the
+second factorisation $\bF = \bV\, \bR$. Finally,
+\begin{equation}
+  \bV^2
+  \;=\; \bR\, \bU\, \bR^T\, \bR\, \bU\, \bR^T
+  \;=\; \bR\, \bU^2\, \bR^T
+  \;=\; \bR\, \bC\, \bR^T
+  \;=\; \bF\, \bF^T
+  \;=\; \bb,
+  \label{eq:polar-V2}
+\end{equation}
+which agrees with $\bV = \bb^{1/2}$. The two equivalent paths from
+Equation~\eqref{eq:polar}, stretch-then-rotate and rotate-then-stretch,
+are sketched in Figure~\ref{fig:polar}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/polar.pdf}
+  \caption[Polar decomposition of the deformation gradient.]{Polar decomposition of the deformation gradient. The reference
+  block (left) is mapped to the current block (right) by $\bF$. The same
+  end state is reached either by first stretching with $\bU$ and then
+  rotating with $\bR$ (upper path, $\bF = \bR\bU$), or by first rotating
+  with $\bR$ and then stretching with $\bV$ (lower path,
+  $\bF = \bV\bR$).}
+  \label{fig:polar}
+\end{figure}
+Combining Equation~\eqref{eq:polar} with the definition
+$\bC = \bF^T \bF$ shows that the rotation $\bR$ drops out, and we are
+left with $\bC = \bU^2$. Our implementation does not compute $\bR$,
+$\bU$, or $\bV$ on their own. Still, the polar decomposition
+explains why $\bC$ is the correct strain measure. The product
+$\bF^T \bF$ removes the rotation automatically.
+
+\subsubsection{Volume Change}
+
+Lengths and angles have been covered. Volumes change
+too. For some materials the volume part and the shape part behave very
+differently. Rubber is a good example: it can be twisted and stretched
+easily, but it strongly resists any change of volume. To handle this
+in a clean way, we split the deformation gradient into a volume part
+and a shape part. The volume part is controlled by the Jacobian.
+
+The Jacobian $J = \det \bF$ already appeared in
+Equation~\eqref{eq:J-def}. Using the polar decomposition we wrote
+$\bU = \sum_a \lambda_a\, \bN_a \otimes \bN_a$, so that
+$\det \bF = \det(\bR \bU) = \det \bU$. Since $\bU$ is diagonal in its
+own basis, its determinant is the product of its eigenvalues. This gives
+\begin{equation}
+  J \;=\; \lambda_1\, \lambda_2\, \lambda_3.
+  \label{eq:J-stretches}
+\end{equation}
+So $J$ is just the product of the principal stretches. We read it as
+follows: $J = 1$ is incompressible, $J > 1$ means the material expands
+locally, and $0 < J < 1$ means it compresses. The condition $J > 0$ is
+mandatory: it says the material does not pass through itself.
+
+To split shape from volume, define
+\begin{equation}
+  \bar{\bF} \;=\; J^{-1/3}\, \bF,
+  \qquad \det \bar{\bF} \;=\; 1.
+  \label{eq:Fbar}
+\end{equation}
+The factor $J^{-1/3}$ removes the volume part of the deformation. So
+$\bar{\bF}$ keeps only the shape change. Similarly $\bar{\bC} = J^{-2/3}\, \bC$. We will
+use this split directly in the Neo-Hookean energy later.
+
+\subsubsection{Velocity and Velocity Gradient}
+
+So far we only looked at one frozen instant of the motion. But the
+motion changes in time, so we also need rates. There are two reasons
+to care about rates here. First, our solver uses Newton--Raphson
+iterations, and each iteration is a small step in time. So
+quantities like $\dot{\bF}$ and $\dot{\bE}$ show up naturally. Second,
+the idea of \emph{objectivity}, which we will need to make sure our
+stress law is physically correct, is easiest to write down in terms of
+rates. The velocity and the velocity gradient are introduced next.
+
+The motion $\bphi(\bX, t)$ defines the material velocity
+\begin{equation}
+  \bv(\bX, t) \;=\; \frac{\partial \bphi}{\partial t}(\bX, t),
+  \label{eq:vel}
+\end{equation}
+which is the rate of change of the position of the particle labelled
+$\bX$. We can also write the same field in the spatial description,
+$\bv(\bx, t) = \bv(\bphi^{-1}(\bx, t), t)$. Then we can take its
+spatial gradient. The result is the spatial velocity gradient
+\begin{equation}
+  \bm{l} \;=\; \frac{\partial \bv}{\partial \bx},
+  \qquad l_{ij} \;=\; \frac{\partial v_i}{\partial x_j}.
+  \label{eq:l-def}
+\end{equation}
+Differentiating the deformation gradient
+$F_{iJ} = \partial x_i / \partial X_J$ from Equation~\eqref{eq:F-def}
+with respect to time at fixed $\bX$ gives
+\begin{equation}
+  \dot{F}_{iJ}
+  \;=\; \frac{\partial}{\partial t}\!\left( \frac{\partial x_i}{\partial X_J} \right)
+  \;=\; \frac{\partial}{\partial X_J}\!\left( \frac{\partial x_i}{\partial t} \right)
+  \;=\; \frac{\partial v_i}{\partial X_J},
+  \label{eq:Fdot-step1}
+\end{equation}
+where we have swapped the order of the two partial derivatives,
+because $\bphi$ is smooth. Now we apply the chain rule to the right
+side of Equation~\eqref{eq:Fdot-step1}. This converts the material
+gradient of $\bv$ into a spatial gradient,
+\begin{equation}
+  \frac{\partial v_i}{\partial X_J}
+  \;=\; \frac{\partial v_i}{\partial x_k}\,\frac{\partial x_k}{\partial X_J}
+  \;=\; l_{ik}\, F_{kJ},
+  \label{eq:Fdot-step2}
+\end{equation}
+where the last equality has used Equation~\eqref{eq:l-def} for $l_{ik}$
+and Equation~\eqref{eq:F-def} for $F_{kJ}$. Combining
+Equations~\eqref{eq:Fdot-step1} and~\eqref{eq:Fdot-step2} gives
+\begin{equation}
+  \dot{F}_{iJ} \;=\; l_{ik}\, F_{kJ},
+  \qquad \text{or, in direct form,} \qquad
+  \dot{\bF} \;=\; \bm{l}\, \bF.
+  \label{eq:Fdot}
+\end{equation}
+Right-multiplying Equation~\eqref{eq:Fdot} by $\bF^{-1}$ gives the
+inverse relation
+\begin{equation}
+  \bm{l} \;=\; \dot{\bF}\, \bF^{-1},
+  \qquad l_{ij} \;=\; \dot{F}_{iK}\, (F^{-1})_{Kj}.
+  \label{eq:l-from-F}
+\end{equation}
+A useful companion identity is the rate of $\bF^{-1}$. Differentiating
+$\bF\, \bF^{-1} = \bI$ in time gives
+$\dot{\bF}\, \bF^{-1} + \bF\, (\bF^{-1})^{\cdot} = \mathbf{0}$, so that
+\begin{equation}
+  (\bF^{-1})^{\cdot}
+  \;=\; -\bF^{-1}\, \dot{\bF}\, \bF^{-1}
+  \;=\; -\bF^{-1}\, \bm{l},
+  \qquad
+  \bigl(\dot{F^{-1}}\bigr)_{Ii}
+  \;=\; -(F^{-1})_{Ik}\, l_{ki},
+  \label{eq:Finv-dot}
+\end{equation}
+where Equation~\eqref{eq:l-from-F} has been used in the second form.
+Equation~\eqref{eq:Finv-dot} comes back whenever a spatial rate is
+pulled back through $\bF^{-1}$. Equations~\eqref{eq:Fdot}
+and~\eqref{eq:l-from-F} are the rate versions of Equation~\eqref{eq:dx}.
+These equations connect the time derivative of the deformation gradient
+to the spatial velocity gradient. So $\bm{l}$
+contains both the local stretching \emph{and} the local rotation rate
+of a material fibre. We separate these two parts in the next
+subsubsection.
+
+\subsubsection{Rate of Deformation and Spin}
+
+The polar decomposition split the deformation gradient itself into a
+stretch and a rotation. A similar split is useful at the rate level.
+We can write the velocity gradient $\bm{l}$ as the sum of two parts.
+One part is the rate at which fibres stretch. The other part is the
+rate at which they rotate as a rigid frame. The first part is the
+rate of deformation $\bd$, the rate version of $\bU$. The second part
+is the spin $\bm{w}$, the rate version of $\bR$. Both will be needed
+when we discuss objectivity. The reason is that only $\bd$, not the
+full velocity gradient, transforms the way an objective spatial
+tensor should.
+
+Every second-order tensor splits uniquely into a symmetric and an
+antisymmetric part. Applying this split to the velocity gradient
+gives the rate of deformation tensor $\bd$ and the spin tensor
+$\bm{w}$,
+\begin{equation}
+  \bm{l} \;=\; \bd + \bm{w},
+  \qquad
+  \bd \;=\; \tfrac{1}{2}(\bm{l} + \bm{l}^T),
+  \qquad
+  \bm{w} \;=\; \tfrac{1}{2}(\bm{l} - \bm{l}^T),
+  \label{eq:l-split}
+\end{equation}
+or, in index form, $d_{ij} = \tfrac{1}{2}(l_{ij} + l_{ji})$ and
+$w_{ij} = \tfrac{1}{2}(l_{ij} - l_{ji})$, with $\bd^T = \bd$ and
+$\bm{w}^T = -\bm{w}$ by construction. To see what $\bd$ means
+physically, we look at how the squared length of a material fibre
+changes in time. Taking the time derivative of
+$dl^2 = d\bx \cdot d\bx$ and using $d\bx = \bF\, d\bX$ from
+Equation~\eqref{eq:dx} gives
+\begin{equation}
+  \frac{d}{dt}(dl^2)
+  \;=\; \frac{d}{dt}\bigl(d\bX \cdot \bF^T \bF\, d\bX\bigr)
+  \;=\; d\bX \cdot \bigl(\dot{\bF}^T \bF + \bF^T \dot{\bF}\bigr) d\bX,
+  \label{eq:rate-step1}
+\end{equation}
+where we treated $d\bX$ as constant in time, because it is a
+reference object. Substituting Equation~\eqref{eq:Fdot},
+$\dot{\bF} = \bm{l}\, \bF$, and its transpose
+$\dot{\bF}^T = \bF^T \bm{l}^T$ into the bracket gives
+\begin{equation}
+  \dot{\bF}^T \bF + \bF^T \dot{\bF}
+  \;=\; \bF^T \bm{l}^T \bF + \bF^T \bm{l}\, \bF
+  \;=\; \bF^T (\bm{l} + \bm{l}^T)\, \bF
+  \;=\; 2\, \bF^T \bd\, \bF,
+  \label{eq:rate-step2}
+\end{equation}
+where the last equality used the symmetric part of $\bm{l}$ from
+Equation~\eqref{eq:l-split}. Inserting Equation~\eqref{eq:rate-step2}
+into Equation~\eqref{eq:rate-step1} and pushing the result forward to
+the spatial frame through $\bF\, d\bX = d\bx$ gives
+\begin{equation}
+  \frac{1}{2}\,\frac{d}{dt}(dl^2)
+  \;=\; d\bX \cdot \bF^T \bd\, \bF\, d\bX
+  \;=\; (\bF\, d\bX) \cdot \bd\, (\bF\, d\bX)
+  \;=\; d\bx \cdot \bd\, d\bx.
+  \label{eq:rate-length}
+\end{equation}
+So $\bd$ vanishes exactly when every material fibre keeps its length,
+that is, on every rigid motion. The other piece $\bm{w}$ carries no
+information about lengths or angles. In the rigid-body case it
+reduces to the angular velocity tensor of the moving frame.
+
+The material version of $\bd$ is the rate of the Green--Lagrange
+strain. Taking the time derivative of $\bE = \tfrac{1}{2}(\bC - \bI)$
+from Equation~\eqref{eq:E-def}, with $\bI$ constant, gives
+\begin{equation}
+  \dot{\bE}
+  \;=\; \tfrac{1}{2}\,\dot{\bC}
+  \;=\; \tfrac{1}{2}\,\frac{d}{dt}(\bF^T \bF)
+  \;=\; \tfrac{1}{2}\bigl(\dot{\bF}^T \bF + \bF^T \dot{\bF}\bigr).
+  \label{eq:Edot-step1}
+\end{equation}
+The bracket on the right of Equation~\eqref{eq:Edot-step1} has already
+been evaluated in Equation~\eqref{eq:rate-step2}. Substituting that
+result gives
+\begin{equation}
+  \dot{\bE} \;=\; \bF^T\, \bd\, \bF,
+  \qquad
+  \dot{E}_{IJ} \;=\; F_{iI}\, d_{ij}\, F_{jJ},
+  \label{eq:Edot}
+\end{equation}
+so that $\dot{\bE}$ is the pull-back of $\bd$ to the reference
+configuration. The rate of the right Cauchy--Green tensor follows
+immediately from $\dot{\bE} = \tfrac{1}{2}\, \dot{\bC}$,
+\begin{equation}
+  \dot{\bC} \;=\; 2\, \bF^T\, \bd\, \bF,
+  \qquad
+  \dot{C}_{IJ} \;=\; 2\, F_{iI}\, d_{ij}\, F_{jJ}.
+  \label{eq:Cdot}
+\end{equation}
+The matching spatial rate is obtained by differentiating
+$\bb = \bF\, \bF^T$ and substituting $\dot{\bF} = \bm{l}\, \bF$ from
+Equation~\eqref{eq:Fdot},
+\begin{equation}
+  \dot{\bb}
+  \;=\; \dot{\bF}\, \bF^T + \bF\, \dot{\bF}^T
+  \;=\; \bm{l}\, \bF\, \bF^T + \bF\, \bF^T \bm{l}^T
+  \;=\; \bm{l}\, \bb + \bb\, \bm{l}^T,
+  \qquad
+  \dot{b}_{ij} \;=\; l_{ik}\, b_{kj} + b_{ik}\, l_{jk}.
+  \label{eq:bdot}
+\end{equation}
+Equation~\eqref{eq:Edot} is the rate identity behind the
+work-conjugacy of the second Piola--Kirchhoff stress with $\dot{\bE}$.
+It comes back in the next section when we introduce stress measures.
+
+Equation~\eqref{eq:Edot} is one of two short formulas that connect
+the spatial rate $\bd$ to material rate quantities. The
+other one uses the Almansi strain
+$\be = \tfrac{1}{2}(\bI - \bb^{-1})$ from Equation~\eqref{eq:e-def}.
+This equation shows that $\bd$ is not simply the material time derivative of
+$\be$, even though both are spatial tensors and both look like strain rates. Pull $\be$ back to the reference configuration through
+$\bF^T \be\, \bF = \tfrac{1}{2}(\bC - \bI) = \bE$, then take the time
+derivative, then push the result forward again. This is the
+\emph{Lie derivative} of $\be$ along the motion,
+\begin{equation}
+  \mathcal{L}_{\bphi}[\bm{g}]
+  \;=\; \bF^{-T}\,\frac{d}{dt}\!\bigl(\bF^T\, \bm{g}\, \bF\bigr) \bF^{-1},
+  \label{eq:lie}
+\end{equation}
+defined for any spatial second-order tensor $\bm{g}$. Setting
+$\bm{g} = \be$, using $\bF^T \be\, \bF = \bE$, and substituting
+$\dot{\bE} = \bF^T \bd\, \bF$ from Equation~\eqref{eq:Edot} reduces
+the right side of Equation~\eqref{eq:lie} to
+$\bF^{-T} \bF^T \bd\, \bF\, \bF^{-1} = \bd$. So
+\begin{equation}
+  \bd \;=\; \mathcal{L}_{\bphi}[\be]
+  \;=\; \bF^{-T}\, \dot{\bE}\, \bF^{-1},
+  \label{eq:lie-d}
+\end{equation}
+So the rate of deformation is the Lie derivative of the Almansi
+strain along the motion, or the push-forward of $\dot{\bE}$. The
+pull-back, time-derivative, and push-forward sequence is shown in
+Figure~\ref{fig:lie}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/lie.pdf}
+  \caption[The Lie derivative of the Almansi strain along the motion.]{The Lie derivative of the spatial strain $\be$ along the
+  motion $\bphi$. The spatial tensor $\be$ is pulled back to the
+  reference configuration as $\bE$, differentiated in time to give
+  $\dot{\bE}$, and pushed forward again to give the rate of deformation
+  $\bd$. The composition $\mathcal{L}_{\bphi}[\be]$ defined in
+  Equation~\eqref{eq:lie} captures this round trip in a single symbol.}
+  \label{fig:lie}
+\end{figure}
+
+\subsubsection*{Spin and the Rate of Rotation}
+
+We said above that the spin $\bm{w}$ describes how the local frame rotates in time. We can make this precise through the polar
+decomposition. From Equations~\eqref{eq:polar} and~\eqref{eq:Fdot},
+the deformation gradient and its time derivative are
+\begin{equation}
+  \bF \;=\; \bR\, \bU,
+  \qquad
+  \dot{\bF} \;=\; \dot{\bR}\, \bU + \bR\, \dot{\bU}.
+  \label{eq:F-polar-rate}
+\end{equation}
+The inverse of $\bF$ is $\bF^{-1} = \bU^{-1}\, \bR^T$, since
+$\bU^{-1}\, \bR^T \bR\, \bU = \bI$. Substituting
+Equation~\eqref{eq:F-polar-rate} and this inverse into the definition
+$\bm{l} = \dot{\bF}\, \bF^{-1}$ gives
+\begin{equation}
+  \bm{l}
+  \;=\; \bigl(\dot{\bR}\, \bU + \bR\, \dot{\bU}\bigr)\, \bU^{-1}\, \bR^T
+  \;=\; \dot{\bR}\, \bR^T \,+\, \bR\, \dot{\bU}\, \bU^{-1}\, \bR^T.
+  \label{eq:l-polar}
+\end{equation}
+The transpose of Equation~\eqref{eq:l-polar} is obtained term by term,
+using the symmetry $\bU = \bU^T$ in the second factor,
+\begin{equation}
+  \bm{l}^T
+  \;=\; \bigl(\dot{\bR}\, \bR^T\bigr)^T + \bigl(\bR\, \dot{\bU}\, \bU^{-1}\, \bR^T\bigr)^T
+  \;=\; \bR\, \dot{\bR}^T + \bR\, \bU^{-1}\, \dot{\bU}\, \bR^T.
+  \label{eq:l-polar-T}
+\end{equation}
+Subtracting Equation~\eqref{eq:l-polar-T} from Equation~\eqref{eq:l-polar}
+and dividing by two gives the spin,
+\begin{equation}
+  \bm{w}
+  \;=\; \tfrac{1}{2}(\bm{l} - \bm{l}^T)
+  \;=\; \tfrac{1}{2}\bigl(\dot{\bR}\, \bR^T - \bR\, \dot{\bR}^T\bigr)
+   + \tfrac{1}{2}\, \bR\bigl(\dot{\bU}\, \bU^{-1} - \bU^{-1}\, \dot{\bU}\bigr)\bR^T.
+  \label{eq:w-polar}
+\end{equation}
+The first bracket simplifies. Differentiating $\bR\, \bR^T = \bI$ in
+time gives $\dot{\bR}\, \bR^T + \bR\, \dot{\bR}^T = \mathbf{0}$. So
+$\bR\, \dot{\bR}^T = -\dot{\bR}\, \bR^T$, and $\dot{\bR}\, \bR^T$ is
+antisymmetric. The first bracket of Equation~\eqref{eq:w-polar} is
+therefore equal to $\dot{\bR}\, \bR^T$, and the spin reduces to
+\begin{equation}
+  \bm{w}
+  \;=\; \dot{\bR}\, \bR^T
+  \,+\, \tfrac{1}{2}\, \bR\bigl(\dot{\bU}\, \bU^{-1} - \bU^{-1}\, \dot{\bU}\bigr)\bR^T.
+  \label{eq:w-Rdot}
+\end{equation}
+Equation~\eqref{eq:w-Rdot} writes the spin as the rotation rate
+$\dot{\bR}\, \bR^T$ of the local frame, plus a correction. The
+extra term depends on how the stretch tensor changes in time. It shows
+that the principal stretch directions may also rotate relative to $\bR$.
+
+The second bracket of Equation~\eqref{eq:w-Rdot} vanishes whenever
+the Lagrangian triad $\{\bN_a\}$ stays constant in time. In that case
+we differentiate $\bU = \sum_a \lambda_a\, \bN_a \otimes \bN_a$
+keeping the $\bN_a$ fixed, which gives
+\begin{equation}
+  \dot{\bU} \;=\; \sum_{a=1}^{3} \dot{\lambda}_a\, \bN_a \otimes \bN_a.
+  \label{eq:Udot-spectral}
+\end{equation}
+The inverse stretch tensor is
+$\bU^{-1} = \sum_a \lambda_a^{-1}\, \bN_a \otimes \bN_a$, so that
+\begin{equation}
+  \dot{\bU}\, \bU^{-1}
+  \;=\; \sum_{a=1}^{3} \dot{\lambda}_a\, \lambda_a^{-1}\, \bN_a \otimes \bN_a
+  \;=\; \bU^{-1}\, \dot{\bU},
+  \label{eq:UU-commute}
+\end{equation}
+where the two products commute because they share the same
+eigenbasis. So the bracket
+$\dot{\bU}\, \bU^{-1} - \bU^{-1}\, \dot{\bU}$ is zero, and
+Equation~\eqref{eq:w-Rdot} simplifies to
+\begin{equation}
+  \bm{w} \;=\; \dot{\bR}\, \bR^T.
+  \label{eq:w-rigid}
+\end{equation}
+A simple example where Equation~\eqref{eq:w-rigid} applies is the
+extension of a cylindrical bar along a fixed axis. The principal
+directions do not rotate, and the spin is just the rotation rate of
+the material frame.
+
+The antisymmetric tensor $\bm{w}$ can also be represented by an
+\emph{angular velocity vector} $\boldsymbol{\omega}$, defined through
+\begin{equation}
+  \omega_1 \;=\; w_{32} \;=\; -w_{23},
+  \qquad
+  \omega_2 \;=\; w_{13} \;=\; -w_{31},
+  \qquad
+  \omega_3 \;=\; w_{21} \;=\; -w_{12},
+  \label{eq:omega-comp}
+\end{equation}
+or, in index notation,
+$\omega_i = -\tfrac{1}{2}\, \epsilon_{ijk}\, w_{jk}$. The action of
+$\bm{w}$ on a vector is then the same as the cross product with
+$\boldsymbol{\omega}$,
+\begin{equation}
+  \bm{w}\, d\bx \;=\; \boldsymbol{\omega} \times d\bx.
+  \label{eq:omega-cross}
+\end{equation}
+In a rigid-body motion we have $\bm{l} = \bm{w}$. The relative
+velocity between two neighbouring particles $p$ and $q$ separated by
+$d\bx$ is then
+\begin{equation}
+  d\bv \;=\; \bm{l}\, d\bx \;=\; \bm{w}\, d\bx \;=\; \boldsymbol{\omega} \times d\bx,
+  \label{eq:rigid-vel}
+\end{equation}
+which is the standard kinematic identity for rigid rotation about the
+axis $\boldsymbol{\omega}$. The geometry is shown in
+Figure~\ref{fig:angvel}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\linewidth]{figures/angvel.pdf}
+  \caption[Angular velocity vector associated with the spin tensor.]{Angular velocity vector $\boldsymbol{\omega}$ associated with
+  the spin tensor $\bm{w}$. For a particle $p$ and a neighbouring
+  particle $q = p + d\bx$ undergoing a rigid rotation, the relative
+  velocity is $d\bv = \boldsymbol{\omega} \times d\bx$, perpendicular
+  to the plane spanned by $\boldsymbol{\omega}$ and $d\bx$.}
+  \label{fig:angvel}
+\end{figure}
+
+A useful rate identity for $\dot{\bE}$ in the principal-axis basis
+follows from the spectral form of $\bC$. Using $\bC = \bU^2$ and
+$\bU = \sum_a \lambda_a\, \bN_a \otimes \bN_a$ gives
+$\bC = \sum_a \lambda_a^2\, \bN_a \otimes \bN_a$, so that
+$\bE = \tfrac{1}{2}(\bC - \bI) = \sum_a \tfrac{1}{2}(\lambda_a^2 - 1)\, \bN_a \otimes \bN_a$.
+We now differentiate in time, allowing the $\bN_a$ to depend on time
+as well. This gives
+\begin{equation}
+  \dot{\bE}
+  \;=\; \sum_{a=1}^{3} \tfrac{1}{2}\,\frac{d \lambda_a^2}{dt}\, \bN_a \otimes \bN_a
+  \,+\, \sum_{a=1}^{3} \tfrac{1}{2}\,\lambda_a^2 \bigl(\dot{\bN}_a \otimes \bN_a + \bN_a \otimes \dot{\bN}_a\bigr).
+  \label{eq:Edot-spectral}
+\end{equation}
+Differentiating the orthonormality
+$\bN_a \cdot \bN_b = \delta_{ab}$ in time gives
+$\dot{\bN}_a \cdot \bN_b = -\dot{\bN}_b \cdot \bN_a$. So the rate of
+change of the Lagrangian triad is controlled by an antisymmetric
+matrix $W_{ab}$ defined through
+\begin{equation}
+  \dot{\bN}_a \;=\; \sum_{b=1}^{3} W_{ab}\, \bN_b,
+  \qquad W_{ab} \;=\; -W_{ba}.
+  \label{eq:Wab}
+\end{equation}
+Substituting Equation~\eqref{eq:Wab} into the second sum of
+Equation~\eqref{eq:Edot-spectral} gives
+\begin{equation}
+  \sum_{a} \tfrac{1}{2}\, \lambda_a^2 \bigl(\dot{\bN}_a \otimes \bN_a + \bN_a \otimes \dot{\bN}_a\bigr)
+  \;=\; \sum_{a, b} \tfrac{1}{2}\, \lambda_a^2\, W_{ab}\bigl(\bN_b \otimes \bN_a + \bN_a \otimes \bN_b\bigr).
+  \label{eq:Wab-step1}
+\end{equation}
+Renaming dummy indices $a \leftrightarrow b$ in the first piece
+and using the antisymmetry $W_{ba} = -W_{ab}$ from
+Equation~\eqref{eq:Wab} converts it into
+$-\sum_{a,b}\tfrac{1}{2}\lambda_b^2 W_{ab}\,\bN_a\otimes\bN_b$.
+Combining the two pieces gives
+\begin{equation}
+  \sum_{a, b} \tfrac{1}{2}\, W_{ab}\bigl(\lambda_a^2 - \lambda_b^2\bigr)\, \bN_a \otimes \bN_b,
+  \label{eq:Wab-step2}
+\end{equation}
+in which the diagonal terms $a = b$ vanish identically through
+$\lambda_a^2 - \lambda_a^2 = 0$. Substituting Equation~\eqref{eq:Wab-step2}
+into Equation~\eqref{eq:Edot-spectral} produces the closed form
+\begin{equation}
+  \dot{\bE}
+  \;=\; \sum_{a=1}^{3} \tfrac{1}{2}\,\frac{d \lambda_a^2}{dt}\, \bN_a \otimes \bN_a
+  \,+\, \sum_{\substack{a,b=1 \\ a \neq b}}^{3} \tfrac{1}{2}\, W_{ab}\bigl(\lambda_a^2 - \lambda_b^2\bigr)\, \bN_a \otimes \bN_b.
+  \label{eq:Edot-W}
+\end{equation}
+The first sum is diagonal. It records the rate of change of the
+principal stretches. The second sum is off-diagonal. It vanishes only
+when the principal directions stay constant, which gives back the
+special case of Equation~\eqref{eq:w-rigid}.
+Equation~\eqref{eq:Edot-W} is used later when we differentiate
+constitutive laws written directly in principal directions. We do
+not need an explicit formula for $W_{ab}$. The off-diagonal
+coefficients are multiplied by $(\lambda_a^2 - \lambda_b^2)$, and
+stress quantities in the same principal frame absorb them.
+
+\subsubsection{Rate of Volume Change and Conservation of Mass}
+
+The Jacobian satisfies a compact rate equation. It is the rate version
+of the identity $dv = J\, dV$. The Jacobi formula in
+Appendix~\ref{sec:tensor-analysis} says that for any invertible
+tensor $\bA(t)$
+\begin{equation}
+  \frac{d}{dt}(\det \bA) \;=\; (\det \bA)\, \bA^{-T} : \dot{\bA}.
+  \label{eq:jacobi}
+\end{equation}
+Setting $\bA = \bF$ in Equation~\eqref{eq:jacobi} and substituting
+$\dot{\bF} = \bm{l}\, \bF$ from Equation~\eqref{eq:Fdot} gives
+\begin{equation}
+  \dot{J}
+  \;=\; J\, \bF^{-T} : \dot{\bF}
+  \;=\; J\, \bF^{-T} : \bm{l}\, \bF.
+  \label{eq:Jdot-step1}
+\end{equation}
+We reduce the right side of Equation~\eqref{eq:Jdot-step1} through
+the identity $\bA : \bB\bC = (\bA \bC^T) : \bB$, which contracts $\bF$
+against $\bF^{-T}$,
+\begin{equation}
+  \bF^{-T} : \bm{l}\, \bF
+  \;=\; (\bF^{-T} \bF^T) : \bm{l}
+  \;=\; \bI : \bm{l}
+  \;=\; \tr \bm{l}.
+  \label{eq:Jdot-step2}
+\end{equation}
+Substituting Equation~\eqref{eq:Jdot-step2} into
+Equation~\eqref{eq:Jdot-step1} gives the result. The trace of an
+antisymmetric tensor is zero, so $\tr \bm{l} = \tr \bd$, and we get
+\begin{equation}
+  \dot{J} \;=\; J\, \tr \bd \;=\; J\, \dive \bv,
+  \label{eq:Jdot}
+\end{equation}
+where the second equality used
+$\tr \bm{l} = l_{ii} = \partial v_i / \partial x_i = \dive \bv$. So an
+isochoric motion can be described in three equivalent ways: $J = 1$,
+$\tr \bd = 0$, or $\dive \bv = 0$. These are the finite-deformation,
+rate, and spatial statements of incompressibility. We can enforce any
+of them in a constitutive formulation, depending on which
+configuration the energy is written in. The volume ratio and its
+rate are shown in Figure~\ref{fig:vol-rate}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/vol-rate.pdf}
+  \caption[Material rate of change of volume.]{Material rate of change of volume. A reference volume
+  element $dV$ at $\bX$ is mapped at time $t$ to $dv = J\, dV$ at
+  $\bx = \bphi(\bX, t)$, and at time $t + dt$ to a slightly different
+  current volume. The rate $\dot{J}$ measures the speed at which $dv$
+  changes, and Equation~\eqref{eq:Jdot} relates it to the trace of
+  $\bd$ or, equivalently, to $\dive \bv$.}
+  \label{fig:vol-rate}
+\end{figure}
+
+A second expression for $\dot{J}$ is useful when incompressibility is
+enforced in the material frame. We get it by re-routing
+Equation~\eqref{eq:Jdot} through $\dot{\bC}$ and $\dot{\bE}$. From
+Equation~\eqref{eq:Edot}, $\bd = \bF^{-T}\, \dot{\bE}\, \bF^{-1}$.
+Substituting into $\dot{J} = J\, \tr \bd$ gives
+\begin{equation}
+  \dot{J}
+  \;=\; J\, \tr\bigl(\bF^{-T}\, \dot{\bE}\, \bF^{-1}\bigr)
+  \;=\; J\, \bigl(\bF^{-1}\, \bF^{-T}\bigr) : \dot{\bE},
+  \label{eq:Jdot-mat-step}
+\end{equation}
+where we used the cyclic property $\tr(\bA \bB) = \bA^T : \bB$ to
+move the inverse pair to the left of the colon. Using
+$\bF^{-1}\, \bF^{-T} = (\bF^T \bF)^{-1} = \bC^{-1}$ and
+$\dot{\bE} = \tfrac{1}{2}\, \dot{\bC}$ from
+Equation~\eqref{eq:Edot-step1} gives
+\begin{equation}
+  \dot{J}
+  \;=\; J\, \bC^{-1} : \dot{\bE}
+  \;=\; \tfrac{1}{2}\, J\, \bC^{-1} : \dot{\bC}.
+  \label{eq:Jdot-mat}
+\end{equation}
+Equation~\eqref{eq:Jdot-mat} is the material version of
+Equation~\eqref{eq:Jdot}. It is the convenient form when the strain
+energy is written as a function of $\bC$, as in the volumetric and
+isochoric split of the Neo-Hookean law.
+
+The mass of a material element is conserved as the element deforms.
+Let $\rho_0(\bX)$ be the reference mass density and $\rho(\bx, t)$ the
+current density. Then $\rho_0\, dV = \rho\, dv$ for every material
+element. Using $dv = J\, dV$ gives the integral form of mass
+conservation,
+\begin{equation}
+  \rho \;=\; \frac{\rho_0}{J}.
+  \label{eq:mass-static}
+\end{equation}
+Differentiating Equation~\eqref{eq:mass-static} in time, with $\rho_0$
+fixed because the reference mass is set once and for all, gives
+\begin{equation}
+  \dot{\rho}
+  \;=\; -\frac{\rho_0}{J^2}\, \dot{J}
+  \;=\; -\frac{\rho}{J}\, \dot{J}.
+  \label{eq:rho-dot}
+\end{equation}
+Substituting $\dot{J} = J\, \dive \bv$ from Equation~\eqref{eq:Jdot}
+into Equation~\eqref{eq:rho-dot} cancels the factor of $J$ and gives
+the rate form of mass conservation,
+\begin{equation}
+  \dot{\rho} + \rho\, \dive \bv \;=\; 0.
+  \label{eq:mass-rate}
+\end{equation}
+The material time derivative $\dot{\rho}$ can be written through the
+chain rule as the spatial partial derivative plus a convective term,
+\begin{equation}
+  \dot{\rho} \;=\; \frac{\partial \rho}{\partial t} + \bv \cdot \nabla \rho,
+  \label{eq:rho-conv}
+\end{equation}
+and substituting Equation~\eqref{eq:rho-conv} into
+Equation~\eqref{eq:mass-rate} gives the \emph{continuity equation} in
+the form usually seen in fluid mechanics,
+\begin{equation}
+  \frac{\partial \rho}{\partial t} + \dive(\rho\, \bv) \;=\; 0,
+  \label{eq:continuity}
+\end{equation}
+where we used
+$\dive(\rho\, \bv) = \bv \cdot \nabla \rho + \rho\, \dive \bv$. For
+the static hyperelastic problem in this report, mass conservation
+reduces to the algebraic form $\rho = \rho_0/J$ in
+Equation~\eqref{eq:mass-static}. The rate
+forms~\eqref{eq:mass-rate} and~\eqref{eq:continuity} are listed for
+completeness.
+
+\subsubsection{Objectivity}
+
+The kinematic tools are now ready for a question we have been
+putting off. A constitutive law relates stress to deformation. It
+must give the same physical stress whether it is computed by an
+observer standing still or by an observer who is rotating. The
+rotated-block example in Section~\ref{sec:intro} was a first hint of
+this requirement. A strain measure that gives nonzero values under a
+pure rigid motion cannot be used inside a stress law. In this
+subsubsection we state the requirement formally. We then check which
+of our kinematic objects satisfy it. Direct calculation shows that
+the rate of deformation $\bd$ does, but the velocity gradient
+$\bm{l}$ does not.
+
+A constitutive law must give the same stress for all observers who
+differ only by a rigid motion. To make this precise, consider a second motion
+obtained from the first by a superimposed rigid rotation $\bQ(t)$,
+with $\bQ^T \bQ = \bI$. The new position of every particle is
+\begin{equation}
+  \tilde{\bx} \;=\; \bQ(t)\, \bx,
+  \qquad \tilde{\bF} \;=\; \bQ\, \bF.
+  \label{eq:objQ}
+\end{equation}
+There are three configurations now: the reference $\Omega_0$, the
+current $\Omega_t$, and the rotated current $\tilde{\Omega}_t$. The
+geometry is sketched in Figure~\ref{fig:objectivity}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/objectivity.pdf}
+  \caption[Superimposed rigid body motion and objectivity.]{Superimposed rigid body motion. A reference fibre $d\bX$ at
+  $\bX$ is mapped by $\bphi$ to $d\bx$ at $\bx$, and a further rigid
+  rotation $\bQ(t)$ takes the entire current configuration to the
+  rotated configuration in which the fibre is $d\tilde{\bx} = \bQ\, d\bx$
+  at $\tilde{\bx} = \bQ\, \bx$. Quantities whose intrinsic value is the
+  same for both observers, such as fibre lengths and angles, are called
+  objective.}
+  \label{fig:objectivity}
+\end{figure}
+A spatial vector $\bm{a}$ is called objective when it transforms as
+$\tilde{\bm{a}} = \bQ\, \bm{a}$. A spatial second-order tensor $\bA$
+is called objective when it transforms as
+$\tilde{\bA} = \bQ\, \bA\, \bQ^T$. Material objects defined entirely
+on $\Omega_0$ are not affected by $\bQ$ at all.
+
+The right Cauchy--Green tensor is unchanged under the superimposed
+rotation. Substituting $\tilde{\bF} = \bQ\, \bF$ from
+Equation~\eqref{eq:objQ} into $\bC = \bF^T \bF$ gives
+\begin{equation}
+  \tilde{\bC}
+  \;=\; \tilde{\bF}^T \tilde{\bF}
+  \;=\; (\bQ\, \bF)^T (\bQ\, \bF)
+  \;=\; \bF^T \bQ^T \bQ\, \bF
+  \;=\; \bF^T \bF
+  \;=\; \bC,
+  \label{eq:C-obj}
+\end{equation}
+where we used the orthogonality $\bQ^T \bQ = \bI$ to collapse the
+middle pair. The Green--Lagrange strain is also unchanged, since
+$\tilde{\bE} = \tfrac{1}{2}(\tilde{\bC} - \bI) = \tfrac{1}{2}(\bC - \bI) = \bE$.
+The left Cauchy--Green tensor is spatial and transforms as
+\begin{equation}
+  \tilde{\bb}
+  \;=\; \tilde{\bF}\, \tilde{\bF}^T
+  \;=\; (\bQ\, \bF)(\bQ\, \bF)^T
+  \;=\; \bQ\, \bF\, \bF^T \bQ^T
+  \;=\; \bQ\, \bb\, \bQ^T,
+  \label{eq:b-obj}
+\end{equation}
+which agrees with the spatial transformation rule for objective
+second-order tensors.
+
+The velocity is not objective. Differentiating
+$\tilde{\bx} = \bQ\, \bx$ from Equation~\eqref{eq:objQ} in time and
+using the product rule gives
+\begin{equation}
+  \tilde{\bv}
+  \;=\; \frac{d \tilde{\bx}}{dt}
+  \;=\; \dot{\bQ}\, \bx + \bQ\, \dot{\bx}
+  \;=\; \bQ\, \bv + \dot{\bQ}\, \bx,
+  \label{eq:vel-nonobj}
+\end{equation}
+where we used $\dot{\bx} = \bv$. The extra term $\dot{\bQ}\, \bx$
+means the velocity is not objective. This term comes from the rotation
+of the observer. The same problem appears in the velocity gradient.
+Differentiating $\tilde{\bF} = \bQ\, \bF$ in time gives
+\begin{equation}
+  \dot{\tilde{\bF}}
+  \;=\; \dot{\bQ}\, \bF + \bQ\, \dot{\bF},
+  \label{eq:Ftilde-dot}
+\end{equation}
+and inverting $\tilde{\bF} = \bQ\, \bF$ gives
+$\tilde{\bF}^{-1} = \bF^{-1} \bQ^T$. Substituting both into
+Equation~\eqref{eq:l-from-F} for the rotated configuration gives
+\begin{align}
+  \tilde{\bm{l}}
+  &\;=\; \dot{\tilde{\bF}}\, \tilde{\bF}^{-1} \notag \\
+  &\;=\; \bigl(\dot{\bQ}\, \bF + \bQ\, \dot{\bF}\bigr)\, \bF^{-1} \bQ^T \notag \\
+  &\;=\; \dot{\bQ}\, \bF\, \bF^{-1} \bQ^T + \bQ\, \dot{\bF}\, \bF^{-1} \bQ^T \notag \\
+  &\;=\; \dot{\bQ}\, \bQ^T + \bQ\, \bm{l}\, \bQ^T,
+  \label{eq:l-tilde}
+\end{align}
+where we used Equation~\eqref{eq:l-from-F} in the last step. The
+transpose of Equation~\eqref{eq:l-tilde} is
+$\tilde{\bm{l}}^T = \bQ\, \bm{l}^T \bQ^T + \bQ\, \dot{\bQ}^T$. Adding
+the two and dividing by two gives the rotated rate of deformation,
+\begin{equation}
+  \tilde{\bd}
+  \;=\; \tfrac{1}{2}(\tilde{\bm{l}} + \tilde{\bm{l}}^T)
+  \;=\; \bQ\, \bd\, \bQ^T
+  \,+\, \tfrac{1}{2}\bigl(\dot{\bQ}\, \bQ^T + \bQ\, \dot{\bQ}^T\bigr).
+  \label{eq:d-tilde-step}
+\end{equation}
+The bracket in Equation~\eqref{eq:d-tilde-step} is the time derivative
+of $\bQ\, \bQ^T = \bI$, since
+\begin{equation}
+  \frac{d}{dt}(\bQ\, \bQ^T)
+  \;=\; \dot{\bQ}\, \bQ^T + \bQ\, \dot{\bQ}^T
+  \;=\; \dot{\bI}
+  \;=\; \mathbf{0},
+  \label{eq:Q-orthog}
+\end{equation}
+and so it vanishes. Substituting Equation~\eqref{eq:Q-orthog} into
+Equation~\eqref{eq:d-tilde-step} leaves
+\begin{equation}
+  \tilde{\bd} \;=\; \bQ\, \bd\, \bQ^T,
+  \label{eq:d-obj}
+\end{equation}
+so the rate of deformation is objective. The spin keeps the rest.
+Subtracting the transpose of Equation~\eqref{eq:l-tilde} from itself
+and dividing by two gives
+$\tilde{\bm{w}} = \bQ\, \bm{w}\, \bQ^T + \tfrac{1}{2}(\dot{\bQ}\, \bQ^T - \bQ\, \dot{\bQ}^T)$.
+Here the second bracket does not vanish, so $\bm{w}$ is not
+objective. This agrees with the physical meaning of $\bm{w}$ as a rotation rate.
+A rotating observer does not measure the same rotation rate as a fixed observer. Stress and strain, in contrast,
+must be the same for every observer. The kinematic objects that
+enter the constitutive law in the next section, $\bC$, $\bE$, and
+$\bd$, have all been shown to be objective in the right way.
+Objectivity of the Cauchy stress and of the strain-energy function
+is imposed in Section~\ref{sec:hyper} as a constitutive principle,
+and the identifications above are compatible with it.
+
+\subsection{Stress Measures}\label{sec:stress}
+
+The kinematic side of the theory is now in place. We can describe
+how fibres stretch, how volumes change, and how rigid rotations are
+removed from the deformation gradient. The next ingredient is the
+force side. Stress is the local measure of force per unit area. We
+have to define stress in a way that is consistent with the two
+configurations $\Omega_0$ and $\Omega_t$.
+
+The natural starting point is the Cauchy stress tensor. It is
+defined on the current configuration as force per unit current area.
+From the Cauchy stress we get several other stress measures. The
+Kirchhoff stress is just $J\, \bsig$. The first Piola--Kirchhoff
+stress is a two-point object like $\bF$. The second Piola--Kirchhoff
+stress is fully material and symmetric. Each stress measure comes
+from a work-conjugate pair. This means we match a stress tensor
+with a kinematic rate. Their inner product then gives the
+mechanical power per unit volume in a chosen configuration. The constitutive law in
+Section~\ref{sec:hyper} is cleanest in terms of the second
+Piola--Kirchhoff stress. The equilibrium equations of
+Section~\ref{sec:equilibrium} need both the spatial Cauchy stress and
+its material counterparts.
+
+\subsubsection{The Cauchy Stress Tensor}
+
+Consider a deformable body in its current configuration $\Omega_t$.
+Imagine cutting it through a smooth surface. Around a spatial point
+$p$ on this surface, take a small element of area $\Delta a$ with
+outward unit normal $\bn$. Let $\Delta\bp$ be the resulting force
+that the material on the positive side of the cut applies to the
+material on the negative side. The traction vector at $p$ for the
+direction $\bn$ is the limit
+\begin{equation}
+  \btr(\bn) \;=\; \lim_{\Delta a \to 0} \frac{\Delta \bp}{\Delta a}.
+  \label{eq:traction-def}
+\end{equation}
+Applying Newton's third law to the same surface, with the normal
+flipped, gives
+\begin{equation}
+  \btr(-\bn) \;=\; -\btr(\bn).
+  \label{eq:newton3}
+\end{equation}
+The traction depends on the point $p$ and also on the cut direction $\bn$.
+The important result is that this dependence on $\bn$ is linear. The linear map that takes $\bn$ to $\btr$ is the Cauchy
+stress tensor.
+
+To show this, consider the small tetrahedron in
+Figure~\ref{fig:tetra}. Three faces are normal to the Cartesian
+directions $\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3$, and the
+fourth inclined face has area $\Delta a$ with outward normal $\bn$.
+Let $\Delta a_i = (\bn \cdot \mathbf{e}_i)\, \Delta a$ be the area of
+the face normal to $\mathbf{e}_i$. Translational equilibrium of the
+tetrahedron, with the body force $\bff$ per unit volume and the
+volume term $\Delta v$, reads
+\begin{equation}
+  \btr(\bn)\, \Delta a + \sum_{i=1}^{3} \btr(-\mathbf{e}_i)\, \Delta a_i + \bff\, \Delta v \;=\; \mathbf{0}.
+  \label{eq:tetra-eq}
+\end{equation}
+Divide Equation~\eqref{eq:tetra-eq} by $\Delta a$ and let the
+tetrahedron shrink to the point $p$. The volume term vanishes faster
+than the area terms, because $\Delta v / \Delta a \to 0$. Using
+Equation~\eqref{eq:newton3} and the area ratio
+$\Delta a_i / \Delta a = \bn \cdot \mathbf{e}_i = n_i$ gives
+\begin{equation}
+  \btr(\bn) \;=\; \sum_{i=1}^{3} \btr(\mathbf{e}_i)\, n_i.
+  \label{eq:tetra-limit}
+\end{equation}
+Equation~\eqref{eq:tetra-limit} shows that $\btr$ depends linearly
+on $\bn$. The linear map is fully described by the three vectors
+$\btr(\mathbf{e}_1), \btr(\mathbf{e}_2), \btr(\mathbf{e}_3)$.
+Writing each one in components,
+\begin{equation}
+  \btr(\mathbf{e}_j) \;=\; \sum_{i=1}^{3} \sigma_{ij}\, \mathbf{e}_i,
+  \label{eq:traction-comp}
+\end{equation}
+defines nine numbers $\sigma_{ij}$ at the point $p$. Substituting
+Equation~\eqref{eq:traction-comp} into Equation~\eqref{eq:tetra-limit}
+gives
+\begin{equation}
+  \btr(\bn) \;=\; \sum_{i, j} \sigma_{ij}\, \mathbf{e}_i\, n_j
+  \;=\; \biggl(\sum_{i, j} \sigma_{ij}\, \mathbf{e}_i \otimes \mathbf{e}_j\biggr)\bn,
+  \label{eq:t-from-sigma}
+\end{equation}
+which identifies the Cauchy stress tensor
+\begin{equation}
+  \bsig \;=\; \sum_{i, j} \sigma_{ij}\, \mathbf{e}_i \otimes \mathbf{e}_j,
+  \qquad
+  \btr(\bn) \;=\; \bsig\, \bn,
+  \qquad
+  t_i \;=\; \sigma_{ij}\, n_j.
+  \label{eq:cauchy-tensor}
+\end{equation}
+Equation~\eqref{eq:cauchy-tensor} is called Cauchy's stress theorem. At
+every point of the body, the traction on a cut of any orientation is
+given by a single second-order tensor through $\bsig\, \bn$. The
+component $\sigma_{ij}$ is the $i$-th Cartesian component of the
+traction on a cut whose outward normal is $\mathbf{e}_j$. We have
+not yet shown the symmetry $\sigma_{ij} = \sigma_{ji}$. It will
+follow from rotational equilibrium in
+Section~\ref{sec:equilibrium}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\linewidth]{figures/tetra.pdf}
+  \caption[Cauchy tetrahedron and the stress theorem.]{Cauchy tetrahedron at the spatial point $p$. Three faces are
+  normal to $\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3$, and the inclined
+  face has area $\Delta a$ with outward unit normal $\bn$. Translational
+  equilibrium of the tetrahedron in the limit
+  $\Delta v / \Delta a \to 0$ delivers the linear map
+  $\btr(\bn) = \bsig\, \bn$ between the normal and the traction.}
+  \label{fig:tetra}
+\end{figure}
+
+\subsubsection{Stress Objectivity}
+
+The Cauchy stress is a spatial tensor, so we need to check
+objectivity. Under a superimposed rigid rotation $\bQ(t)$ from
+Equation~\eqref{eq:objQ}, the normal and the traction transform as
+\begin{equation}
+  \tilde{\bn} \;=\; \bQ\, \bn,
+  \qquad
+  \tilde{\btr}(\tilde{\bn}) \;=\; \bQ\, \btr(\bn),
+  \label{eq:t-n-obj}
+\end{equation}
+because both are spatial vectors fixed to material points.
+Substituting Equation~\eqref{eq:cauchy-tensor} on each side gives
+\begin{equation}
+  \tilde{\bsig}\, \tilde{\bn}
+  \;=\; \tilde{\bsig}\, \bQ\, \bn
+  \;=\; \bQ\, \bsig\, \bn,
+  \label{eq:sigma-obj-step}
+\end{equation}
+which must hold for every $\bn$. Right-multiplying by $\bQ^T$ and
+using $\bn = \bQ^T \tilde{\bn}$ gives
+\begin{equation}
+  \tilde{\bsig} \;=\; \bQ\, \bsig\, \bQ^T,
+  \qquad
+  \tilde{\sigma}_{ij} \;=\; Q_{ik}\, \sigma_{kl}\, Q_{jl},
+  \label{eq:sigma-obj}
+\end{equation}
+which matches the spatial transformation rule for objective
+second-order tensors in Equation~\eqref{eq:b-obj}. So the Cauchy
+stress can be used inside a frame-indifferent constitutive law.
+
+\subsubsection{The Kirchhoff Stress}
+
+The Kirchhoff stress is the simplest material relative of the Cauchy
+stress. It is just the Cauchy stress multiplied by the Jacobian. With
+this scaling, a spatial integrand $\bsig : \bd\, dv$ becomes a
+material integrand through $dv = J\, dV$,
+\begin{equation}
+  \btau \;=\; J\, \bsig,
+  \qquad
+  \tau_{ij} \;=\; J\, \sigma_{ij}.
+  \label{eq:kirchhoff}
+\end{equation}
+Substituting Equation~\eqref{eq:kirchhoff} into the spatial mechanical
+power $\bsig : \bd\, dv$ gives
+\begin{equation}
+  \bsig : \bd\, dv \;=\; J\, \bsig : \bd\, dV \;=\; \btau : \bd\, dV,
+  \label{eq:kirchhoff-power}
+\end{equation}
+So $\btau$ is work conjugate to $\bd$ with respect to the reference
+volume. The Kirchhoff stress is symmetric whenever $\bsig$ is. It
+also has the same objectivity rule,
+$\tilde{\btau} = \bQ\, \btau\, \bQ^T$.
+
+\subsubsection{The First Piola--Kirchhoff Stress}
+
+The first Piola--Kirchhoff stress is built by leaving one leg of the
+Cauchy stress on the spatial side and pulling the other leg back to
+the reference configuration through $\bF^{-1}$. Geometrically, it
+gives the current force on a material area element written in the
+reference frame.
+
+To derive it, we start from the spatial power per unit volume
+$\bsig : \bm{l}$. We multiply by $J$ to refer it to the reference
+volume, and we substitute $\bm{l} = \dot{\bF}\, \bF^{-1}$ from
+Equation~\eqref{eq:l-from-F},
+\begin{equation}
+  J\, \bsig : \bm{l}
+  \;=\; J\, \bsig : \bigl(\dot{\bF}\, \bF^{-1}\bigr)
+  \;=\; J\, \sigma_{ij}\, \dot{F}_{iK}\, (F^{-1})_{Kj}.
+  \label{eq:Jsigma-l}
+\end{equation}
+Regrouping the three factors so that $\dot{F}_{iK}$ appears on the right,
+\begin{equation}
+  J\, \sigma_{ij}\, \dot{F}_{iK}\, (F^{-1})_{Kj}
+  \;=\; \bigl[J\, \sigma_{ij}\, (F^{-1})_{Kj}\bigr]\, \dot{F}_{iK}
+  \;=\; P_{iK}\, \dot{F}_{iK},
+  \label{eq:Jsigma-regroup}
+\end{equation}
+where the first Piola--Kirchhoff stress is identified as
+\begin{equation}
+  \bP \;=\; J\, \bsig\, \bF^{-T},
+  \qquad
+  P_{iJ} \;=\; J\, \sigma_{ij}\, (F^{-1})_{Jj}.
+  \label{eq:firstPK}
+\end{equation}
+In direct form,
+\begin{equation}
+  J\, \bsig : \bm{l} \;=\; \bP : \dot{\bF},
+  \label{eq:P-conjugate}
+\end{equation}
+So $\bP$ is work conjugate to the rate of the deformation gradient
+$\dot{\bF}$. The lowercase index $i$ on $P_{iJ}$ is in the spatial
+frame, and the uppercase index $J$ is in the material frame. So
+$\bP$, like $\bF$, is a two-point tensor. It is in general
+unsymmetric.
+
+This two-point form also has a clear physical meaning. The force on
+the current area element $d\bm{a} = \bn\, da$ in $\Omega_t$ is
+\begin{equation}
+  d\bp \;=\; \btr\, da \;=\; \bsig\, \bn\, da.
+  \label{eq:dp-cauchy}
+\end{equation}
+Nanson's formula relates $\bn\, da$ to the corresponding reference
+area element $\bN\, dA$ on $\Omega_0$ through
+\begin{equation}
+  \bn\, da \;=\; J\, \bF^{-T}\, \bN\, dA,
+  \qquad
+  n_i\, da \;=\; J\, (F^{-T})_{iJ}\, N_J\, dA,
+  \label{eq:nanson}
+\end{equation}
+which comes from the cross-product transformation of the deformation
+gradient. The full derivation is in Appendix~\ref{sec:nanson}.
+Substituting Equation~\eqref{eq:nanson} into
+Equation~\eqref{eq:dp-cauchy} gives
+\begin{equation}
+  d\bp
+  \;=\; \bsig\, \bigl(J\, \bF^{-T}\, \bN\bigr)\, dA
+  \;=\; \bigl(J\, \bsig\, \bF^{-T}\bigr) \bN\, dA
+  \;=\; \bP\, \bN\, dA,
+  \label{eq:dp-PN}
+\end{equation}
+where the bracketed factor is $\bP$ from Equation~\eqref{eq:firstPK}.
+So $\bP$ takes a reference-frame area vector $\bN\, dA$ and returns
+the matching spatial-frame force vector $d\bp$. This is why the
+first Piola--Kirchhoff stress is interpreted
+as current force per unit undeformed area.
+
+\subsubsection{The Second Piola--Kirchhoff Stress}
+
+The first Piola--Kirchhoff stress is two-point and unsymmetric. To
+get a fully material, symmetric stress measure, we pull the
+remaining spatial leg back through $\bF^{-1}$ as well. Pre-multiplying
+$\bP$ by $\bF^{-1}$ gives
+\begin{equation}
+  \bS \;=\; \bF^{-1}\, \bP \;=\; J\, \bF^{-1}\, \bsig\, \bF^{-T},
+  \qquad
+  S_{IJ} \;=\; J\, (F^{-1})_{Ii}\, \sigma_{ij}\, (F^{-1})_{Jj},
+  \label{eq:secondPK}
+\end{equation}
+the second Piola--Kirchhoff stress tensor. Both legs now refer to
+the reference configuration. The symmetry of $\bsig$ carries over to
+$\bS$: since $\sigma_{ji} = \sigma_{ij}$, swapping $I$ and $J$
+in Equation~\eqref{eq:secondPK} gives $S_{JI} = S_{IJ}$.
+
+To check work conjugacy, recall from Equation~\eqref{eq:lie-d} that
+the rate of deformation pulls back to $\dot{\bE}$ through
+$\bd = \bF^{-T}\, \dot{\bE}\, \bF^{-1}$. Substituting this into the
+spatial power and multiplying by $J$,
+\begin{align}
+  J\, \bsig : \bd
+  &\;=\; J\, \sigma_{ij}\, (F^{-T})_{iI}\, \dot{E}_{IJ}\, (F^{-1})_{Jj} \notag \\
+  &\;=\; \bigl[J\, (F^{-1})_{Ii}\, \sigma_{ij}\, (F^{-1})_{Jj}\bigr]\, \dot{E}_{IJ} \notag \\
+  &\;=\; S_{IJ}\, \dot{E}_{IJ},
+  \label{eq:S-conjugate-step}
+\end{align}
+so that
+\begin{equation}
+  J\, \bsig : \bd \;=\; \bS : \dot{\bE}.
+  \label{eq:S-conjugate}
+\end{equation}
+So the second Piola--Kirchhoff stress is work conjugate to the rate
+of the Green--Lagrange strain. This is the pairing that the
+Neo-Hookean strain-energy function uses directly in
+Section~\ref{sec:hyper}. We get $\bS$ by differentiating the
+energy $\Psi(\bC)$ with respect to $\bC$. The result is then
+paired with $\dot{\bE}$ in the internal virtual work.
+
+A useful property of $\bS$ is that it does not feel any superimposed
+rigid rotation $\bQ$. Substituting
+$\tilde{\bsig} = \bQ\, \bsig\, \bQ^T$ from
+Equation~\eqref{eq:sigma-obj} and $\tilde{\bF}^{-1} = \bF^{-1}\, \bQ^T$
+into Equation~\eqref{eq:secondPK} gives
+\begin{equation}
+  \tilde{\bS}
+  \;=\; \tilde{J}\, \tilde{\bF}^{-1}\, \tilde{\bsig}\, \tilde{\bF}^{-T}
+  \;=\; J\, \bF^{-1}\, \bQ^T\, \bQ\, \bsig\, \bQ^T\, \bQ\, \bF^{-T}
+  \;=\; J\, \bF^{-1}\, \bsig\, \bF^{-T}
+  \;=\; \bS,
+  \label{eq:S-Qinv}
+\end{equation}
+where we used
+$\tilde{J} = \det(\bQ\, \bF) = \det \bQ\, \det \bF = J$ and
+$\bQ^T \bQ = \bI$. So both observers obtain the same second
+Piola--Kirchhoff stress. This is consistent with the fact that $\bS$
+is a material tensor.
+
+The inverse relations recover the spatial stresses from $\bS$ and $\bP$,
+\begin{equation}
+  \bsig \;=\; J^{-1}\, \bF\, \bS\, \bF^T,
+  \qquad
+  \bsig \;=\; J^{-1}\, \bP\, \bF^T,
+  \label{eq:sigma-from-SP}
+\end{equation}
+or, in indices, $\sigma_{ij} = J^{-1}\, F_{iI}\, S_{IJ}\, F_{jJ}$
+and $\sigma_{ij} = J^{-1}\, P_{iJ}\, F_{jJ}$. So the chain
+$\bsig \leftrightarrow \btau \leftrightarrow \bP \leftrightarrow \bS$
+is a chain of pull-back and push-forward operations combined with
+the volume scaling $J$. The geometry is sketched in
+Figure~\ref{fig:piola}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/piola.pdf}
+  \caption[Interpretation of the stress tensors.]{Interpretation of the stress tensors. The current force
+  $d\bp$ on the spatial area element $\bn\, da$ may be written as
+  $\bsig\, \bn\, da$ using the Cauchy stress, as $\bP\, \bN\, dA$ using
+  the first Piola--Kirchhoff stress, where $\bN\, dA$ is the
+  corresponding reference area element, or as $\bF\, \bS\, \bN\, dA$
+  using the second Piola--Kirchhoff stress, in which the force is
+  itself pulled back to the reference frame as $d\bP = \bS\, \bN\, dA$.}
+  \label{fig:piola}
+\end{figure}
+
+\subsubsection{Summary of Work-Conjugate Pairs}
+
+The four stress tensors are each linked to a kinematic rate
+quantity through a single equality of mechanical power. The power
+can be written per unit current volume or per unit reference volume.
+Collecting the pairings from Equations~\eqref{eq:kirchhoff-power},
+\eqref{eq:P-conjugate}, and~\eqref{eq:S-conjugate},
+\begin{equation}
+  \bsig : \bd\, dv
+  \;=\; \btau : \bd\, dV
+  \;=\; \bP : \dot{\bF}\, dV
+  \;=\; \bS : \dot{\bE}\, dV.
+  \label{eq:work-pairs}
+\end{equation}
+Each pair is the natural choice for one configuration of the
+problem. The Cauchy form is used when equilibrium is posed on
+$\Omega_t$. The second Piola--Kirchhoff form is used when the strain
+energy is written on $\Omega_0$ as a function of $\bC$ or $\bE$. The
+first Piola--Kirchhoff form is the bridge between the two, through
+the deformation gradient. The Kirchhoff stress sits in between as
+$\btau = J\, \bsig$, and is the spatial twin of $\bF\, \bS\, \bF^T$.
+
+\subsection{Equilibrium Equations}\label{sec:equilibrium}
+
+With the stress tensors in place, we can now write equilibrium in
+several equivalent forms. The pointwise differential statement,
+$\dive \bsig + \bff = \bzero$, comes from translational equilibrium
+of any subvolume of the body. The symmetry of $\bsig$ comes from
+rotational equilibrium. The integral statement, the principle of
+virtual work, comes from multiplying the differential form by an
+arbitrary test field $\delta \bv$ and integrating. This is the form
+that the finite element method discretises later in the report. Each
+form has a spatial version on $\Omega_t$ and a material version on
+$\Omega_0$. These two versions are connected by the stress
+transformations from Section~\ref{sec:stress}.
+
+\subsubsection{Translational Equilibrium}
+
+Consider any subvolume $\omega \subset \Omega_t$ with boundary
+$\partial \omega$ and outward unit normal $\bn$. The body is loaded
+by a body force $\bff$ per unit current volume and surface tractions
+$\btr$ per unit current area. Static equilibrium says that the sum
+of all forces on $\omega$ must vanish,
+\begin{equation}
+  \int_{\partial \omega} \btr\, da + \int_{\omega} \bff\, dv \;=\; \bzero.
+  \label{eq:trans-int}
+\end{equation}
+Substituting Cauchy's stress theorem $\btr = \bsig\, \bn$ from
+Equation~\eqref{eq:cauchy-tensor} into Equation~\eqref{eq:trans-int}
+gives
+\begin{equation}
+  \int_{\partial \omega} \bsig\, \bn\, da + \int_{\omega} \bff\, dv \;=\; \bzero.
+  \label{eq:trans-cauchy}
+\end{equation}
+We convert the surface integral to a volume integral with the
+divergence theorem from Appendix~\ref{sec:tensor-analysis},
+\begin{equation}
+  \int_{\partial \omega} \bsig\, \bn\, da \;=\; \int_{\omega} \dive \bsig\, dv,
+  \qquad
+  (\dive \bsig)_i \;=\; \frac{\partial \sigma_{ij}}{\partial x_j},
+  \label{eq:gauss-sigma}
+\end{equation}
+so that Equation~\eqref{eq:trans-cauchy} becomes
+\begin{equation}
+  \int_{\omega} \bigl(\dive \bsig + \bff\bigr) dv \;=\; \bzero.
+  \label{eq:trans-vol}
+\end{equation}
+Equation~\eqref{eq:trans-vol} holds for every subvolume $\omega$,
+so the integrand must be zero at every point. This gives the
+spatial differential equilibrium equation
+\begin{equation}
+  \dive \bsig + \bff \;=\; \bzero,
+  \qquad
+  \frac{\partial \sigma_{ij}}{\partial x_j} + f_i \;=\; 0.
+  \label{eq:strong-spatial}
+\end{equation}
+Equation~\eqref{eq:strong-spatial} is the strong form of
+equilibrium on $\Omega_t$. When $\bsig$ is not in equilibrium yet,
+for example during a Newton--Raphson iteration, the residual
+\begin{equation}
+  \br \;=\; \dive \bsig + \bff
+  \label{eq:residual}
+\end{equation}
+gives the local unbalanced force per unit current volume.
+
+\subsubsection{Rotational Equilibrium and Cauchy Stress Symmetry}
+
+In Section~\ref{sec:stress} we claimed that the Cauchy stress is
+symmetric, but did not prove it. It follows from rotational
+equilibrium of the same subvolume $\omega$. The total moment of the
+body and surface forces about the origin must vanish,
+\begin{equation}
+  \int_{\partial \omega} \bx \times \btr\, da + \int_{\omega} \bx \times \bff\, dv \;=\; \bzero.
+  \label{eq:rot-int}
+\end{equation}
+The $i$-th component of the surface integrand is
+$\epsilon_{ijk} x_j t_k = \epsilon_{ijk} x_j \sigma_{kl} n_l$,
+so the surface integral reads
+\begin{equation}
+  \int_{\partial \omega} \epsilon_{ijk}\, x_j\, \sigma_{kl}\, n_l\, da
+  \;=\; \int_{\omega} \frac{\partial}{\partial x_l}\bigl(\epsilon_{ijk}\, x_j\, \sigma_{kl}\bigr) dv,
+  \label{eq:rot-gauss}
+\end{equation}
+where we applied the divergence theorem componentwise. Expanding
+the divergence with the product rule and using
+$\partial x_j / \partial x_l = \delta_{jl}$,
+\begin{equation}
+  \frac{\partial}{\partial x_l}\bigl(\epsilon_{ijk}\, x_j\, \sigma_{kl}\bigr)
+  \;=\; \epsilon_{ijk}\, \delta_{jl}\, \sigma_{kl} + \epsilon_{ijk}\, x_j\, \frac{\partial \sigma_{kl}}{\partial x_l}
+  \;=\; \epsilon_{ijk}\, \sigma_{kj} + \epsilon_{ijk}\, x_j\, (\dive \bsig)_k.
+  \label{eq:rot-divexpand}
+\end{equation}
+Substituting Equation~\eqref{eq:rot-divexpand} into
+Equation~\eqref{eq:rot-int} and grouping the body-force and
+divergence terms gives
+\begin{equation}
+  \int_{\omega} \epsilon_{ijk}\, \sigma_{kj}\, dv
+  + \int_{\omega} \epsilon_{ijk}\, x_j\bigl[(\dive \bsig)_k + f_k\bigr] dv
+  \;=\; 0.
+  \label{eq:rot-grouped}
+\end{equation}
+The bracket in the second integral vanishes by the translational
+equilibrium Equation~\eqref{eq:strong-spatial}, leaving
+\begin{equation}
+  \int_{\omega} \epsilon_{ijk}\, \sigma_{kj}\, dv \;=\; 0.
+  \label{eq:rot-localise}
+\end{equation}
+Localising on the subvolume $\omega$ gives
+$\epsilon_{ijk}\, \sigma_{kj} = 0$ at every point. Writing this out
+componentwise,
+\begin{equation}
+  \begin{aligned}
+    i = 1: &\quad \sigma_{32} - \sigma_{23} \;=\; 0, \\
+    i = 2: &\quad \sigma_{13} - \sigma_{31} \;=\; 0, \\
+    i = 3: &\quad \sigma_{21} - \sigma_{12} \;=\; 0,
+  \end{aligned}
+  \label{eq:sigma-sym-comp}
+\end{equation}
+which is exactly the statement that
+\begin{equation}
+  \sigma_{ij} \;=\; \sigma_{ji},
+  \qquad
+  \bsig \;=\; \bsig^T.
+  \label{eq:sigma-sym}
+\end{equation}
+So the symmetry of the Cauchy stress is not assumed separately. It
+follows from rotational equilibrium. The same symmetry carries
+over to the Kirchhoff stress $\btau = J\, \bsig$ and to the second
+Piola--Kirchhoff stress $\bS$. The first Piola--Kirchhoff stress
+$\bP = J\, \bsig\, \bF^{-T}$ stays unsymmetric in general. It is a
+two-point tensor, and the ordinary notion of symmetry does not
+apply to it.
+
+\subsubsection{Material Form of the Equilibrium Equations}
+
+Equation~\eqref{eq:strong-spatial} is the equilibrium equation on
+$\Omega_t$. To pull it back to $\Omega_0$, we repeat the same
+procedure on the reference configuration. We use the first
+Piola--Kirchhoff stress $\bP$ instead of $\bsig$, and the reference
+body force $\bff_0 = J\, \bff$ instead of $\bff$. The starting
+integral statement is
+$\int_{\partial \omega_0} \bP\, \bN\, dA + \int_{\omega_0} \bff_0\, dV = \bzero$,
+which uses Equation~\eqref{eq:dp-PN}. Applying the divergence theorem
+with respect to the reference coordinates and localising again gives
+\begin{equation}
+  \mathrm{DIV}\, \bP + \bff_0 \;=\; \bzero,
+  \qquad
+  \frac{\partial P_{iJ}}{\partial X_J} + (f_0)_i \;=\; 0,
+  \label{eq:strong-material}
+\end{equation}
+where $\mathrm{DIV}$ is the divergence with respect to the reference
+coordinates $\bX$. The two strong forms,
+Equations~\eqref{eq:strong-spatial} and~\eqref{eq:strong-material},
+are equivalent. Each one uses the stress tensor adapted to its
+configuration. The relation $\bP = J\, \bsig\, \bF^{-T}$ from
+Equation~\eqref{eq:firstPK} is the bridge between them.
+
+\subsubsection{Principle of Virtual Work}
+
+The strong form of equilibrium is local and pointwise. The finite
+element method needs an integral, weak form. We get it by multiplying
+Equation~\eqref{eq:strong-spatial} by a virtual velocity field
+$\delta \bv$ and integrating over the current configuration. The
+field $\delta \bv$ vanishes wherever the displacement is prescribed,
+\begin{equation}
+  \int_{\Omega_t} \bigl(\dive \bsig + \bff\bigr) \cdot \delta \bv\, dv \;=\; 0.
+  \label{eq:vw-start}
+\end{equation}
+We rewrite the first term using the product-rule identity
+\begin{equation}
+  \dive\bigl(\bsig\, \delta \bv\bigr)
+  \;=\; (\dive \bsig) \cdot \delta \bv + \bsig : \nabla \delta \bv,
+  \label{eq:divprod}
+\end{equation}
+which follows from the product rule
+$(\sigma_{ij}\delta v_i)_{,j}
+= \sigma_{ij,j}\,\delta v_i + \sigma_{ij}\,\delta v_{i,j}$.
+Solving Equation~\eqref{eq:divprod} for
+$(\dive \bsig) \cdot \delta \bv$ and putting it into
+Equation~\eqref{eq:vw-start} gives
+\begin{equation}
+  \int_{\Omega_t} \dive\bigl(\bsig\, \delta \bv\bigr) dv
+  - \int_{\Omega_t} \bsig : \nabla \delta \bv\, dv
+  + \int_{\Omega_t} \bff \cdot \delta \bv\, dv
+  \;=\; 0.
+  \label{eq:vw-step}
+\end{equation}
+The first integral is converted to a surface integral by the divergence
+theorem, and the boundary value $\bsig\, \bn = \btr$ identifies the
+applied traction,
+\begin{equation}
+  \int_{\Omega_t} \dive\bigl(\bsig\, \delta \bv\bigr) dv
+  \;=\; \int_{\partial \Omega_t} (\bsig\, \bn) \cdot \delta \bv\, da
+  \;=\; \int_{\partial \Omega_t} \btr \cdot \delta \bv\, da.
+  \label{eq:vw-gauss}
+\end{equation}
+Substituting Equation~\eqref{eq:vw-gauss} into
+Equation~\eqref{eq:vw-step} and using the symmetry of $\bsig$ to
+collapse $\bsig : \nabla \delta \bv$ onto its symmetric part
+$\delta \bd = \tfrac{1}{2}(\nabla \delta \bv + \nabla \delta \bv^T)$
+yields the spatial principle of virtual work,
+\begin{equation}
+  \int_{\Omega_t} \bsig : \delta \bd\, dv
+  \;=\; \int_{\Omega_t} \bff \cdot \delta \bv\, dv
+  + \int_{\partial \Omega_t} \btr \cdot \delta \bv\, da.
+  \label{eq:vw-spatial}
+\end{equation}
+Equation~\eqref{eq:vw-spatial} is the equation that the finite element
+method discretises on $\Omega_t$. The left-hand side is the internal
+virtual work, the right-hand side the external virtual work of body
+and surface loads.
+
+We can also write the same equation completely in the reference
+configuration by using the work-conjugate pairs in
+Equation~\eqref{eq:work-pairs}. Replacing $\bsig : \delta \bd\, dv$ by
+$\bS : \delta \bE\, dV$, $\bff\, dv$ by $\bff_0\, dV$, and $\btr\, da$
+by $\btr_0\, dA$, where
+\begin{equation}
+  \bff_0 \;=\; J\, \bff,
+  \qquad
+  \btr_0\, dA \;=\; \btr\, da,
+  \label{eq:f0t0}
+\end{equation}
+gives the material principle of virtual work in the second
+Piola--Kirchhoff form,
+\begin{equation}
+  \int_{\Omega_0} \bS : \delta \bE\, dV
+  \;=\; \int_{\Omega_0} \bff_0 \cdot \delta \bv\, dV
+  + \int_{\partial \Omega_0} \btr_0 \cdot \delta \bv\, dA.
+  \label{eq:vw-material}
+\end{equation}
+An equivalent first Piola--Kirchhoff form follows from
+$\bS : \delta \bE = \bP : \delta \bF$, which is the same power
+identity written with the other work-conjugate pair,
+\begin{equation}
+  \int_{\Omega_0} \bP : \delta \bF\, dV
+  \;=\; \int_{\Omega_0} \bff_0 \cdot \delta \bv\, dV
+  + \int_{\partial \Omega_0} \btr_0 \cdot \delta \bv\, dA.
+  \label{eq:vw-firstPK}
+\end{equation}
+Equations~\eqref{eq:vw-spatial}, \eqref{eq:vw-material},
+and~\eqref{eq:vw-firstPK} are three forms of the same balance law,
+each adapted to one configuration. The implementation in this report
+is built on Equation~\eqref{eq:vw-spatial}, while the constitutive law
+is supplied in the material form of Equation~\eqref{eq:vw-material}
+through $\bS$ as a function of $\bC$.
+
+\subsection{Constitutive Laws: Isotropic Hyperelasticity}\label{sec:hyper}
+
+The kinematics tells us how the body deforms. The equilibrium
+equations tell us how forces balance. We still do not know how the
+material itself responds. We need a rule that says how stress depends
+on the deformation. This rule is called the \emph{constitutive law}. It is not a basic
+law of physics like equilibrium. It is a model for the material response.
+Different materials need different laws. Steel, rubber, soft tissue,
+and concrete all behave very differently, even though they all live
+in the same kinematic and equilibrium framework.
+
+We focus on isotropic hyperelasticity in this report. This is the
+class of materials used by the Neo-Hookean law that we will
+implement.
+
+\subsubsection{Fundamental Concepts}
+
+A constitutive law in finite-strain mechanics relates a stress
+measure to a strain measure. For example, $\bS$ to $\bE$, or
+$\bsig$ to $\bb$. We are free to write it in any frame, as long as
+we use work-conjugate pairs and respect a few physical principles.
+
+A reasonable constitutive law should satisfy three main requirements.
+First, the law must be \emph{frame-indifferent}. If two observers
+look at the same body from different rotating frames, they must
+agree on the stress they compute. We have already prepared the
+ground for this in Section~\ref{sec:kinematics}: we showed that
+$\bC$, $\bE$, and $\bd$ are objective in the right way, while
+$\bF$ and $\bm{l}$ are not. So the law must depend on the
+deformation only through objective quantities. Second, the law must
+be \emph{thermodynamically consistent}. The stress power that the
+material absorbs must not violate the second law. For elastic
+materials this means the work done on the material is recovered as
+stored energy. Third, the law must be \emph{physically reasonable}.
+At zero strain, the stress should be zero. Stretching the material
+should give a positive stress, and compressing it should give a
+negative stress. The response should be invertible in the
+neighbourhood of any state.
+
+\subsubsection{Isotropy}
+
+A material is \emph{isotropic} if it has no preferred direction in
+its reference state. To state this more precisely, we use the idea of a symmetry group. The \emph{material symmetry group} of a
+hyperelastic solid is the set of all rotations $\bQ$ of the
+reference frame that leave the stored energy unchanged. For an
+isotropic material this group is the full rotation group
+$\mathrm{SO}(3)$. In terms of $\Psi$, this means
+\begin{equation}
+  \Psi(\bQ^T \bC\, \bQ) \;=\; \Psi(\bC)
+  \qquad \text{for all } \bQ \in \mathrm{SO}(3).
+  \label{eq:isotropy}
+\end{equation}
+To see where Equation~\eqref{eq:isotropy} comes from, suppose we
+relabel the reference configuration by a rotation $\bQ$. The
+deformation gradient becomes $\bF\bQ$, and so
+\begin{equation}
+  \widetilde{\bC}
+  \;=\; (\bF\bQ)^T(\bF\bQ)
+  \;=\; \bQ^T \bF^T \bF\, \bQ
+  \;=\; \bQ^T \bC\, \bQ.
+  \label{eq:C-rotate}
+\end{equation}
+For an isotropic material the energy stored in the rotated reference
+equals the energy in the original reference, giving
+Equation~\eqref{eq:isotropy}.
+
+Figure~\ref{fig:isotropy} illustrates the idea. A body with a marked
+material direction is placed under a fixed load. The load is kept
+fixed while the material element is rotated by $\bQ$. For an
+isotropic material the stored energy does not change. For an
+anisotropic material (one with a fibre direction, for instance) the
+energy would change because the angle between the fibre and the
+load changes.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/isotropy.pdf}
+  \caption[Isotropy test under a fixed load.]{Isotropy test. A material body with an internal material
+  direction (arrow inside each element) is loaded in a fixed direction
+  (arrows outside). Left: original orientation. Right: material
+  rotated by $\bQ \in \mathrm{SO}(3)$, load unchanged. For an
+  isotropic material $\Psi(\bQ^T\bC\bQ) = \Psi(\bC)$; the
+  invariants $I_1$, $I_2$, $I_3$ are the same in both frames
+  because $\tr(\bQ^T\bC\bQ) = \tr\bC$ and
+  $\det(\bQ^T\bC\bQ) = \det\bC$.}
+  \label{fig:isotropy}
+\end{figure}
+
+Equation~\eqref{eq:isotropy} means that $\Psi$ can depend on $\bC$
+only through quantities that do not change under $\bC \mapsto \bQ^T\bC\bQ$.
+These are the eigenvalues of $\bC$, the squared principal stretches
+$\lambda_1^2, \lambda_2^2, \lambda_3^2$. A standard basis for them
+is the three principal invariants,
+\begin{align}
+  I_1 &\;=\; \tr \bC
+       \;=\; \lambda_1^2 + \lambda_2^2 + \lambda_3^2,
+  \label{eq:I1} \\[2pt]
+  I_2 &\;=\; \tfrac12\bigl[(\tr \bC)^2 - \tr(\bC^2)\bigr]
+       \;=\; \lambda_1^2\lambda_2^2 + \lambda_2^2\lambda_3^2
+              + \lambda_3^2\lambda_1^2,
+  \label{eq:I2} \\[2pt]
+  I_3 &\;=\; \det \bC
+       \;=\; \lambda_1^2\lambda_2^2\lambda_3^2
+       \;=\; J^2.
+  \label{eq:I3}
+\end{align}
+Each invariant is unchanged by the rotation.
+Using $\tr(\bA\bB)=\tr(\bB\bA)$ gives $\tr(\bQ^T\bC\bQ)=\tr\bC$,
+and $\det\bQ=1$ gives $\det(\bQ^T\bC\bQ)=\det\bC$.
+So an isotropic $\Psi$ reduces from nine independent components of $\bC$
+to three scalars: $\Psi = \Psi(I_1, I_2, I_3)$.
+
+Not every material is isotropic. A material with one preferred axis,
+such as a unidirectional fibre composite, has a smaller symmetry
+group $\mathrm{SO}(2)$ of rotations about that axis. These are
+\emph{transversely isotropic} materials. Wood and cold-rolled metal
+have three mutually perpendicular symmetry planes; their symmetry
+group is a discrete group generated by three reflections, and they
+are \emph{orthotropic}. The isotropic class with $\mathrm{SO}(3)$
+is the most symmetric and requires the fewest independent material
+parameters. Rubber, glass, and many soft tissues belong to it. The
+Neo-Hookean model belongs to this class and depends on $I_1$ and $J$
+only.
+
+\subsubsection{Hyperelasticity}
+
+A material is \emph{hyperelastic} if there is a scalar
+\emph{strain-energy function} $\Psi$ from which the stress is
+obtained by differentiation. The requirement comes from
+thermodynamics. For an elastic process the stress power is fully
+stored, with no dissipation. Using the $\bS$--$\dot{\bE}$
+work-conjugate pair from Equation~\eqref{eq:S-conjugate}, the rate
+of stored energy per unit reference volume satisfies
+\begin{equation}
+  \dot{\Psi} \;=\; \bS : \dot{\bE}.
+  \label{eq:Psi-dot}
+\end{equation}
+If $\Psi = \Psi(\bC)$, the chain rule gives
+\begin{equation}
+  \dot{\Psi}
+  \;=\; \frac{\partial \Psi}{\partial C_{IJ}}\,\dot{C}_{IJ}
+  \;=\; \frac{\partial \Psi}{\partial \bC} : \dot{\bC}
+  \;=\; 2\,\frac{\partial \Psi}{\partial \bC} : \dot{\bE},
+  \label{eq:Psi-chain}
+\end{equation}
+where we used $\dot{\bC} = 2\dot{\bE}$ from $\bE = \tfrac12(\bC-\bI)$.
+Comparing Equation~\eqref{eq:Psi-dot} with
+Equation~\eqref{eq:Psi-chain}, the identity
+$\bS:\dot{\bE} = 2(\partial\Psi/\partial\bC):\dot{\bE}$ must hold
+for every admissible $\dot{\bE}$. This gives the hyperelastic
+constitutive law in material form,
+\begin{equation}
+  \bS \;=\; 2\,\frac{\partial \Psi(\bC)}{\partial \bC},
+  \qquad
+  S_{IJ} \;=\; 2\,\frac{\partial \Psi}{\partial C_{IJ}}.
+  \label{eq:S-hyper}
+\end{equation}
+An equivalent first Piola--Kirchhoff form is
+\begin{equation}
+  \bP \;=\; \frac{\partial \Psi(\bF)}{\partial \bF},
+  \qquad
+  P_{iJ} \;=\; \frac{\partial \Psi}{\partial F_{iJ}}.
+  \label{eq:P-hyper}
+\end{equation}
+The two expressions are related through the chain rule
+$\partial\Psi/\partial\bF = 2(\partial\Psi/\partial\bC)\bF^T$,
+which comes from $\partial C_{KL}/\partial F_{iJ} = \delta_{Ki}F_{jJ}
++ \delta_{Li}F_{kJ}$ symmetrised.
+
+For an isotropic material $\Psi = \Psi(I_1, I_2, I_3)$, so the
+chain rule expands the derivative through the invariants,
+\begin{equation}
+  \bS \;=\; 2\left(
+    \frac{\partial\Psi}{\partial I_1}\frac{\partial I_1}{\partial\bC}
+   +\frac{\partial\Psi}{\partial I_2}\frac{\partial I_2}{\partial\bC}
+   +\frac{\partial\Psi}{\partial I_3}\frac{\partial I_3}{\partial\bC}
+  \right).
+  \label{eq:S-invariants}
+\end{equation}
+The three derivatives $\partial I_k/\partial\bC$ are classical tensor
+results. They are given in Appendix~\ref{app:math}.
+
+Frame indifference adds one more constraint. Replacing $\bF$ by
+$\bQ\bF$ in $\Psi(\bF)$ must leave $\Psi$ unchanged, so
+$\Psi(\bQ\bF)=\Psi(\bF)$. Choosing $\bQ = \bR^T$ (polar rotation)
+gives $\Psi(\bF) = \Psi(\bU) = \Psi(\bC)$, so the explicit
+$\bF$-dependence reduces to a dependence on $\bC$ from the start.
+The stored energy depends on stretches only, not on the rotation part
+of the deformation.
+
+This framework applies well to rubber, soft tissue, foams, and many
+polymeric materials. The implementation in this report uses the
+compressible Neo-Hookean form, which depends on $I_1$ and $J$ only
+and is derived next.
+
+\subsubsection{Stress}
+
+The second Piola--Kirchhoff stress in Equation~\eqref{eq:S-hyper}
+requires $\partial\Psi/\partial\bC$. For an isotropic material
+$\Psi = \Psi(I_1, I_2, I_3)$, the chain rule gives
+Equation~\eqref{eq:S-invariants}, which needs the three invariant
+gradients $\partial I_k/\partial C_{IJ}$. These are computed
+in Appendix~\ref{app:inv-grad}; the results are
+\begin{align}
+  \frac{\partial I_1}{\partial C_{IJ}} &\;=\; \delta_{IJ},
+  \label{eq:dI1dC}\\[2pt]
+  \frac{\partial I_2}{\partial C_{IJ}} &\;=\; I_1\,\delta_{IJ} - C_{IJ},
+  \label{eq:dI2dC}\\[2pt]
+  \frac{\partial I_3}{\partial C_{IJ}} &\;=\; I_3\,(C^{-1})_{IJ},
+  \label{eq:dI3dC}
+\end{align}
+or in tensor form $\partial I_1/\partial\bC = \bI$,
+$\partial I_2/\partial\bC = I_1\bI - \bC$, and
+$\partial I_3/\partial\bC = I_3\bC^{-1}$.
+
+With the three invariant derivatives in hand, we can write the
+general second Piola--Kirchhoff stress. Let
+$\psi_k = \partial\Psi/\partial I_k$. Substituting
+Equations~\eqref{eq:dI1dC}, \eqref{eq:dI2dC} and~\eqref{eq:dI3dC}
+into Equation~\eqref{eq:S-invariants},
+\begin{align}
+  S_{IJ}
+  &\;=\; 2\!\left(
+    \psi_1\,\delta_{IJ}
+    + \psi_2\,(I_1\delta_{IJ} - C_{IJ})
+    + \psi_3\,I_3\,(C^{-1})_{IJ}
+  \right) \notag \\[4pt]
+  &\;=\; 2\bigl[(\psi_1 + \psi_2 I_1)\,\delta_{IJ}
+         - \psi_2\,C_{IJ}
+         + \psi_3\,I_3\,(C^{-1})_{IJ}\bigr].
+  \label{eq:S-gen}
+\end{align}
+In tensor form,
+\begin{equation}
+  \bS \;=\; 2\bigl[(\psi_1 + \psi_2 I_1)\bI - \psi_2\bC
+           + \psi_3 I_3\bC^{-1}\bigr].
+  \label{eq:S-gen-tensor}
+\end{equation}
+This is the \emph{Rivlin--Ericksen representation} of the second
+Piola--Kirchhoff stress for an isotropic hyperelastic solid.
+
+The Cauchy stress follows from the push-forward
+$\sigma_{ij} = J^{-1}F_{iI}S_{IJ}F_{jJ}$.
+We push each basis tensor in Equation~\eqref{eq:S-gen} forward
+using three identities.
+For the identity, $b_{ij} = F_{iI}F_{jI}$ gives
+\begin{equation}
+  F_{iI}\,\delta_{IJ}\,F_{jJ}
+  \;=\; F_{iJ}\,F_{jJ}
+  \;=\; (FF^T)_{ij}
+  \;=\; b_{ij}.
+  \label{eq:pf-I}
+\end{equation}
+
+For $\bC$ itself, $C_{IJ} = F_{kI}F_{kJ}$ gives
+\begin{equation}
+  F_{iI}\,C_{IJ}\,F_{jJ}
+  \;=\; F_{iI}(F_{kI}F_{kJ})F_{jJ}
+  \;=\; (F_{iI}F_{kI})(F_{kJ}F_{jJ})
+  \;=\; b_{ik}\,b_{kj}
+  \;=\; (b^2)_{ij}.
+  \label{eq:pf-C}
+\end{equation}
+
+For the inverse, Equation~\eqref{eq:FC-F} already gives
+the push-forward, repeated here for completeness:
+\begin{equation}
+  F_{iI}\,(C^{-1})_{IJ}\,F_{jJ} \;=\; \delta_{ij}.
+  \label{eq:pf-Cinv}
+\end{equation}
+Applying Equations~\eqref{eq:pf-I}--\eqref{eq:pf-Cinv} to
+Equation~\eqref{eq:S-gen},
+\begin{equation}
+  \sigma_{ij}
+  \;=\; \frac{2}{J}\bigl[
+    (\psi_1 + \psi_2 I_1)\,b_{ij}
+    - \psi_2\,(b^2)_{ij}
+    + \psi_3\,I_3\,\delta_{ij}
+  \bigr].
+  \label{eq:sigma-gen}
+\end{equation}
+In tensor form,
+\begin{equation}
+  \bsig
+  \;=\; \frac{2}{J}\bigl[
+    (\psi_1 + \psi_2 I_1)\,\bb
+    - \psi_2\,\bb^2
+    + \psi_3\,I_3\,\bI
+  \bigr].
+  \label{eq:sigma-gen-tensor}
+\end{equation}
+Equation~\eqref{eq:sigma-gen-tensor} is the Rivlin representation
+of the Cauchy stress. It holds for every isotropic hyperelastic
+material. The three scalar functions $\psi_1$, $\psi_2$, $\psi_3$
+carry all the information about the specific energy function. The
+Neo-Hookean model sets $\psi_2 = 0$ and parameterises $I_3$ through
+$J = \sqrt{I_3}$; the remaining terms reduce to
+Equation~\eqref{eq:nh-sigma-tensor}.
+
+\subsubsection{Tangent Stiffness}
+
+The Newton--Raphson method linearises the equilibrium residual at
+each iteration. It needs the rate of change of the second
+Piola--Kirchhoff stress with respect to the right Cauchy--Green
+tensor. For a hyperelastic material this is the second derivative
+of $\Psi$.
+
+The \emph{material tangent moduli tensor} is defined as
+\begin{equation}
+  \calC_{IJKL}
+  \;=\; 2\,\frac{\partial S_{IJ}}{\partial C_{KL}}
+  \;=\; 4\,\frac{\partial^2\Psi}{\partial C_{IJ}\,\partial C_{KL}}.
+  \label{eq:Ctan-def}
+\end{equation}
+
+Three symmetries follow directly from this definition.
+The \emph{major symmetry}
+\begin{equation}
+  \calC_{IJKL} \;=\; \calC_{KLIJ}
+  \label{eq:Ctan-major}
+\end{equation}
+holds because mixed partial derivatives of $\Psi$ commute:
+$\partial^2\Psi/\partial C_{IJ}\partial C_{KL}
+= \partial^2\Psi/\partial C_{KL}\partial C_{IJ}$.
+The two \emph{minor symmetries}
+\begin{equation}
+  \calC_{IJKL} \;=\; \calC_{JIKL},
+  \qquad
+  \calC_{IJKL} \;=\; \calC_{IJLK}
+  \label{eq:Ctan-minor}
+\end{equation}
+hold because $\bS$ is symmetric in $(I,J)$ and $\bC$ is symmetric
+in $(K,L)$, so no new information is gained by swapping either
+pair. Together the three symmetries reduce the $3^4 = 81$ entries
+to at most 21 independent components.
+
+The tangent moduli give the linearised constitutive relation.
+For a small increment $\delta\bE$ in the Green--Lagrange strain,
+the corresponding increment in $\bS$ is, from the chain rule,
+\begin{equation}
+  \delta S_{IJ}
+  \;=\; \frac{\partial S_{IJ}}{\partial C_{KL}}\,\delta C_{KL}
+  \;=\; \calC_{IJKL}\,\delta E_{KL},
+  \qquad
+  \delta\bS \;=\; \calC : \delta\bE,
+  \label{eq:dS}
+\end{equation}
+where we used $\delta\bC = 2\,\delta\bE$.
+Equation~\eqref{eq:dS} is the linearised constitutive law. It
+enters the element stiffness matrix through the bilinear integral
+$\int_{\Omega_0} \delta\bE : \calC : \delta\bE\, dV$.
+
+For an isotropic material with $\Psi = \Psi(I_1, I_2, I_3)$,
+differentiating the chain-rule expression for $S_{IJ}$ with respect
+to $C_{KL}$ gives
+\begin{equation}
+  \calC_{IJKL}
+  \;=\; 4\sum_{i=1}^{3}\sum_{j=1}^{3}
+        \psi_{ij}\,
+        \frac{\partial I_i}{\partial C_{IJ}}\,
+        \frac{\partial I_j}{\partial C_{KL}}
+  \;+\; 4\sum_{i=1}^{3}
+        \psi_i\,
+        \frac{\partial^2 I_i}{\partial C_{IJ}\,\partial C_{KL}},
+  \label{eq:Ctan-chain}
+\end{equation}
+where $\psi_{ij} = \partial^2\Psi / \partial I_i\,\partial I_j$.
+The first sum collects outer products of the invariant gradients
+from Equations~\eqref{eq:dI1dC}--\eqref{eq:dI3dC}. The second
+sum needs the second derivatives of the invariants, which are
+derived in Appendix~\ref{app:inv-hess}. The results are
+\begin{align}
+  \frac{\partial^2 I_1}{\partial C_{IJ}\,\partial C_{KL}}
+  &\;=\; 0,
+  \label{eq:d2I1}\\[2pt]
+  \frac{\partial^2 I_2}{\partial C_{IJ}\,\partial C_{KL}}
+  &\;=\; \delta_{IJ}\,\delta_{KL}
+        - \tfrac12(\delta_{IK}\delta_{JL} + \delta_{IL}\delta_{JK}),
+  \label{eq:d2I2}\\[2pt]
+  \frac{\partial^2 I_3}{\partial C_{IJ}\,\partial C_{KL}}
+  &\;=\; I_3\bigl[(C^{-1})_{IJ}(C^{-1})_{KL} \notag\\
+  &\qquad\quad - \tfrac12((C^{-1})_{IK}(C^{-1})_{JL}
+        +(C^{-1})_{IL}(C^{-1})_{JK})\bigr].
+  \label{eq:d2I3}
+\end{align}
+
+The spatial tangent moduli are the push-forward of $\calC$ to the
+current configuration,
+\begin{equation}
+  c_{ijkl}
+  \;=\; \frac{1}{J}\,F_{iI}F_{jJ}F_{kK}F_{lL}\,\calC_{IJKL}.
+  \label{eq:ctan-def}
+\end{equation}
+The same major and minor symmetries hold for $c$. For an isotropic
+hyperelastic material, $c$ is an isotropic fourth-order tensor whose
+coefficients depend on the current deformation through $J$ and the
+invariants. The next section derives the explicit forms for the
+Neo-Hookean model.
+
+
+
+
+
+
+
+
+
+
+
+
+\subsubsection{Compressible Neo-Hookean Model}
+\label{sec:neohookean}
+
+The compressible Neo-Hookean model is the simplest isotropic
+hyperelastic law that remains well-defined for large compressive and
+tensile strains. Its strain-energy function depends on $I_1 = \tr\bC$
+and $J = \sqrt{\det\bC}$,
+\begin{equation}
+  \Psi(I_1, J)
+  \;=\; \frac{\mu}{2}(I_1 - 3) - \mu\ln J + \frac{\lambda}{2}(\ln J)^2,
+  \label{eq:nh-psi}
+\end{equation}
+where $\mu > 0$ is the shear modulus and $\lambda \geq 0$ is the
+first Lam\'{e} constant. In the linear limit the pair $(\mu, \lambda)$
+recovers the classical Lam\'{e} parameters. The term
+$-\mu\ln J + \tfrac\lambda2(\ln J)^2$ is the volumetric penalty:
+it drives $\Psi\to+\infty$ as $J\to 0$, preventing collapse to
+zero volume.
+
+We first derive the stress expression.
+Three scalar derivatives enter the calculation.
+First, $I_1 = C_{KK}$, so
+\begin{equation}
+  \frac{\partial I_1}{\partial C_{IJ}} \;=\; \delta_{IJ}.
+  \label{eq:dI1}
+\end{equation}
+Second, $J = (\det\bC)^{1/2}$. The determinant identity
+gives $\partial(\det\bC)/\partial C_{IJ} = J^2(C^{-1})_{IJ}$, so
+\begin{equation}
+  \frac{\partial J}{\partial C_{IJ}}
+  \;=\; \frac{1}{2J}\,\frac{\partial(\det\bC)}{\partial C_{IJ}}
+  \;=\; \frac{J}{2}\,(C^{-1})_{IJ}.
+  \label{eq:dJ}
+\end{equation}
+Third, by the chain rule,
+\begin{equation}
+  \frac{\partial\ln J}{\partial C_{IJ}}
+  \;=\; \frac{1}{J}\,\frac{\partial J}{\partial C_{IJ}}
+  \;=\; \frac{1}{2}\,(C^{-1})_{IJ}.
+  \label{eq:dlnJ}
+\end{equation}
+The partial derivatives of $\Psi$ with respect to $I_1$ and $J$ are
+\begin{equation}
+  \frac{\partial\Psi}{\partial I_1} \;=\; \frac{\mu}{2},
+  \qquad
+  \frac{\partial\Psi}{\partial J} \;=\; -\frac{\mu}{J}
+    + \frac{\lambda\ln J}{J} \;=\; \frac{\lambda\ln J - \mu}{J}.
+  \label{eq:nh-dPsi}
+\end{equation}
+Equation~\eqref{eq:S-hyper} with the chain rule through $I_1$ and $J$ gives
+\begin{align}
+  S_{IJ}
+  &\;=\; 2\!\left(
+      \frac{\partial\Psi}{\partial I_1}\frac{\partial I_1}{\partial C_{IJ}}
+     +\frac{\partial\Psi}{\partial J}\frac{\partial J}{\partial C_{IJ}}
+    \right)
+  \notag\\[4pt]
+  &\;=\; 2\!\left(\frac{\mu}{2}\,\delta_{IJ}
+    + \frac{\lambda\ln J - \mu}{J}\cdot\frac{J}{2}\,(C^{-1})_{IJ}\right)
+  \notag\\[4pt]
+  &\;=\; \mu\,\delta_{IJ} + (\lambda\ln J - \mu)\,(C^{-1})_{IJ},
+  \label{eq:nh-S}
+\end{align}
+or in tensor form,
+\begin{equation}
+  \bS \;=\; \mu(\bI - \bC^{-1}) + \lambda\ln J\cdot\bC^{-1}.
+  \label{eq:nh-S-tensor}
+\end{equation}
+The Cauchy stress follows from the push-forward $\bsig = J^{-1}\bF\bS\bF^T$.
+Two identities reduce the result. The first, $F_{iI}\delta_{IJ}F_{jJ} = b_{ij}$,
+comes from $\bF\bF^T = \bb$. The second uses $\bC^{-1} = \bF^{-1}\bF^{-T}$,
+\begin{align}
+  F_{iI}(C^{-1})_{IJ}F_{jJ}
+  &\;=\; F_{iI}(F^{-1})_{IK}(F^{-T})_{KJ}F_{jJ}
+   \;=\; \delta_{iK}(F^{-T})_{KJ}F_{jJ}
+  \notag\\
+  &\;=\; (F^{-T}F^T)_{ij}
+   \;=\; \delta_{ij}.
+  \label{eq:FC-F}
+\end{align}
+Inserting Equation~\eqref{eq:nh-S} into the push-forward,
+\begin{equation}
+  \sigma_{ij}
+  \;=\; \frac{1}{J}\,F_{iI}S_{IJ}F_{jJ}
+  \;=\; \frac{\mu}{J}(b_{ij} - \delta_{ij})
+        + \frac{\lambda\ln J}{J}\,\delta_{ij},
+  \label{eq:nh-sigma}
+\end{equation}
+or in tensor form,
+\begin{equation}
+  \bsig
+  \;=\; \frac{\mu}{J}(\bb - \bI) + \frac{\lambda\ln J}{J}\,\bI.
+  \label{eq:nh-sigma-tensor}
+\end{equation}
+At small strains with $J \approx 1$, Equation~\eqref{eq:nh-sigma-tensor}
+reduces to the linear elastic Cauchy stress $2\mu\beps +
+\lambda(\tr\beps)\bI$.
+
+
+We now turn to the material and spatial tangent.
+The general definition in Equation~\eqref{eq:Ctan-def} requires
+differentiating Equation~\eqref{eq:nh-S} with respect to $C_{KL}$.
+Two building-block derivatives are needed. Differentiating both sides of
+$\bC^{-1}\bC = \bI$ and symmetrising in $(K,L)$ gives
+\begin{equation}
+  \frac{\partial(C^{-1})_{IJ}}{\partial C_{KL}}
+  \;=\; -\tfrac12\bigl[
+      (C^{-1})_{IK}(C^{-1})_{JL}
+     +(C^{-1})_{IL}(C^{-1})_{JK}
+    \bigr].
+  \label{eq:dCinv}
+\end{equation}
+The other building block is Equation~\eqref{eq:dlnJ}.
+Collecting terms from Equation~\eqref{eq:Ctan-def},
+\begin{align}
+  \calC_{IJKL}
+  &\;=\; 2\,\frac{\partial}{\partial C_{KL}}
+     \bigl[\mu\,\delta_{IJ} + (\lambda\ln J - \mu)(C^{-1})_{IJ}\bigr]
+  \notag\\[4pt]
+  &\;=\; 2(\lambda\ln J - \mu)\,\frac{\partial(C^{-1})_{IJ}}{\partial C_{KL}}
+  \notag\\
+  &\quad + 2\lambda\,\frac{\partial\ln J}{\partial C_{KL}}\,(C^{-1})_{IJ}
+  \notag\\[4pt]
+  &\;=\; (\mu - \lambda\ln J)\bigl[
+      (C^{-1})_{IK}(C^{-1})_{JL} + (C^{-1})_{IL}(C^{-1})_{JK}
+    \bigr]
+  \notag\\
+  &\qquad + \lambda\,(C^{-1})_{IJ}(C^{-1})_{KL}.
+  \label{eq:nh-C}
+\end{align}
+The spatial tangent follows from Equation~\eqref{eq:ctan-def}.
+Each of the three index pairs in Equation~\eqref{eq:nh-C} requires
+a four-index contraction with $\bF$. Using Equation~\eqref{eq:FC-F}
+as a building block, the three contractions reduce as follows.
+For the first symmetrised pair,
+\begin{align}
+  &F_{iI}F_{jJ}F_{kK}F_{lL}(C^{-1})_{IK}(C^{-1})_{JL}
+  \notag\\
+  &\;=\; \bigl(F_{iI}(C^{-1})_{IK}F_{kK}\bigr)
+         \bigl(F_{jJ}(C^{-1})_{JL}F_{lL}\bigr)
+  \;=\; \delta_{ik}\,\delta_{jl},
+  \label{eq:pf-nh-1}
+\end{align}
+since the index pairs $(I,K)$ and $(J,L)$ belong to separate factors.
+By the same argument with $k \leftrightarrow l$,
+\begin{equation}
+  F_{iI}F_{jJ}F_{kK}F_{lL}(C^{-1})_{IL}(C^{-1})_{JK}
+  \;=\; \delta_{il}\,\delta_{jk}.
+  \label{eq:pf-nh-2}
+\end{equation}
+For the volumetric term, $(C^{-1})_{IJ}$ pairs with $F_{iI}$ and
+$F_{jJ}$, while $(C^{-1})_{KL}$ pairs with $F_{kK}$ and $F_{lL}$, so
+\begin{align}
+  &F_{iI}F_{jJ}F_{kK}F_{lL}(C^{-1})_{IJ}(C^{-1})_{KL}
+  \notag\\
+  &\;=\; \bigl(F_{iI}(C^{-1})_{IJ}F_{jJ}\bigr)
+        \bigl(F_{kK}(C^{-1})_{KL}F_{lL}\bigr)
+  \;=\; \delta_{ij}\,\delta_{kl}.
+  \label{eq:pf-nh-3}
+\end{align}
+Substituting Equations~\eqref{eq:pf-nh-1}--\eqref{eq:pf-nh-3} into
+Equation~\eqref{eq:ctan-def} and collecting,
+\begin{equation}
+  c_{ijkl}
+  \;=\; \frac{\mu - \lambda\ln J}{J}
+         \bigl(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk}\bigr)
+    + \frac{\lambda}{J}\,\delta_{ij}\delta_{kl}.
+  \label{eq:nh-c}
+\end{equation}
+This is an isotropic fourth-order tensor. Its moduli depend on the
+current volumetric state through $J$ and $\ln J$. It enters the
+element stiffness matrix through the linearisation of the internal
+virtual work, which is the subject of the next section.
+
+
+\section{Virtual Work Principle and Linearisation}
+\label{sec:vw-lin}
+
+The strong form of equilibrium is local and pointwise. The finite
+element method needs an integral form, and Newton--Raphson needs a
+linearisation of that integral form. The integral form was derived
+in Section~\ref{sec:equilibrium}. It is recalled here in a slightly
+more compact notation and then linearised step by step. The
+linearisation is carried out in the reference configuration first,
+because the reference volume element $dV$ stays constant there.
+The result is then pushed forward to the current configuration,
+which is the form evaluated in the element loop.
+
+\subsection{Integral Form of the Balance Equation}
+\label{sec:vw-integral}
+
+The spatial residual virtual work for a configuration $\bphi$ and an
+admissible virtual velocity $\delta\bv$ is
+\begin{equation}
+  \delta W(\bphi, \delta\bv)
+  \;=\;
+  \int_{\Omega_t} \bsig : \delta\bd\, dv
+  - \int_{\Omega_t} \bff\cdot\delta\bv\, dv
+  - \int_{\partial\Omega_t} \btr\cdot\delta\bv\, da,
+  \label{eq:dW}
+\end{equation}
+where $\delta\bd = \tfrac12(\nabla\delta\bv + \nabla\delta\bv^T)$ is
+the symmetric gradient of $\delta\bv$. The first integral is the
+internal virtual work $\delta W_{\mathrm{int}}$ and the remaining
+two are the external virtual work $\delta W_{\mathrm{ext}}$.
+Equilibrium reads $\delta W = \delta W_{\mathrm{int}}
+- \delta W_{\mathrm{ext}} = 0$ for every admissible $\delta\bv$.
+
+The Lagrangian form of the same balance is
+\begin{equation}
+  \delta W_{\mathrm{int}}(\bphi,\delta\bv)
+  \;=\;
+  \int_{\Omega_0} \bS : \delta\dot\bE\, dV,
+  \label{eq:dW-S-Edot}
+\end{equation}
+where $\dot\bE = \tfrac12(\dot\bF^T\bF + \bF^T\dot\bF)$ and the dot
+denotes a directional derivative in the direction of the virtual
+velocity, $\dot{(\cdot)} = D(\cdot)[\delta\bv]$. The two
+representations agree pointwise because $\bsig:\delta\bd\,dv =
+\bS:\delta\dot\bE\,dV$ is the work-conjugate identity.
+
+Equation~\eqref{eq:dW} is nonlinear in $\bphi$. The current domain
+$\Omega_t$, the gradient $\nabla$, the volume element $dv$, and the
+Cauchy stress $\bsig$ all depend on $\bphi$. No direct algebraic
+solution is available. Newton--Raphson generates a sequence
+$\bphi_k\to\bphi$ by repeatedly linearising $\delta W$ at the
+current iterate.
+
+\subsection{Newton--Raphson Linearisation}
+\label{sec:vw-linearise}
+
+Let $\bphi_k$ be the current iterate and let $\bu$ be an
+incremental displacement field. The linearisation of $\delta W$ at
+$\bphi_k$ in the direction $\bu$ is the directional derivative
+\begin{equation}
+  D\delta W[\bphi_k,\delta\bv]\cdot\bu
+  \;=\;
+  \left.\frac{d}{d\varepsilon}
+    \delta W(\bphi_k + \varepsilon\,\bu,\delta\bv)
+  \right|_{\varepsilon=0}.
+  \label{eq:lin-def}
+\end{equation}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/linearization.pdf}
+  \caption[Linearisation of the virtual work at the current iterate.]{Linearisation of the virtual work at the current iterate
+  $\bphi_k$. The virtual velocity $\delta\bv$ is attached to the
+  spatial point $p = \bphi_k(\bm X)$ and stays fixed during the
+  directional derivative. The increment $\bu$ moves the
+  configuration from $\bphi_k$ to $\bphi_k + \bu$, which is the
+  next Newton--Raphson iterate.}\label{fig:linearization}
+\end{figure}
+The Newton--Raphson update solves
+\begin{equation}
+  \delta W(\bphi_k,\delta\bv)
+  + D\delta W[\bphi_k,\delta\bv]\cdot\bu
+  \;=\; 0
+  \quad\text{for every admissible } \delta\bv,
+  \label{eq:nr-update}
+\end{equation}
+and sets $\bphi_{k+1} = \bphi_k + \bu$. The split
+$\delta W = \delta W_{\mathrm{int}} - \delta W_{\mathrm{ext}}$
+gives the parallel split
+\begin{equation}
+  D\delta W[\bphi,\delta\bv]\cdot\bu
+  \;=\;
+  D\delta W_{\mathrm{int}}[\bphi,\delta\bv]\cdot\bu
+  - D\delta W_{\mathrm{ext}}[\bphi,\delta\bv]\cdot\bu.
+  \label{eq:lin-int-ext}
+\end{equation}
+The remainder of this section computes
+$D\delta W_{\mathrm{int}}\cdot\bu$ explicitly. The external term is
+treated at the end.
+
+\subsection{Lagrangian Linearisation of the Internal Virtual Work}
+\label{sec:vw-lagrange}
+
+The Lagrangian form in Equation~\eqref{eq:dW-S-Edot} is the
+convenient starting point because $dV$ is fixed under the
+linearisation. Applying the product rule for directional
+derivatives,
+\begin{equation}
+  D\delta W_{\mathrm{int}}\cdot\bu
+  \;=\;
+  \int_{\Omega_0} D(\delta\dot\bE : \bS)[\bu]\, dV
+  \;=\;
+  \int_{\Omega_0} \delta\dot\bE : D\bS[\bu]\, dV
+  + \int_{\Omega_0} \bS : D\delta\dot\bE[\bu]\, dV.
+  \label{eq:lag-product}
+\end{equation}
+The first integrand uses the constitutive linearisation
+$D\bS[\bu] = \calC : D\bE[\bu]$, where $\calC = 2\,\partial\bS/
+\partial\bC$ is the material tangent moduli of
+Equation~\eqref{eq:Ctan-def} and $D\bE[\bu] = \tfrac12(D\bF[\bu]^T
+\bF + \bF^T D\bF[\bu])$ with $D\bF[\bu] = \nabla_0\bu$. The first
+term in Equation~\eqref{eq:lag-product} therefore reads
+\begin{equation}
+  \int_{\Omega_0} \delta\dot\bE : \calC : D\bE[\bu]\, dV.
+  \label{eq:lag-const}
+\end{equation}
+The second integrand requires the directional derivative of
+$\delta\dot\bE$. Differentiating
+$\delta\dot\bE = \tfrac12(\delta\dot\bF^T\bF + \bF^T\delta\dot\bF)$
+with respect to $\bphi$ gives, with $\delta\dot\bF = \nabla_0\delta\bv$
+fixed and $D\bF[\bu] = \nabla_0\bu$,
+\begin{equation}
+  D\delta\dot\bE[\bu]
+  \;=\;
+  \tfrac12\bigl[(\nabla_0\delta\bv)^T\nabla_0\bu
+  + (\nabla_0\bu)^T\nabla_0\delta\bv\bigr].
+  \label{eq:lag-DdE}
+\end{equation}
+Substituting Equations~\eqref{eq:lag-const}
+and~\eqref{eq:lag-DdE} into Equation~\eqref{eq:lag-product} and
+using the symmetry of $\bS$ to drop the symmetriser yields the
+Lagrangian linearised internal virtual work,
+\begin{equation}
+  D\delta W_{\mathrm{int}}\cdot\bu
+  \;=\;
+  \int_{\Omega_0} \delta\dot\bE : \calC : D\bE[\bu]\, dV
+  + \int_{\Omega_0} \bS :
+    \bigl[(\nabla_0\bu)^T\nabla_0\delta\bv\bigr]\, dV.
+  \label{eq:lag-total}
+\end{equation}
+The first integral is the constitutive (or material) contribution.
+The second integral is the initial-stress (or geometric)
+contribution. It carries the existing stress $\bS$ multiplied by
+the product of the two reference gradients. This term is present
+only because the geometry changes while the body is stressed.
+
+\subsection{Push-Forward to the Spatial Form}
+\label{sec:vw-spatial-lin}
+
+The element loop evaluates integrals at the current configuration.
+Equation~\eqref{eq:lag-total} is therefore pushed forward to
+$\Omega_t$ using the four pull-back/push-forward identities
+\begin{align}
+  D\bE[\bu] &\;=\; \bF^T\beps\,\bF,
+  \qquad
+  \delta\dot\bE \;=\; \bF^T\delta\bd\,\bF,
+  \notag\\
+  J\bsig &\;=\; \bF\bS\bF^T,
+  \qquad
+  J c_{ijkl} \;=\; F_{iI}F_{jJ}F_{kK}F_{lL}\,\calC_{IJKL},
+  \label{eq:lin-pf-id}
+\end{align}
+together with $J\,dV = dv$, where
+$\beps = \tfrac12(\nabla\bu + \nabla\bu^T)$ is the linearised
+spatial strain tensor associated with the increment. Substituting
+the first two of these into the constitutive integral and the third
+identity into the geometric integral, and replacing the reference
+gradients $\nabla_0$ by spatial gradients through
+$\nabla_0(\cdot) = \nabla(\cdot)\,\bF$, gives, after a short
+computation in indices,
+\begin{equation}
+  D\delta W_{\mathrm{int}}\cdot\bu
+  \;=\;
+  \int_{\Omega_t} \delta\bd : c : \beps\, dv
+  + \int_{\Omega_t} \bsig :
+    \bigl[(\nabla\bu)^T\nabla\delta\bv\bigr]\, dv.
+  \label{eq:spatial-lin}
+\end{equation}
+Equation~\eqref{eq:spatial-lin} is the spatial form of the
+linearised internal virtual work. The first integrand is bilinear
+in $\delta\bd$ and $\beps$ and is symmetric. The second integrand
+is also symmetric in $\delta\bv$ and $\bu$, since
+$\bsig:[(\nabla\bu)^T\nabla\delta\bv]
+= \bsig:[(\nabla\delta\bv)^T\nabla\bu]$ by symmetry of $\bsig$.
+The discretised tangent stiffness inherits this symmetry.
+
+In indices the two terms read
+\begin{equation}
+  D\delta W_{\mathrm{int}}^{\,c}\cdot\bu
+  \;=\;
+  \int_{\Omega_t} \delta d_{ij}\, c_{ijkl}\,\varepsilon_{kl}\, dv,
+  \qquad
+  D\delta W_{\mathrm{int}}^{\,g}\cdot\bu
+  \;=\;
+  \int_{\Omega_t} \sigma_{ij}\,
+    \frac{\partial \delta v_k}{\partial x_i}\,
+    \frac{\partial u_k}{\partial x_j}\, dv,
+  \label{eq:spatial-lin-idx}
+\end{equation}
+and the total is their sum,
+\begin{equation}
+  D\delta W_{\mathrm{int}}\cdot\bu
+  \;=\;
+  D\delta W_{\mathrm{int}}^{\,c}\cdot\bu
+  + D\delta W_{\mathrm{int}}^{\,g}\cdot\bu.
+  \label{eq:lin-total}
+\end{equation}
+After spatial discretisation the two parts become the constitutive
+component $\bK_c^{\,e}$ and the initial-stress component
+$\bK_\sigma^{\,e}$ of the element tangent stiffness matrix.
+
+\subsection{External Virtual Work}
+\label{sec:vw-external}
+
+The external virtual work in Equation~\eqref{eq:dW} has a body-force
+contribution and a surface-traction contribution,
+\begin{equation}
+  \delta W_{\mathrm{ext}}(\bphi,\delta\bv)
+  \;=\;
+  \int_{\Omega_t} \bff\cdot\delta\bv\, dv
+  + \int_{\partial\Omega_t} \btr\cdot\delta\bv\, da.
+  \label{eq:dW-ext}
+\end{equation}
+Self-weight is the dominant body force. Pulling back through
+$\rho = \rho_0/J$ gives $\bff\,dv = \rho\mathbf{g}\,J\,dV
+= \rho_0\,\mathbf{g}\,dV$, which is configuration-independent. Its
+directional derivative therefore vanishes,
+\begin{equation}
+  D\delta W_{\mathrm{ext}}^{\,\bff}\cdot\bu \;=\; 0.
+  \label{eq:lin-body-zero}
+\end{equation}
+A follower pressure $\btr = -p\bn$ is configuration-dependent
+through $\bn$ and $da$. The implementation discussed in
+Section~\ref{sec:discrete} prescribes only nodal forces and fixed
+displacements, both of which are dead loads. The external term
+contributes nothing to the linearisation, and the Newton--Raphson
+update reduces to
+\begin{equation}
+  D\delta W_{\mathrm{int}}\cdot\bu
+  \;=\; -\,\delta W(\bphi_k,\delta\bv).
+  \label{eq:nr-int-only}
+\end{equation}
+\emph{Remark.}~Equation~\eqref{eq:spatial-lin} is the version of
+the linearisation that is implemented in the user element. The
+material form in Equation~\eqref{eq:lag-total} produces the same
+global tangent matrix at every iteration, and is the natural form
+for total-Lagrangian codes. The spatial form is preferred here for
+two reasons. The Neo-Hookean formulae of
+Equations~\eqref{eq:nh-sigma-tensor} and~\eqref{eq:nh-c} give
+$\bsig$ and $c$ directly in spatial form, and the eight-point
+Gauss rule is applied on the current configuration with a single
+Jacobian. If a
+follower pressure is later added, the configuration-dependent term
+of Bonet--Wood Equation~$(8.18)$ has to be linearised separately
+and added to the element tangent.
+
+
+\section{Discretisation and Solution Algorithm}
+\label{sec:discrete}
+
+After spatial discretisation the continuous virtual work statement
+of Section~\ref{sec:vw-lin} becomes a finite system of nonlinear
+algebraic equations. The implementation uses an eight-node
+hexahedral element. The residual follows from
+Equation~\eqref{eq:dW}, and the tangent follows from
+Equation~\eqref{eq:spatial-lin}. The result is a pair of
+element-level expressions. They give the internal force vector
+and the tangent stiffness matrix. These are the two quantities
+that the user element returns to Abaqus at every iteration.
+
+\subsection{Discretised Kinematics on the Eight-Node Hexahedron}
+\label{sec:hex8}
+
+Each element occupies a hexahedral region with eight corner nodes.
+The reference element is the unit cube $[-1,1]^3$ in natural
+coordinates $\boldsymbol{\xi} = (\xi_1,\xi_2,\xi_3)$. The trilinear
+shape functions are
+\begin{equation}
+  N_a(\boldsymbol{\xi})
+  \;=\;
+  \tfrac{1}{8}\,(1 + \xi_1^a\xi_1)(1 + \xi_2^a\xi_2)
+                (1 + \xi_3^a\xi_3),
+  \qquad a = 1,\dots,8,
+  \label{eq:hex-N}
+\end{equation}
+where $(\xi_1^a,\xi_2^a,\xi_3^a)\in\{-1,+1\}^3$ are the natural
+coordinates of node $a$. The geometry, displacement, and virtual
+velocity are interpolated by the same shape functions,
+\begin{equation}
+  \bX \;=\; \sum_{a=1}^{8} N_a\,\bX_a,
+  \qquad
+  \bu \;=\; \sum_{a=1}^{8} N_a\,\bu_a,
+  \qquad
+  \delta\bv \;=\; \sum_{a=1}^{8} N_a\,\delta\bv_a,
+  \label{eq:hex-interp}
+\end{equation}
+so the element is isoparametric. The current position is
+$\bx = \bX + \bu = \sum_a N_a\,\bx_a$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/hex8.pdf}
+  \caption[Eight-node hexahedral element.]{Eight-node hexahedral element. The reference element on
+  the left carries the natural coordinates $(\xi_1,\xi_2,\xi_3)$
+  and the trilinear shape functions $N_a$. The deformation map
+  $\bphi$ carries it to the current element on the right, on which
+  the integrals for the internal force vector and the tangent
+  stiffness are evaluated by Gauss quadrature. Two nodes are named
+  $a$ and $b$ to indicate the node-pair index of the element
+  matrices $\bT_a^{\,e}$, $\bK^{\,e}_{ab}$.}\label{fig:hex8}
+\end{figure}
+
+The deformation gradient at any point inside the element is
+\begin{equation}
+  \bF \;=\; \frac{\partial \bx}{\partial \bX}
+  \;=\; \sum_{a=1}^{8} \bx_a \otimes \nabla_0 N_a,
+  \qquad
+  F_{iJ} \;=\; \sum_{a=1}^{8} x_a^i\,\frac{\partial N_a}{\partial X_J}.
+  \label{eq:hex-F}
+\end{equation}
+The reference shape-function gradient is
+$\nabla_0 N_a = \partial N_a/\partial \bX$. It follows from the
+natural-coordinate gradient $\nabla_\xi N_a$ by the chain rule and
+the inverse of the isoparametric Jacobian,
+\begin{equation}
+  \nabla_0 N_a
+  \;=\;
+  \left(\frac{\partial \bX}{\partial \boldsymbol{\xi}}\right)^{\!-T}
+  \nabla_\xi N_a,
+  \qquad
+  \frac{\partial \bX}{\partial \boldsymbol{\xi}}
+  \;=\;
+  \sum_{a=1}^{8} \bX_a \otimes \nabla_\xi N_a.
+  \label{eq:hex-jac0}
+\end{equation}
+The spatial gradient is obtained the same way with $\bX$ replaced
+by $\bx$,
+\begin{equation}
+  \nabla N_a \;=\; \frac{\partial N_a}{\partial \bx}
+  \;=\;
+  \left(\frac{\partial \bx}{\partial \boldsymbol{\xi}}\right)^{\!-T}
+  \nabla_\xi N_a,
+  \qquad
+  \frac{\partial \bx}{\partial \boldsymbol{\xi}}
+  \;=\;
+  \sum_{a=1}^{8} \bx_a \otimes \nabla_\xi N_a.
+  \label{eq:hex-jacx}
+\end{equation}
+From Equation~\eqref{eq:hex-F} the right and left Cauchy--Green
+tensors are
+\begin{equation}
+  C_{IJ} \;=\; F_{kI}F_{kJ}
+  \;=\; \sum_{a,b} (\bx_a\!\cdot\!\bx_b)\,
+        \frac{\partial N_a}{\partial X_I}
+        \frac{\partial N_b}{\partial X_J},
+  \qquad
+  b_{ij} \;=\; F_{iK}F_{jK}.
+  \label{eq:hex-Cb}
+\end{equation}
+At every Gauss point of the element we evaluate the Jacobian
+$J = \det\bF$, the second Piola--Kirchhoff stress $\bS$ from
+Equation~\eqref{eq:nh-S-tensor}, the Cauchy stress $\bsig$ from
+Equation~\eqref{eq:nh-sigma-tensor}, and the spatial tangent
+$c_{ijkl}$ from Equation~\eqref{eq:nh-c}. Volume integrals are
+computed by the $2\times 2\times 2$ Gauss rule on $[-1,1]^3$.
+
+\subsection{Discretised Internal Force Vector}
+\label{sec:fint}
+
+We substitute Equation~\eqref{eq:hex-interp} into the spatial
+virtual work of Equation~\eqref{eq:dW}. We then use the symmetry
+of $\bsig$ and the identity
+$\bsig:(\bu\otimes\bv) = \bu\!\cdot\!(\bsig\bv)$. This gives
+\begin{equation}
+  \delta W_{\mathrm{int}}^{\,e}
+  \;=\;
+  \int_{\Omega_t^e} \bsig:\delta\bd\, dv
+  \;=\;
+  \sum_{a=1}^{8}
+  \delta\bv_a \cdot
+  \underbrace{\int_{\Omega_t^e}
+    \bsig\,\nabla N_a\, dv}_{\displaystyle \bT_a^{\,e}},
+  \label{eq:fint-derive}
+\end{equation}
+which identifies the element-level equivalent nodal internal force
+vector $\bT_a^{\,e}\in\mathbb{R}^3$ at node $a$,
+\begin{equation}
+  \bT_a^{\,e}
+  \;=\;
+  \int_{\Omega_t^e} \bsig\,\nabla N_a\, dv,
+  \qquad
+  T_{a,i}^{\,e}
+  \;=\;
+  \int_{\Omega_t^e} \sigma_{ij}\,
+    \frac{\partial N_a}{\partial x_j}\, dv.
+  \label{eq:Tae}
+\end{equation}
+A second, equivalent form uses Voigt arrays. The stress vector is
+\begin{equation*}
+  \underline{\bsig}=[\sigma_{11},\sigma_{22},\sigma_{33},
+  \sigma_{12},\sigma_{13},\sigma_{23}]^T.
+\end{equation*}
+The $6\times 3$ strain--displacement matrix at node $a$ is
+\begin{equation}
+  \bB_a
+  \;=\;
+  \begin{bmatrix}
+    \partial_{x_1} N_a & 0 & 0 \\
+    0 & \partial_{x_2} N_a & 0 \\
+    0 & 0 & \partial_{x_3} N_a \\
+    \partial_{x_2} N_a & \partial_{x_1} N_a & 0 \\
+    \partial_{x_3} N_a & 0 & \partial_{x_1} N_a \\
+    0 & \partial_{x_3} N_a & \partial_{x_2} N_a
+  \end{bmatrix},
+  \label{eq:Ba}
+\end{equation}
+the same internal force becomes
+\begin{equation}
+  \bT_a^{\,e}
+  \;=\;
+  \int_{\Omega_t^e} \bB_a^T\,\underline{\bsig}\, dv.
+  \label{eq:Tae-voigt}
+\end{equation}
+The two forms are algebraically equivalent. The first is faster
+in the Gauss-point loop, because $\bB_a$ contains zeros. The second
+is the standard textbook arrangement. It is the form used to build
+the constitutive part of the tangent in Section~\ref{sec:tangent}.
+
+The global internal force vector is assembled by summation over the
+elements that contain a given node,
+\begin{equation}
+  \bT_a \;=\; \sum_{e\,\ni\,a} \bT_a^{\,e},
+  \qquad
+  \bR_a \;=\; \bT_a - \bF_a,
+  \label{eq:assembly-T}
+\end{equation}
+and the discretised equilibrium is the nonlinear system
+$\bR(\bx) = \bzero$, with $\bx$ the array of nodal positions.
+
+\subsection{Discretised Tangent Stiffness}
+\label{sec:tangent}
+
+The tangent stiffness matrix is what makes Newton--Raphson
+converge quickly. To see why it is needed, think about what
+Newton--Raphson does. At each iteration we have a current guess
+$\bx_k$ for the nodal positions. The internal force $\bT(\bx_k)$
+is computed from this guess. In general it does not match the
+external force $\bF$. So we have a residual $\bR = \bT - \bF$, and
+we need a correction $\bu$ that brings the residual towards zero.
+For this we need to know how $\bT$ changes if we move the nodes
+by $\bu$. This sensitivity of the internal force is exactly the
+tangent stiffness matrix.
+
+The element contribution comes from linearising the spatial
+virtual work of Equation~\eqref{eq:spatial-lin}. The two integrals
+in that equation give two separate contributions,
+\begin{equation}
+  \bK^{\,e}_{ab}
+  \;=\;
+  \bK_{c,ab}^{\,e}
+  + \bK_{\sigma,ab}^{\,e},
+  \qquad a,b = 1,\dots,8,
+  \label{eq:Kab}
+\end{equation}
+called the \emph{constitutive} stiffness and the \emph{geometric}
+(or initial-stress) stiffness. They have different physical
+meanings. It is useful to understand both before looking at the
+formulas.
+
+The constitutive stiffness $\bK_{c,ab}^{\,e}$ measures how the
+stress field changes when the material is deformed a little more.
+If we move node $b$ by a small amount, the strain inside the
+element changes. The constitutive law then changes the stress.
+The constitutive stiffness collects how much extra internal force
+this new stress sends to node $a$. It would still be present even
+if the element was not moving as a whole, as long as the material
+is being further stressed.
+
+The geometric stiffness $\bK_{\sigma,ab}^{\,e}$ is more subtle.
+Even if the stress inside the element stayed the same, moving the
+nodes still changes the internal force. The internal force in
+Equation~\eqref{eq:Tae} contains the spatial gradient $\nabla N_a$.
+This gradient changes every time the element geometry changes. So
+the geometric stiffness is about the change in the \emph{direction}
+of the existing stress forces, not their magnitude. It is called
+the initial-stress stiffness because it carries the current Cauchy
+stress $\bsig$ as a coefficient. It would be zero if the material
+were unstressed. Under large compression this term can become
+negative and eventually cause buckling.
+
+We now derive the two components. For the constitutive part, we
+substitute the shape-function interpolations for $\delta\bd$ and
+$\beps$ into the first integral of Equation~\eqref{eq:spatial-lin}.
+We then collect the nodal degree-of-freedom vectors. The result is
+\begin{equation}
+  \bK_{c,ab}^{\,e}
+  \;=\;
+  \int_{\Omega_t^e} \bB_a^T\,\bD\,\bB_b\, dv,
+  \qquad
+  [\bK_{c,ab}^{\,e}]_{ij}
+  \;=\;
+  \int_{\Omega_t^e}
+    \sum_{k,l=1}^{3}
+    \frac{\partial N_a}{\partial x_k}\,
+    c_{ikjl}\,
+    \frac{\partial N_b}{\partial x_l}\, dv,
+  \label{eq:Kc}
+\end{equation}
+where $\bD$ is the $6\times 6$ Voigt matrix of the spatial tangent
+moduli $c_{ijkl}$. The matrix $\bB_a$ was already defined in
+Equation~\eqref{eq:Ba}. Its role here is to extract the six strain
+components at node $a$ from the nodal velocity vector. The product
+$\bB_a^T\,\bD\,\bB_b$ then maps a nodal motion at $b$ to an
+effective force at $a$. The material stiffness $\bD$ is the
+weighting.
+
+For the Neo-Hookean model the spatial tangent is isotropic. The
+moduli $c_{ijkl}$ from Equation~\eqref{eq:nh-c} produce the Voigt
+matrix
+\begin{equation}
+  \bD
+  \;=\;
+  \begin{bmatrix}
+    \lambda' + 2\mu' & \lambda' & \lambda' & 0 & 0 & 0 \\
+    \lambda' & \lambda' + 2\mu' & \lambda' & 0 & 0 & 0 \\
+    \lambda' & \lambda' & \lambda' + 2\mu' & 0 & 0 & 0 \\
+    0 & 0 & 0 & \mu' & 0 & 0 \\
+    0 & 0 & 0 & 0 & \mu' & 0 \\
+    0 & 0 & 0 & 0 & 0 & \mu'
+  \end{bmatrix},
+  \label{eq:Dmat}
+\end{equation}
+with $\lambda' = \lambda/J$ and $\mu' = (\mu - \lambda\ln J)/J$.
+The structure is the same as the classical linear-elastic
+stiffness matrix. The two Lam\'e parameters are now replaced by
+effective moduli that depend on the current Jacobian. When $J=1$
+(undeformed state) we get $\lambda'=\lambda$ and $\mu'=\mu$. So
+the small-strain limit is recovered exactly. As the element
+compresses ($J<1$) or expands ($J>1$), the moduli change. They
+reflect the stiffening or softening of the Neo-Hookean material.
+
+The structure of Equation~\eqref{eq:Dmat} follows by reading the
+components of the isotropic tensor
+$c_{ijkl} = \mu'(\delta_{ik}\delta_{jl}+\delta_{il}\delta_{jk})
++ \lambda'\delta_{ij}\delta_{kl}$. They are placed in the Voigt
+index order $(11,22,33,12,13,23)$. The derivation is carried out
+explicitly in Appendix~\ref{app:voigt-nh}.
+
+The volume integrals in Equations~\eqref{eq:Kc} and~\eqref{eq:Ksig}
+are computed by $2\times2\times2$ Gauss quadrature. The Gauss
+points in the reference cube $[-1,1]^3$ sit at
+$\boldsymbol{\xi}_g=(\pm1/\sqrt{3},\pm1/\sqrt{3},\pm1/\sqrt{3})$.
+All weights are $w_g=1$. The change of variables gives
+\begin{equation}
+  \int_{\Omega_t^e} f\,dv
+  \;=\; \int_{[-1,1]^3} f(\boldsymbol{\xi})\,j(\boldsymbol{\xi})\,d\boldsymbol{\xi}
+  \;\approx\; \sum_{g=1}^{8} w_g\,f_g\,j_g,
+  \label{eq:gauss}
+\end{equation}
+Here $j_g=\det(\partial\bx/\partial\boldsymbol{\xi})\big|_{\boldsymbol{\xi}_g}$
+is the spatial Jacobian determinant at Gauss point $g$. The symbol
+$f_g$ is the integrand evaluated there. Applied to the
+constitutive stiffness, the rule gives
+\begin{equation}
+  \bK_{c,ab}^{\,e}
+  \;\approx\;
+  \sum_{g=1}^{8} w_g\,
+  \bB_a(\boldsymbol{\xi}_g)^T\,\bD(\boldsymbol{\xi}_g)\,
+  \bB_b(\boldsymbol{\xi}_g)\,j_g,
+  \label{eq:Kc-gauss}
+\end{equation}
+and to the geometric stiffness,
+\begin{equation}
+  \bK_{\sigma,ab}^{\,e}
+  \;\approx\;
+  \left(\,\sum_{g=1}^{8} w_g\,
+    \nabla N_a(\boldsymbol{\xi}_g)\cdot\bsig_g\,
+    \nabla N_b(\boldsymbol{\xi}_g)\,j_g\right)\bI_3.
+  \label{eq:Ksig-gauss}
+\end{equation}
+Figure~\ref{fig:gauss-hex} shows the positions of the eight Gauss
+points inside the reference cube. These are the sums actually
+evaluated inside the Gauss-point loop of the user element.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.52\linewidth]{figures/gauss_hex.pdf}
+  \caption[Gauss points of the $2\times 2\times 2$ quadrature rule.]{The reference element $[-1,1]^3$ in natural coordinates
+    $(\xi_1,\xi_2,\xi_3)$. Corner nodes (hollow circles) sit at the
+    eight vertices $\xi_i = \pm 1$. The eight filled Gauss points at
+    $\xi_g = \pm 1/\!\sqrt{3}$ in each direction, all with weight
+    $w_g = 1$, are used in the $2\times 2\times 2$ quadrature rule
+    of Equations~\eqref{eq:Kc-gauss} and~\eqref{eq:Ksig-gauss}.}
+  \label{fig:gauss-hex}
+\end{figure}
+
+For the geometric stiffness, we substitute the nodal interpolations
+into the second integral of Equation~\eqref{eq:spatial-lin}.
+Collecting the nodal vectors and using the symmetry of $\bsig$,
+\begin{equation}
+  \bK_{\sigma,ab}^{\,e}
+  \;=\;
+  \left(\int_{\Omega_t^e}
+    \nabla N_a\cdot\bsig\,\nabla N_b\, dv\right)\bI_{3},
+  \qquad
+  [\bK_{\sigma,ab}^{\,e}]_{ij}
+  \;=\;
+  \int_{\Omega_t^e}
+    \frac{\partial N_a}{\partial x_k}\,
+    \sigma_{kl}\,
+    \frac{\partial N_b}{\partial x_l}\, dv\;\delta_{ij},
+  \label{eq:Ksig}
+\end{equation}
+where $\bI_3$ is the $3\times 3$ identity matrix. The integral
+inside the brackets is a single scalar. It contracts the stress
+tensor between the shape-function gradients at nodes $a$ and $b$.
+This scalar multiplies the identity, so the geometric term acts in
+the same way along all three coordinate axes.
+
+The full element tangent has size $24\times 24$. Each of the
+eight nodes carries three displacement degrees of freedom. The
+$(a,b)$ block of size $3\times 3$ is $\bK_{c,ab}^{\,e}
++ \bK_{\sigma,ab}^{\,e}$. The global tangent $\bK$ is assembled
+by summing element contributions at shared nodes. The assembly
+operation is the same one used for the internal force vector in
+Equation~\eqref{eq:assembly-T}.
+
+\subsection{Newton--Raphson Solution Procedure}
+\label{sec:nr}
+
+After assembly the equilibrium problem is the nonlinear system
+$\bR(\bx) = \bT(\bx) - \bF = \bzero$. The vector $\bx$ collects
+all nodal positions. The vector $\bT(\bx)$ is the assembled internal
+force. The vector $\bF$ is the applied external load. The system is
+nonlinear because $\bT$ depends on $\bx$. The Cauchy stress $\bsig$
+depends on $\bF = \partial\bx/\partial\bX$. The deformation gradient
+itself depends on the nodal positions through the shape-function
+gradients. So we cannot solve $\bR = \bzero$ in a single step. We
+need an iterative method.
+
+To see the role of the tangent stiffness we Taylor-expand the
+residual around the current iterate $\bx_k$. For a small correction
+$\bu$ we have
+\begin{equation}
+  \bR(\bx_k + \bu)
+  \;=\;
+  \bR(\bx_k)
+  + \frac{\partial\bR}{\partial\bx}\bigg|_{\bx_k}\!\!\bu
+  + O(\|\bu\|^2).
+  \label{eq:nr-taylor}
+\end{equation}
+The Jacobian $\partial\bR/\partial\bx = \partial\bT/\partial\bx$ is
+the assembled tangent stiffness $\bK$. Its $(a,i)$-$(b,j)$ entry
+tells how $T_{a,i}$ changes under a small perturbation of $x_{b,j}$.
+The sensitivity is assembled from the element blocks
+$[\bK^{\,e}_{ab}]_{ij}$ in Equation~\eqref{eq:Kab}. Newton--Raphson
+drops the $O(\|\bu\|^2)$ remainder of
+Equation~\eqref{eq:nr-taylor}. It then sets the linear
+approximation to zero,
+\begin{equation}
+  \bR(\bx_k + \bu)
+  \;\approx\;
+  \bR(\bx_k) + \bK(\bx_k)\,\bu \;=\; \bzero.
+  \label{eq:nr-linearise}
+\end{equation}
+Solving for $\bu$ gives the Newton--Raphson update,
+\begin{equation}
+  \bK(\bx_k)\,\bu \;=\; -\,\bR(\bx_k),
+  \qquad
+  \bx_{k+1} \;=\; \bx_k + \bu.
+  \label{eq:nr-disc}
+\end{equation}
+We start from $\bx_0 = \bX$, the reference configuration. We repeat
+the update until the relative residual satisfies
+$\|\bR(\bx_k)\|/\|\bF\| < \mathit{tol}$. The tolerance is usually
+$10^{-6}$ or smaller.
+
+A practical difficulty is that a single large load step can make
+the iteration diverge. The linear approximation in
+Equation~\eqref{eq:nr-linearise} is only accurate near the solution.
+If $\bx_0$ is far from the converged configuration, the correction
+$\bu$ may overshoot. Then $\bx_{k+1}$ is further away, not closer.
+To avoid this, the total load $\bF$ is applied in $\ell$ smaller
+increments $\Delta\bF_1,\dots,\Delta\bF_\ell$ with
+$\bF=\sum_i\Delta\bF_i$. Each increment adds only a fraction of
+the total load. The converged state of one increment is the
+starting point of the next. So each Newton sequence starts close
+to its solution, and the iteration is reliable.
+
+Inside one Newton iteration the code performs the following steps.
+First it loops over every element and every Gauss point. At Gauss
+point $g$ with natural coordinates $\boldsymbol{\xi}_g$ it evaluates
+\begin{equation}
+  \bF_g = \sum_{a=1}^{8} \bx_a\otimes\nabla_0 N_a(\boldsymbol{\xi}_g),
+  \quad
+  J_g = \det\bF_g,\quad
+  \bb_g = \bF_g\bF_g^T,
+  \label{eq:gp-kinematics}
+\end{equation}
+It then computes $\bsig_g$ from Equation~\eqref{eq:nh-sigma-tensor}
+and $c_{ijkl,g}$ from Equation~\eqref{eq:nh-c}. Using Gauss
+quadrature~\eqref{eq:gauss}, the element contributions are
+\begin{align}
+  \bT_a^{\,e} &\;\mathrel{+}=\; w_g\,\bsig_g\,\nabla N_a(\boldsymbol{\xi}_g)\,j_g,
+  \label{eq:gp-assembly}\\
+  \bK^{\,e}_{ab} &\;\mathrel{+}=\;
+  w_g\!\left[\bB_a^T\bD_g\bB_b
+  + \bigl(\nabla N_a\cdot\bsig_g\,\nabla N_b\bigr)\bI_3\right]j_g,
+  \notag
+\end{align}
+where $\mathrel{+}=$ denotes accumulation over Gauss points.
+After every element has been processed, the global system
+$\bK\bu = -\bR$ is solved for $\bu$. The nodal positions are
+updated as $\bx_{k+1} = \bx_k + \bu$. The iteration then begins
+again. The full procedure is summarised in Algorithm~\ref{alg:nr}.
+The load-increment loop is on the outside, and the Newton--Raphson
+loop is on the inside.
+
+\begin{algorithm}[H]
+\caption{Newton--Raphson solution loop for the eight-node hexahedral UEL.}
+\label{alg:nr}
+\begin{algorithmic}[1]
+\small
+
+\Require $\bX_a$ (reference positions), $\mu$, $\lambda$ (Neo-Hookean
+  constants), $\bF$ (total prescribed load), $\ell$ (load increments),
+  $\varepsilon_{\mathrm{tol}}$
+\Ensure converged nodal positions $\bx_a$
+
+\State $\bx_a^{(0)} \leftarrow \bX_a$ \cgray{initialise nodal positions}
+
+\For{$n \leftarrow 1,\,2,\,\dots,\,\ell$} \Comment{load-increment loop}
+  \State $\bF_n \leftarrow (n/\ell)\,\bF$;\quad $k \leftarrow 0$
+  \Repeat \Comment{Newton--Raphson iteration}
+    \State $\bT \leftarrow \bzero$;\quad $\bK \leftarrow \bzero$
+      \cgray{zero global arrays}
+    \For{each element $e$ and each Gauss point $g$}
+      \Comment{Gauss-point loop}
+      \State $\bF_g \leftarrow \sum_{a=1}^{8} \bx_a\otimes\nabla_0 N_a(\boldsymbol\xi_g)$;\quad
+             $J_g\leftarrow\det\bF_g$;\quad $\bb_g\leftarrow\bF_g\bF_g^T$
+        \cgreen{kinematics, Eq.~\eqref{eq:gp-kinematics}}
+      \State Evaluate $\bsig_g$ and $c_{ijkl,g}$ from the Neo-Hookean law
+        \cblue{constitutive update}
+      \State $\bT_a^{\,e}\;\mathrel{+}=\;w_g\,\bsig_g\,\nabla N_a(\boldsymbol\xi_g)\,j_g$
+        \cgreen{internal force, Eq.~\eqref{eq:gp-assembly}}
+      \State $\bK_{ab}^{\,e}\;\mathrel{+}=\;w_g\bigl[\bB_a^T\bD_g\bB_b
+             + (\nabla N_a\!\cdot\!\bsig_g\,\nabla N_b)\bI_3\bigr] j_g$
+        \cgreen{tangent stiffness, Eq.~\eqref{eq:gp-assembly}}
+      \State Assemble $\bT_a^{\,e}\to\bT$,\;\;$\bK_{ab}^{\,e}\to\bK$
+        \cgray{global accumulation}
+    \EndFor
+    \State Solve $\bK(\bx_k)\,\bu = -\bR(\bx_k)$ where $\bR = \bT - \bF_n$
+      \cblue{linear system at current iterate}
+    \State $\bx_{k+1}\leftarrow\bx_k + \bu$;\quad $k\leftarrow k+1$
+      \cgray{position update}
+  \Until{$\|\bR(\bx_k)\|/\|\bF_n\| < \varepsilon_{\mathrm{tol}}$}
+    \Comment{convergence check}
+\EndFor
+
+\State \Return $\bx_a$ \cblue{converged equilibrium positions}
+
+\end{algorithmic}
+\end{algorithm}
+
+
+\section{Verification and Case Study}\label{sec:verification}
+
+Before the verification we define three pieces of Abaqus
+terminology. An Abaqus analysis is driven by a plain-text file
+with the extension \texttt{.inp}. This file is called the input
+deck. The deck lists nodes, elements, and materials. It also lists
+the boundary conditions and the load history. Every entry starts
+with a keyword card. The card begins with an asterisk
+(\texttt{*Node}, \texttt{*Element}, \texttt{*Step}, and so on).
+When the analysis starts, Abaqus reads the deck. It then assembles
+and solves the discretised equilibrium equations of
+Section~\ref{sec:discrete}.
+
+A \emph{user element}, called \texttt{UEL} in the Abaqus
+language, is a custom element. The analyst writes it, not the
+host. The host calls a Fortran subroutine called \texttt{UEL}
+once per element per Newton iteration. The subroutine receives
+the current nodal positions. It returns two things: the element
+internal force vector, and the element tangent stiffness matrix.
+The host then assembles these contributions into the global
+system. This is done the same way as for a built-in element. The
+implementation in this report is written in fixed-form Fortran~77.
+This is the Fortran interface that Abaqus has supported since its
+early releases.
+
+The expressions of Sections~\ref{sec:ncm}--\ref{sec:discrete}
+give the element-level internal force vector and the tangent
+stiffness matrix. These are the quantities that the user
+element returns to Abaqus at every iteration. The next question
+is whether the assembled program actually solves the right
+problem. The classical sanity check for a new finite-strain
+element is to run the same mesh twice. Once with the user
+element, and once with the built-in element of the host code.
+The benchmark must exercise both volume change and shear. If the
+converged stress and displacement fields agree to solver tolerance,
+then the constitutive law, the kinematics, the linearisation, and
+the assembly are all correct together. The benchmark we choose
+here is a perforated block under combined biaxial stretch. The
+geometry produces a stress concentration around the hole. The
+loading is well outside the small-strain regime. The classical
+analytical limit is $\sigma_{\max}/\sigma_\infty \approx 3$, after
+Kirsch, for an infinite plate.
+
+\subsection{Test Geometry and Loading}\label{sec:test-geom}
+
+The body is a three-dimensional rectangular block. Its in-plane
+dimensions are $5 \times 5$, and its out-of-plane thickness is
+$10$. It is pierced through the thickness by a cylindrical hole
+of radius $0.5$, centred at $(2.5,\,-2.5)$. The geometry, the
+mesh, and the boundary conditions are shown together in
+Figure~\ref{fig:test-geom}. The left part of the figure is an
+isometric view of the full block. The right part is the bottom
+face $(z=0)$ with the actual quadrilateral mesh, drawn from the
+analysis include files.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[c]{0.46\linewidth}\centering
+    \includegraphics[width=\linewidth]{figures/mesh_iso.pdf}\\[2pt]
+    {\small (a) isometric view of the full block}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.50\linewidth}\centering
+    \includegraphics[width=\linewidth]{figures/mesh_top.pdf}\\[2pt]
+    {\small (b) bottom face $z = 0$, with the actual mesh}
+  \end{minipage}
+  \caption[Perforated block: geometry, mesh, and boundary conditions.]{Perforated block under biaxial stretch.
+    Panel (a) shows the $5\times 5\times 10$ block with the
+    through-thickness cylindrical hole of radius $0.5$ at
+    $(2.5,\,-2.5)$, the clamped face $(x=0)$ marked
+    \texttt{ENCASTRE}, and the loaded face $(x=5)$ carrying the
+    prescribed displacements $u_x = 2$ and $u_y = 1$ applied in
+    $200$ equal increments. Panel (b) shows the bottom face
+    $z = 0$ with the actual quadrilateral mesh, drawn directly
+    from \texttt{nodes.inp} and \texttt{elements\_c3d8.inp}. The
+    full mesh has $3\,680$ eight-node hexahedral elements and
+    $4\,452$ nodes, refined towards the hole boundary where the
+    stress gradient is the steepest.}
+  \label{fig:test-geom}
+\end{figure}
+
+The left face $(x = 0)$ is fully clamped. The right face
+$(x = 5)$ is loaded by the prescribed displacements
+\begin{equation}
+  u_x \;=\; 2, \qquad u_y \;=\; 1,
+  \label{eq:bc-displ}
+\end{equation}
+while $u_z$ is left free on that face,
+so the right face is dragged $40\%$ of the block width in $x$,
+and $20\%$ of the block width in $y$. Both of these values are
+well outside the small-strain regime. The nonlinear geometry
+option (\texttt{nlgeom=YES}) is therefore active for the whole
+analysis. The load is applied in $200$ equal increments of size
+$\Delta t = 0.005$. We use such small increments so that each
+Newton--Raphson sequence starts close to the previous converged
+state.
+
+The mesh is generated in Abaqus/CAE~2024. It has $3\,680$
+eight-node hexahedral elements and $4\,452$ nodes. The element
+size is reduced near the hole boundary, where the stress gradient
+is the steepest. The node coordinates and the element connectivity
+are kept in separate include decks. They are pulled into the main
+input file by \texttt{*INCLUDE} directives. The full layout of
+the input file is recorded in Appendix~\ref{app:inp-format}.
+
+\subsection{Material Parameters}\label{sec:mat-params}
+
+The material is the compressible Neo-Hookean solid of
+Section~\ref{sec:hyper}. Young's modulus is $E = 200\,000$, and
+Poisson's ratio is $\nu = 0.30$. These give the Lam\'e constants
+\begin{equation}
+  \mu \;=\; \frac{E}{2(1+\nu)} \;=\; 76\,923.077,
+  \qquad
+  \lambda \;=\; \frac{\nu E}{(1+\nu)(1-2\nu)} \;=\; 115\,384.615,
+  \label{eq:lame-vals}
+\end{equation}
+and the bulk modulus is
+$\kappa = \lambda + \tfrac{2}{3}\mu = 166\,666.7$.
+
+The UEL property line in the input deck reads
+\verb|76923.077,| \verb|115384.615,| \verb|3|. So
+\texttt{PROPS(1)} carries $\mu$ and \texttt{PROPS(2)} carries
+$\lambda$. The integer property \texttt{JPROPS(1)} is the
+material identifier \texttt{MATID}. It selects one of the three
+material routines of Appendix~\ref{app:files}.
+\texttt{MATID}~$=1$ calls \texttt{neo\_hookean}, the
+Simo--Ciarlet Neo-Hookean law of Section~\ref{sec:neohookean}.
+\texttt{MATID}~$=2$ calls \texttt{st\_venant}, the St.\
+Venant--Kirchhoff law. \texttt{MATID}~$=3$ calls
+\texttt{neo\_hookean\_abaqus}, the deviatoric--volumetric form
+derived in Appendix~\ref{app:abq-nh}. The verification runs all
+three, so the comparison also shows how the choice of energy
+changes the response.
+
+The reference run uses the Abaqus built-in keyword for the
+Neo-Hookean hyperelastic law. The parameters of this built-in
+form are $C_{10}$ and $D_1$. They are related to the Lam\'e
+constants by
+\begin{equation}
+  C_{10} \;=\; \tfrac{1}{2}\mu \;=\; 38\,461.539,
+  \qquad
+  D_1 \;=\; \frac{2}{\kappa} \;=\; 1.2\times 10^{-5}.
+  \label{eq:abq-params}
+\end{equation}
+So the built-in run and the \texttt{MATID}~$=3$ run encode the
+same elastic response. Any visible difference between these two
+would indicate a coding error in the user element, not a
+material mismatch.
+
+\subsection{Comparison Against the Built-in C3D8 Element}
+\label{sec:verif-results}
+
+Four analyses are now run. They share the same mesh, the same
+boundary conditions, and the same $200$-increment loading ramp.
+The first analysis is the reference run. It uses the Abaqus
+built-in C3D8 element together with the keyword
+\texttt{*Hyperelastic, neo~hooke}. The other three use the user
+element, once for each value of \texttt{MATID}. All four runs
+use \texttt{nlgeom=YES}.
+
+The comparison quantity is the total reaction $R_x$ on the
+clamped face. At a clamped node the reaction is the assembled
+nodal internal force $\bT_a$ of Equation~\eqref{eq:assembly-T},
+with opposite sign. Summing over the clamped face gives the
+total force that the block transmits to its support. This single
+number integrates the stress field over the whole load path, so
+it is a compact test of the element.
+
+Figure~\ref{fig:verify-reaction} plots $R_x$ against the
+prescribed displacement $u_x$ for all four runs. Every run
+converges in one or two Newton--Raphson iterations per
+increment. In the upper panel the two Neo-Hookean user-element
+curves lie on top of the reference curve. The St.\
+Venant--Kirchhoff curve separates from the other three as the
+stretch grows. At full load its reaction is
+$7.42\times 10^{6}$ against $2.83\times 10^{6}$ for the
+reference, a factor of about $2.6$. This is the expected
+behaviour of a different strain energy, and it shows that the
+comparison is sensitive to the material model: the same element
+code produces clearly different results when the constitutive
+routine changes.
+
+The lower panel shows the relative difference of each
+user-element run with respect to the reference, on a
+logarithmic axis. The three curves settle at three separate
+levels. The \texttt{MATID}~$=3$ curve evaluates the same energy
+as the built-in keyword, and its difference stays below
+$0.15\%$ across the entire ramp. The remaining gap is
+floating-point accumulation, not a modelling difference. The
+\texttt{MATID}~$=1$ curve evaluates the Simo--Ciarlet energy of
+Section~\ref{sec:neohookean}. Its difference grows with the
+load and reaches about $10\%$ at full stretch. The two energies
+share the same small-strain limit but differ at finite
+volumetric strain, as derived in Appendix~\ref{app:abq-nh}, and
+the lower panel measures that difference directly. The
+\texttt{MATID}~$=2$ curve is a different material altogether
+and its difference passes $100\%$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/reaction_compare.pdf}
+  \caption[Total reaction on the clamped face for the four runs.]{Total
+    reaction $R_x$ on the clamped face $(x = 0)$ as a function
+    of the prescribed displacement $u_x$ on the loaded face.
+    Upper panel: the built-in C3D8 reference (solid blue) and
+    the user element with \texttt{MATID}~$=1$ (green,
+    dash-dot), \texttt{MATID}~$=2$ (orange, dotted), and
+    \texttt{MATID}~$=3$ (red, dashed). All curves come from the
+    Abaqus output databases. Lower panel: the relative
+    difference of each user-element run with respect to the
+    reference, on a logarithmic axis. The three curves separate
+    into three levels: floating-point agreement for
+    \texttt{MATID}~$=3$, the finite-strain gap between the two
+    Neo-Hookean energies for \texttt{MATID}~$=1$, and a
+    different material for \texttt{MATID}~$=2$.}
+  \label{fig:verify-reaction}
+\end{figure}
+
+The Cauchy stress component $\sigma_{11}$ at full load develops a
+clear stress concentration around the hole.
+Figure~\ref{fig:verify-s11} shows this field on the deformed
+configuration of the built-in C3D8 model. The figure is a
+screenshot of the Abaqus/CAE viewport, produced by a small
+Python script that opens the output database, applies the
+$\sigma_{11}$ contour to the deformed geometry, and saves the
+image. The peak stress on the hole boundary reaches roughly
+$1.55\times 10^{5}$ units. The far-field stress is about
+$6\times 10^{4}$. The ratio is close to the Kirsch factor of
+$3$ for an infinite plate. The same spatial structure appears
+in the $\sigma_{22}$ and $\sigma_{12}$ fields, read from the
+same output database through the shadow-element \texttt{UVARM}
+channel of Appendix~\ref{app:common}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/s11_cae.png}
+  \caption[Stress concentration $\sigma_{11}$ around the hole at full
+    load.]{Cauchy stress component $\sigma_{11}$ at full load
+    ($u_x = 2$, $u_y = 1$), shown on the deformed configuration
+    of the built-in C3D8 model. The image is a direct
+    screenshot of the Abaqus/CAE viewport. The mesh edges of
+    the $3\,680$ eight-node hexahedral elements are visible on
+    the deformed surface. The colour bar ranges from
+    $\sigma_{11}\approx 1.59\times 10^{4}$ to
+    $\sigma_{11}\approx 1.67\times 10^{5}$. Two lobes of
+    stress concentration sit above and below the hole,
+    perpendicular to the dominant $x$-stretch. The same
+    pattern appears in the user-element field, surfaced through
+    the shadow-element \texttt{UVARM} channel of
+    Appendix~\ref{app:common}, and is compared component by
+    component in Figure~\ref{fig:stress-compare}.}
+  \label{fig:verify-s11}
+\end{figure}
+
+The reaction comparison verifies the integrated response of
+Sections~\ref{sec:hyper}--\ref{sec:discrete}. The next
+subsection takes the comparison down to the individual
+Gauss-point stresses that the user element writes to the COMMON
+block.
+
+
+\subsection{COMMON Block Storage and Field-Level Comparison}
+\label{sec:verif-common}
+
+Figure~\ref{fig:verify-reaction} verifies only the integrated
+mechanical response of the user element. A stronger check works
+at the field level. It has two steps. First, the user element
+computes the Cauchy stress at every Gauss point of every
+element. The values are written into the COMMON block
+\texttt{Brick\_post} during the call to \texttt{elem\_calc}.
+Second, on the shadow C3D8 mesh, the routine \texttt{UVARM}
+reads the same values back out of the COMMON block, as
+described in Appendix~\ref{app:common}. So the COMMON block
+contents can be compared directly against the
+integration-point Cauchy stress that Abaqus computes for the
+built-in element in the reference analysis.
+
+The comparison is carried out on the bottom face $z = 0$ of the
+verification mesh, using the \texttt{MATID}~$=3$ run, and the
+result is shown in Figure~\ref{fig:stress-compare}.
+Panels~(a) and~(b) show $\sigma_{11}$ at full load. Panel~(a)
+is the field that Abaqus extracts directly from the built-in
+C3D8 element of \texttt{modelABQ.odb}. Panel~(b) is the same
+component, but read out of the COMMON block
+\texttt{Brick\_stress} through \texttt{UVARM} on the shadow
+elements of \texttt{modelUEL.odb}. The two contours agree in
+the bulk of the domain. The two lobes of stress concentration
+sit in the same place, above and below the hole. The peak value
+is the same, about $1.55\times 10^{5}$, in the $x$-stretch
+direction.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/stress_compare.pdf}
+  \caption[Field-level comparison of built-in and user-element
+    stresses.]{Field-level comparison between the built-in C3D8
+    Cauchy stress and the user-element Cauchy stress that is
+    written into the COMMON block \texttt{Brick\_post}.
+    (a)~Built-in C3D8 $\sigma_{11}$ at full load, taken from
+    the integration-point output of \texttt{modelABQ.odb}.
+    (b)~User-element $\sigma_{11}$ at the same Gauss points,
+    written by \texttt{elem\_calc} into \texttt{Brick\_stress}
+    and read back by \texttt{UVARM} on the shadow C3D8 mesh as
+    \texttt{UVAR1}. (c)~Per-node residual
+    $\sigma_{11}^{\mathrm{UEL}} - \sigma_{11}^{\mathrm{ABQ}}$.
+    (d)~Scatter plot of all six Cauchy stress components, one
+    point per paired bottom-face node and component, against
+    the unit line $y = x$.}
+  \label{fig:stress-compare}
+\end{figure}
+
+Panel~(c) shows the per-node residual
+$\sigma_{11}^{\mathrm{UEL}} - \sigma_{11}^{\mathrm{ABQ}}$. The
+residual is close to zero across the whole face. The only
+exception is a thin layer around the hole rim. Here the stress
+gradient is the steepest, and the element-nodal extrapolation
+amplifies the small per-Gauss-point differences between the two
+implementations. Outside this rim layer, the residual sits at
+the level of floating-point round-off.
+
+Panel~(d) puts the same comparison in numbers. Every paired
+bottom-face node contributes one point per stress component, so
+each of the six clouds collects $212$ points. All six clouds
+fall on the unit line $y = x$. So the COMMON block stores the
+same Cauchy stress that Abaqus records for the built-in
+element, and the storage path of Appendix~\ref{app:common}
+works as intended.
+
+
+\include{appendix.tex}
+
+\end{document}
+
+
+

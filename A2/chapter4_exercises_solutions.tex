@@ -1,0 +1,362 @@
+\documentclass[12pt,a4paper]{article}
+
+% ========== PACKAGES ==========
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{tikz} % Diyagram çizimi için
+
+% ========== PAGE SETUP ==========
+\geometry{margin=2.5cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textit{Kinematics Exercises}}
+\fancyhead[R]{\textit{Chapter 4 Solutions}}
+\fancyfoot[C]{\thepage}
+
+% ========== CUSTOM COMMANDS ==========
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\tens}[1]{\bm{#1}}
+\newcommand{\Fhat}{\hat{\tens{F}}}
+\newcommand{\Chat}{\hat{\tens{C}}}
+\newcommand{\bhat}{\hat{\tens{b}}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\parder}[2]{\frac{\partial #1}{\partial #2}}
+
+% ========== BOX STYLES ==========
+\tcbuselibrary{skins,breakable}
+\newtcolorbox{solutionbox}[1][]{
+    colback=white,
+    colframe=black,
+    coltitle=black,
+    colbacktitle=gray!15,
+    fonttitle=\bfseries,
+    title=Cozum: #1,
+    breakable,
+    enhanced
+}
+
+\begin{document}
+
+\begin{center}
+    \LARGE\textbf{Bolum 4 Alistirmalari ve Cozumleri}\\[0.5em]
+    \large\textit{Kinematik, Gerinim Olculeri ve Deformasyon Gradyani}\\[0.5em]
+    \small Detayli Matematiksel Cozumler
+\end{center}
+
+\tableofcontents
+\vspace{1cm}
+\hrule
+\vspace{1cm}
+
+% ==============================================================================
+\section{Exercise 1: Tek Eksenli Gerinim (Uniaxial Strain)}
+% ==============================================================================
+
+\textbf{Soru:}
+(a) Tek eksenli gerinim durumu icin Muhendislik (Engineering), Green (Lagrangian) ve Almansi (Eulerian) gerinimlerini uzama orani $\lambda$ cinsinden bulunuz.
+(b) Muhendislik gerinimi kucuk oldugunda, uc gerinim olcusunun de ayni degere yakinsadigini gosteriniz.
+
+\begin{solutionbox}[Egzersiz 1]
+\textbf{(a) Tanimlar ve Hesaplamalar:}
+
+Bir cubugun baslangic boyu $L$, son boyu $l$ olsun. Uzama orani (stretch): $\lambda = l/L$.
+
+1. \textbf{Muhendislik Gerinimi ($\varepsilon_E$):}
+Tanim: $\varepsilon_E = \frac{l - L}{L} = \frac{l}{L} - 1$.
+Sonuc:
+\begin{equation}
+    \varepsilon_E = \lambda - 1
+\end{equation}
+
+2. \textbf{Green (Lagrangian) Gerinimi ($\varepsilon_G$):}
+Tanim: $\varepsilon_G = \frac{l^2 - L^2}{2L^2} = \frac{1}{2} \left( \left(\frac{l}{L}\right)^2 - 1 \right)$.
+Sonuc:
+\begin{equation}
+    \varepsilon_G = \frac{1}{2} (\lambda^2 - 1)
+\end{equation}
+
+3. \textbf{Almansi (Eulerian) Gerinimi ($\varepsilon_A$):}
+Tanim: $\varepsilon_A = \frac{l^2 - L^2}{2l^2} = \frac{1}{2} \left( 1 - \left(\frac{L}{l}\right)^2 \right)$.
+Sonuc:
+\begin{equation}
+    \varepsilon_A = \frac{1}{2} (1 - \lambda^{-2})
+\end{equation}
+
+\textbf{(b) Kucuk Gerinim Yaklasimi:}
+
+Kucuk deformasyonlarda (lineer teori), $\lambda \approx 1$ olur. $\lambda = 1 + \varepsilon$ yazalim, burada $\varepsilon \ll 1$ kucuk bir miktardir. $\varepsilon_E = \varepsilon$ oldugunu goruyoruz.
+
+Green Gerinimi icin Taylor serisi ($(\lambda)^2 \approx (1+\varepsilon)^2 \approx 1 + 2\varepsilon$):
+\begin{equation}
+    \varepsilon_G = \frac{1}{2} ((1+\varepsilon)^2 - 1) = \frac{1}{2} (1 + 2\varepsilon + \varepsilon^2 - 1) = \varepsilon + \frac{1}{2}\varepsilon^2 \approx \varepsilon
+\end{equation}
+
+Almansi Gerinimi icin Taylor serisi ($\lambda^{-2} \approx (1+\varepsilon)^{-2} \approx 1 - 2\varepsilon$):
+\begin{equation}
+    \varepsilon_A = \frac{1}{2} (1 - (1+\varepsilon)^{-2}) \approx \frac{1}{2} (1 - (1 - 2\varepsilon)) = \varepsilon
+\end{equation}
+
+Sonuc olarak, $\varepsilon \to 0$ limiti icin:
+\begin{equation}
+    \varepsilon_E \approx \varepsilon_G \approx \varepsilon_A \approx \varepsilon
+\end{equation}
+\end{solutionbox}
+
+% ==============================================================================
+\section{Exercise 2: Artimsal Deformasyon Gradyani}
+% ==============================================================================
+
+\textbf{Soru:}
+(a) $t$ ve $t+\Delta t$ anindaki deformasyon gradyanlari $\tens{F}_t$ ve $\tens{F}_{t+\Delta t}$ ise, $\Delta\tens{F} = \tens{F}_{t+\Delta t}\tens{F}_t^{-1}$ oldugunu gosteriniz.
+(b) Example 4.5'i kullanarak bunu dogrulayiniz.
+
+\begin{solutionbox}[Egzersiz 2]
+\textbf{(a) Teorik Ispat:}
+
+$\tens{x}_t$: $t$ anindaki konum. $\tens{x}_{t+\Delta t}$: $t+\Delta t$ anindaki konum. $\tens{X}$: Baslangic konumu.
+
+Deformasyon gradyanlari:
+\begin{equation}
+    d\tens{x}_t = \tens{F}_t \, d\tens{X}, \quad d\tens{x}_{t+\Delta t} = \tens{F}_{t+\Delta t} \, d\tens{X}
+\end{equation}
+
+$d\tens{X}$'i ilk denklemden cekelim:
+\begin{equation}
+    d\tens{X} = \tens{F}_t^{-1} \, d\tens{x}_t
+\end{equation}
+
+Bunu ikinci denkleme koyalim:
+\begin{equation}
+    d\tens{x}_{t+\Delta t} = \tens{F}_{t+\Delta t} (\tens{F}_t^{-1} \, d\tens{x}_t) = (\tens{F}_{t+\Delta t} \tens{F}_t^{-1}) \, d\tens{x}_t
+\end{equation}
+
+Artimsal deformasyon gradyani $\Delta\tens{F}$, $t$ anindan $t+\Delta t$ anina gecisi temsil eder: $d\tens{x}_{t+\Delta t} = \Delta\tens{F} \, d\tens{x}_t$.
+
+Karsilastirarak:
+\begin{equation}
+    \Delta\tens{F} = \tens{F}_{t+\Delta t} \tens{F}_t^{-1}
+\end{equation}
+
+\textbf{(b) Sayisal Dogrulama (Example 4.5 Verileriyle):}
+
+Hareket denklemleri:
+$x_1 = \frac{1}{4}(4X_1 + (9 - 3X_1 - 5X_2 - X_1 X_2)t)$
+$x_2 = \frac{1}{4}(4X_2 + (16 + 8X_1)t)$
+
+$\tens{X} = (0,0)$ noktasinda turev alalim ($X_1=0, X_2=0$ koyarak):
+
+$\tens{F}(t)$ analitik olarak:
+$F_{11} = \frac{\partial x_1}{\partial X_1} = 1 + \frac{1}{4}(-3 - X_2)t \xrightarrow{X=0} 1 - 0.75t$
+$F_{12} = \frac{\partial x_1}{\partial X_2} = \frac{1}{4}(-5 - X_1)t \xrightarrow{X=0} -1.25t$
+$F_{21} = \frac{\partial x_2}{\partial X_1} = 2t$
+$F_{22} = \frac{\partial x_2}{\partial X_2} = 1$
+
+$t=1$ icin $\tens{F}_1$:
+\begin{equation}
+    \tens{F}_1 = \begin{bmatrix} 0.25 & -1.25 \\ 2 & 1 \end{bmatrix}
+\end{equation}
+
+$t=2$ icin ($t+\Delta t$, $\Delta t=1$) $\tens{F}_2$:
+\begin{equation}
+    \tens{F}_2 = \begin{bmatrix} -0.5 & -2.5 \\ 4 & 1 \end{bmatrix}
+\end{equation}
+
+$\tens{F}_1^{-1}$ hesabi ($\det = 0.25 - (-2.5) = 2.75$):
+\begin{equation}
+    \tens{F}_1^{-1} = \frac{1}{2.75} \begin{bmatrix} 1 & 1.25 \\ -2 & 0.25 \end{bmatrix}
+\end{equation}
+
+$\Delta\tens{F} = \tens{F}_2 \tens{F}_1^{-1}$:
+\begin{equation}
+    \Delta\tens{F} = \frac{1}{2.75} \begin{bmatrix} -0.5 & -2.5 \\ 4 & 1 \end{bmatrix} \begin{bmatrix} 1 & 1.25 \\ -2 & 0.25 \end{bmatrix}
+\end{equation}
+\begin{equation}
+    \Delta\tens{F} = \frac{1}{2.75} \begin{bmatrix} 4.5 & -1.25 \\ 2 & 5.25 \end{bmatrix} \approx \begin{bmatrix} 1.636 & -0.454 \\ 0.727 & 1.909 \end{bmatrix}
+\end{equation}
+
+Simdi vektoru oteleyelim. $\tens{G} = [1, 1]^T$ (Baslangic vektoru).
+$t=1$: $\tens{g}_1 = \tens{F}_1 \tens{G} = [-1, 3]^T$.
+$t=2$: $\tens{g}_2 = \tens{F}_2 \tens{G} = [-3, 5]^T$.
+
+Kontrol: $\tens{g}_2 = \Delta\tens{F} \tens{g}_1$?
+\begin{equation}
+    \frac{1}{2.75} \begin{bmatrix} 4.5 & -1.25 \\ 2 & 5.25 \end{bmatrix} \begin{bmatrix} -1 \\ 3 \end{bmatrix} = \frac{1}{2.75} \begin{bmatrix} -4.5 - 3.75 \\ -2 + 15.75 \end{bmatrix} = \frac{1}{2.75} \begin{bmatrix} -8.25 \\ 13.75 \end{bmatrix} = \begin{bmatrix} -3 \\ 5 \end{bmatrix}
+\end{equation}
+Sonuc $\tens{g}_2$ ile aynidir. Dogrulandi.
+\end{solutionbox}
+
+% ==============================================================================
+\section{Exercise 3: Alan Orani (Area Ratio)}
+% ==============================================================================
+
+\textbf{Soru:}
+Denklem (4.68)'i ($d\tens{a} = J \tens{F}^{-T} d\tens{A}$) kullanarak alan oraninin su sekilde ifade edilebilecegini ispatlayiniz:
+$$ \frac{da}{dA} = J \sqrt{\tens{N} \cdot \tens{C}^{-1} \tens{N}} $$
+
+\begin{solutionbox}[Egzersiz 3]
+\textbf{Ispat:}
+
+Verilenler:
+\begin{itemize}
+    \item $d\tens{A} = \tens{N} dA$ (Baslangic alan vektoru, $\tens{N}$ birim normal)
+    \item $d\tens{a} = \tens{n} da$ (Guncel alan vektoru, $\tens{n}$ birim normal)
+\end{itemize}
+
+Nanson formulu (4.68): $d\tens{a} = J \tens{F}^{-T} d\tens{A}$.
+Yerine koyalim:
+\begin{equation}
+    \tens{n} da = J \tens{F}^{-T} (\tens{N} dA)
+\end{equation}
+
+Her iki tarafin karesini (kendisiyle skaler carpimini) alalim:
+\begin{equation}
+    (\tens{n} \cdot \tens{n}) (da)^2 = J^2 (\tens{F}^{-T} \tens{N} dA) \cdot (\tens{F}^{-T} \tens{N} dA)
+\end{equation}
+$\tens{n}$ birim vektor oldugundan $\tens{n} \cdot \tens{n} = 1$.
+\begin{equation}
+    (da)^2 = J^2 (dA)^2 \left[ (\tens{F}^{-T} \tens{N}) \cdot (\tens{F}^{-T} \tens{N}) \right]
+\end{equation}
+
+Vektor/Matris ozelliklerinden $(\tens{A}\tens{u}) \cdot \tens{v} = \tens{u} \cdot (\tens{A}^T \tens{v})$:
+\begin{equation}
+    (\tens{F}^{-T} \tens{N}) \cdot (\tens{F}^{-T} \tens{N}) = \tens{N} \cdot [(\tens{F}^{-T})^T (\tens{F}^{-T})] \tens{N}
+\end{equation}
+$(\tens{F}^{-T})^T = (\tens{F}^T)^{-1 T} = \tens{F}^{-1}$.
+Yani parantez ici: $\tens{F}^{-1} \tens{F}^{-T} = \tens{F}^{-1} (\tens{F}^{-1})^T = (\tens{F}^T \tens{F})^{-1} = \tens{C}^{-1}$.
+
+Yerine koyalim:
+\begin{equation}
+    (da)^2 = J^2 (dA)^2 (\tens{N} \cdot \tens{C}^{-1} \tens{N})
+\end{equation}
+
+Karekok alalim:
+\begin{equation}
+    da = J dA \sqrt{\tens{N} \cdot \tens{C}^{-1} \tens{N}}
+\end{equation}
+
+Duzenlersek:
+\begin{equation}
+    \frac{da}{dA} = J \sqrt{\tens{N} \cdot \tens{C}^{-1} \tens{N}}
+\end{equation}
+\end{solutionbox}
+
+% ==============================================================================
+\section{Exercise 4: Duzlem Deformasyon (Planar)}
+% ==============================================================================
+
+\textbf{Soru:}
+Verilen 1-2 duzlem deformasyon gradyani $\tens{F}$ icin $da/dA$ ve kalinlik oranini $h/H$ bulunuz.
+$$ \tens{F} = \begin{bmatrix} F_{11} & F_{12} & 0 \\ F_{21} & F_{22} & 0 \\ 0 & 0 & \lambda_3 \end{bmatrix} $$
+
+\begin{solutionbox}[Egzersiz 4]
+\textbf{1. Alan Orani ($da/dA$):}
+
+Duzlem deformasyonda (1-2 duzlemi), yuzey normali $\tens{N} = [0, 0, 1]^T$ (3. eksen, yani kalinlik dogrultusunda degil, deformasyon duzleminde alan elemanlari soruluyor).
+
+Soruda "1-2 duzlemindeki elementsel alanlar" deniyor. Yani normal vektor duzleme DIK degil, duzlem ICINDEKI bir elemanin alani degil, aslinda duzlemdeki bir yuzeyin alani... Burada soruyu dikkatli okumak lazim. "elemental areas in the (1-2) plane" ifadesi normali 3. eksen olan alanı kastediyor.
+
+Normal vektor $\tens{N} = [0, 0, 1]^T$.
+$\tens{C} = \tens{F}^T \tens{F}$ hesabi:
+$$ \tens{F}^{-1} \text{ formunda } \lambda_3^{-1} \text{ terimi 3,3 konumunda olacaktir.} $$
+$$ \tens{C}^{-1} = \begin{bmatrix} (\dots) & (\dots) & 0 \\ (\dots) & (\dots) & 0 \\ 0 & 0 & \lambda_3^{-2} \end{bmatrix} $$
+
+Exercise 3 formulu: $\frac{da}{dA} = J \sqrt{\tens{N} \cdot \tens{C}^{-1} \tens{N}}$.
+$\tens{N} = [0, 0, 1]^T$ icin $\tens{N} \cdot \tens{C}^{-1} \tens{N} = C^{-1}_{33} = \lambda_3^{-2}$.
+
+Determinant: $J = \det(\tens{F}) = \lambda_3 (F_{11}F_{22} - F_{12}F_{21}) = \lambda_3 j$.
+Burada $j = \det(F_{kl})$ (2D determinant).
+
+Yerine koyalim:
+\begin{equation}
+    \frac{da}{dA} = (\lambda_3 j) \sqrt{\lambda_3^{-2}} = (\lambda_3 j) \frac{1}{\lambda_3} = j
+\end{equation}
+Yani duzlem ici alan degisimi, 2D determinanta esittir. Dogru.
+
+\textbf{2. Kalinlik Orani ($h/H$):}
+
+Kalinlik $X_3$ yonundedir. Bu yondeki uzama orani $\lambda_3 = h/H$ dir.
+Yukidaki $J = \lambda_3 j$ iliskisinden $\lambda_3$'u cekersek:
+\begin{equation}
+    \lambda_3 = \frac{J}{j}
+\end{equation}
+Dolayisiyla:
+\begin{equation}
+    \frac{h}{H} = \frac{J}{j}
+\end{equation}
+\end{solutionbox}
+
+% ==============================================================================
+\section{Exercise 5: Polar Ayrisim Diyagrami}
+% ==============================================================================
+
+\textbf{Soru:}
+Denklem (4.34) $ d\tens{x} = \tens{V}(\tens{R} d\tens{X}) $ polar ayrisimini yorumlayan, Figure 4.4'e benzer bir diyagram ciziniz.
+
+\begin{solutionbox}[Egzersiz 5 - Cizim ve Yorum]
+Bu ayrisim ($\tens{F} = \tens{V}\tens{R}$), once donme ($\tens{R}$), sonra uzaysal eksenlerde uzama ($\tens{V}$) oldugunu ifade eder.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.2, >=latex]
+    % Koordinat Sistemi
+    \draw[->] (-1,-1) -- (1,-1.5) node[right] {$X_1, x_1$};
+    \draw[->] (-1,-1) -- (-2,0) node[left] {$X_2, x_2$};
+    \draw[->] (-1,-1) -- (-1,1) node[right] {$X_3, x_3$};
+
+    % --- Konfigurasyon 1: Baslangic (Material) ---
+    \begin{scope}[shift={(0,0)}]
+        \draw[thick, fill=gray!10] plot [smooth cycle] coordinates {(0,0) (1,0.5) (0.8,1.5) (-0.2,1)};
+        \node at (0.3,0.3) {$P$};
+        \fill (0.3,0.8) circle (1.5pt) node[below right] {$Q$};
+        \draw[->, thick, blue] (0.3,0.3) -- (0.3,0.8) node[midway, left] {$d\tens{X}$};
+        \node at (0.5,-0.5) {Time $= 0$};
+    \end{scope}
+
+    % --- Ok 1: Rotasyon R ---
+    \draw[->, thick, bend left] (1.2, 1) to node[above] {$\tens{R}$} (2.8, 1);
+
+    % --- Konfigurasyon 2: Donmus (Intermediate) ---
+    \begin{scope}[shift={(3.5,0)}]
+        \draw[dashed, fill=gray!5] plot [smooth cycle, rotate=45] coordinates {(0,0) (1,0.5) (0.8,1.5) (-0.2,1)};
+        \node at (0.3,0.3) {};
+        % Donmus vektor
+        \draw[->, thick, purple] (0.3,0.3) -- (0.8, 0.8) node[midway, below right] {$\tens{R}d\tens{X}$};
+        \node at (0,-0.8) {Rotated};
+    \end{scope}
+
+    % --- Ok 2: Uzaysal Uzama V ---
+    \draw[->, thick, bend left] (4.5, 1) to node[above] {$\tens{V}$} (6.0, 1);
+
+    % --- Konfigurasyon 3: Sonuc (Spatial) ---
+    \begin{scope}[shift={(7,0)}]
+        % V ile strech edilmis sekil
+        \draw[thick, fill=gray!20] plot [smooth cycle, rotate=45, xscale=1.5, yscale=1.2] coordinates {(0,0) (1,0.5) (0.8,1.5) (-0.2,1)};
+        \node at (0.3,0.3) {$p$};
+        \draw[->, thick, red] (0.3,0.3) -- (1.5, 1.2) node[midway, left] {$d\tens{x}$};
+        \node at (0.5,-0.5) {Time $= t$};
+    \end{scope}
+
+    % --- Global Ok: F ---
+    \draw[->, very thick, bend left=40] (1, 1.5) to node[above] {$\tens{F} = \tens{V}\tens{R}$} (7, 1.5);
+
+\end{tikzpicture}
+\end{center}
+
+\textbf{Aciklama:}
+\begin{enumerate}
+    \item \textbf{Adim 1 ($d\tens{X} \to \tens{R}d\tens{X}$):} Malzeme vektoru $d\tens{X}$, $\tens{R}$ tensoru ile kati cisim donmesi yapar. Boyu degismez, sadece onu guzel konfigurasondaki asal eksenlere hizalar.
+    \item \textbf{Adim 2 ($\tens{R}d\tens{X} \to d\tens{x}$):} Donmus vektor, uzaysal uzama tensoru $\tens{V}$ (Left Stretch Tensor) ile carpilarak son boyuna ve yonune ulasir. $\tens{V}$ simetriktir ve uzaysal (Eulerian) eksenlerde tanimlidir.
+\end{enumerate}
+\end{solutionbox}
+
+\end{document}

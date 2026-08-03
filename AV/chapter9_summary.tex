@@ -1,0 +1,1222 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amssymb, amsthm, bm}
+\usepackage{cancel}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\setlength{\headheight}{14pt}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, decorations.pathmorphing, patterns, shapes.geometric}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\tcbuselibrary{theorems, breakable, skins}
+
+% Theorem environments
+\newtcbtheorem[number within=section]{example}{Example}{
+    enhanced,
+    breakable,
+    colback=blue!5,
+    colframe=blue!75!black,
+    fonttitle=\bfseries,
+    separator sign={:},
+}{ex}
+
+\newtcbtheorem[number within=section]{remark}{Remark}{
+    enhanced,
+    breakable,
+    colback=green!5,
+    colframe=green!50!black,
+    fonttitle=\bfseries,
+}{rem}
+
+% Header/Footer setup
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Bonet \& Wood: Nonlinear Continuum Mechanics}
+\rhead{Chapter 9 Summary}
+\rfoot{\thepage}
+
+% Title format
+\titleformat{\section}
+  {\normalfont\Large\bfseries}{\thesection}{1em}{}
+
+\title{\textbf{Chapter 9: Discretization and Solution}\\ \large{Detailed Notes with Complete Algebraic Derivations (Sections 9.1 -- 9.5)}}
+\author{Based on Bonet \& Wood (2nd Edition)}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+%======================================================================
+\section{Introduction (Section 9.1)}
+%======================================================================
+
+In Chapters~4 through 8, the equilibrium of a deformable body and its linearization were expressed as \textbf{continuous} integral equations (virtual work, directional derivatives) defined over the entire body. These are exact statements: no approximation has yet been introduced. However, for all but the simplest geometries and loadings, these integral equations cannot be solved analytically. The purpose of this chapter is to introduce the \textbf{finite element method} (FEM) as a systematic procedure for converting the continuous equilibrium equations and their linearization into a finite system of algebraic equations that can be solved on a computer.
+
+The central idea is \textbf{discretization}: the body is divided into a finite number of subdomains called \textbf{elements}, and within each element, the geometry, displacement, and velocity fields are approximated by simple polynomial functions called \textbf{shape functions} (or \textbf{interpolation functions}). These shape functions are entirely determined by their values at a finite set of points called \textbf{nodes}. Consequently, the continuous fields (position, velocity, displacement) are replaced by a finite number of unknowns: the nodal values.
+
+Once the continuous fields are replaced by their discrete (interpolated) counterparts, substitution into the virtual work equation transforms the integral equilibrium statement into a system of nonlinear algebraic equations in the nodal unknowns. Similarly, substitution into the linearized virtual work equation produces the tangent stiffness matrix needed for the Newton--Raphson iteration. This chapter derives both of these discretized forms explicitly.
+
+\begin{tcolorbox}[colback=yellow!3, colframe=yellow!60!black, title=\textbf{Intuitive overview of the discretization process}, breakable]
+Think of a rubber sheet being stretched. The continuous deformation of the sheet is described by a smooth vector field $\mathbf{x}(\mathbf{X})$ giving the current position of every material particle. In practice, we cannot track infinitely many particles. Instead, we mark a finite number of points (nodes) on the sheet and assume that the deformation between nodes follows a prescribed polynomial pattern (determined by shape functions). If we know the positions of all nodes, we know (approximately) the position of every point on the sheet.
+
+This is analogous to drawing a curve through a set of data points: the data points are the nodes, and the interpolating polynomial is the shape function. The accuracy improves as we add more nodes (or use higher-order polynomials), but even a coarse discretization captures the essential physics.
+
+After discretization, the continuous equilibrium equation $\delta W = 0$ (which must hold for \textit{every} virtual velocity field $\delta\mathbf{v}(\mathbf{x})$) becomes a finite set of equations --- one for each nodal degree of freedom. And the linearization $D\delta W[\mathbf{u}]$ becomes a finite-dimensional matrix (the tangent stiffness matrix $\mathbf{K}$) that drives the Newton--Raphson iteration.
+\end{tcolorbox}
+
+\newpage
+%======================================================================
+\section{Shape Functions: Concept and Properties}
+%======================================================================
+
+Before proceeding to the formal discretization, it is essential to understand \textbf{what shape functions are} and \textbf{why they work}. This section provides an intuitive and rigorous treatment.
+
+%----------------------------------------------------------------------
+\subsection{What Is a Shape Function?}
+%----------------------------------------------------------------------
+
+Consider a domain (a line segment, a triangle, a tetrahedron, etc.)\ with $n$ designated node points. A \textbf{shape function} $N_a(\bm{\xi})$ is a scalar-valued function associated with node $a$ $(a = 1, 2, \ldots, n)$, defined over the domain, that satisfies two fundamental properties.
+
+\textbf{Property~1 --- Interpolation (Kronecker delta property):} The shape function $N_a$ takes the value 1 at its own node and 0 at every other node. Denoting the position of node $b$ by $\bm{\xi}_b$, this is stated as:
+\begin{equation}
+    N_a(\bm{\xi}_b) = \delta_{ab} = 
+    \begin{cases}
+        1 & \text{if } a = b, \\
+        0 & \text{if } a \neq b.
+    \end{cases}
+    \label{eq:Kronecker_shape}
+\end{equation}
+This property guarantees that when we interpolate a field using shape functions, the interpolated field reproduces the exact nodal values at every node.
+
+\textbf{Property~2 --- Partition of unity:} The shape functions sum to one at every point in the domain:
+\begin{equation}
+    \sum_{a=1}^{n} N_a(\bm{\xi}) = 1 \quad \text{for all } \bm{\xi} \text{ in the element.}
+    \label{eq:partition_unity}
+\end{equation}
+This property ensures that a \textit{constant} field is represented exactly. If every node has the same value $c$, the interpolation gives $\sum_a N_a c = c \sum_a N_a = c \cdot 1 = c$, which is correct. It also ensures that a rigid body translation (a constant displacement field) is captured without error.
+
+\begin{tcolorbox}[colback=cyan!3, colframe=cyan!60!black, title=\textbf{Intuitive picture of a shape function}, breakable]
+Imagine a trampoline (or a tent) supported by several poles at specific locations (the nodes). Each pole is one unit tall. The shape function $N_a(\bm{\xi})$ describes the shape of the trampoline surface when \textbf{only} pole $a$ is raised to height 1 and all other poles are at height 0. The surface dips down smoothly from the peak at node $a$ to zero at the other nodes. The actual height of the trampoline at any point is the sum of each pole's height times its corresponding shape: $h(\bm{\xi}) = \sum_a h_a N_a(\bm{\xi})$.
+
+This is exactly how finite element interpolation works: any field quantity (position, displacement, velocity) at an arbitrary point $\bm{\xi}$ is obtained by weighting the nodal values with the shape functions.
+\end{tcolorbox}
+
+%----------------------------------------------------------------------
+\subsection{One-Dimensional Linear Shape Functions}
+%----------------------------------------------------------------------
+
+The simplest shape functions arise on a line segment with two nodes. Consider a 1D parent element defined on $\xi \in [0, 1]$ with node~1 at $\xi = 0$ and node~2 at $\xi = 1$. The two linear shape functions are:
+\begin{equation}
+    N_1(\xi) = 1 - \xi, \qquad N_2(\xi) = \xi.
+    \label{eq:1D_shape}
+\end{equation}
+
+Let us verify that these satisfy both properties. For the interpolation property, $N_1(0) = 1 - 0 = 1$, $N_1(1) = 1 - 1 = 0$, $N_2(0) = 0$, $N_2(1) = 1$, which matches $N_a(\xi_b) = \delta_{ab}$. For the partition of unity, $N_1(\xi) + N_2(\xi) = (1 - \xi) + \xi = 1$ for all $\xi$.
+
+Any scalar quantity $\phi$ whose nodal values are $\phi_1$ at node~1 and $\phi_2$ at node~2 is interpolated as $\phi(\xi) = N_1(\xi)\,\phi_1 + N_2(\xi)\,\phi_2 = (1-\xi)\phi_1 + \xi\,\phi_2$, which is simply a linear interpolation between $\phi_1$ and $\phi_2$.
+
+%----------------------------------------------------------------------
+\subsection{Two-Dimensional Linear Shape Functions on a Triangle}
+%----------------------------------------------------------------------
+
+For two-dimensional problems, the simplest element is the \textbf{3-node linear triangle}. The parent element is the right triangle in the $(\xi_1, \xi_2)$ plane with vertices at $(0,0)$, $(1,0)$, and $(0,1)$. The three linear shape functions are:
+\begin{equation}
+    N_1(\xi_1, \xi_2) = 1 - \xi_1 - \xi_2, \qquad
+    N_2(\xi_1, \xi_2) = \xi_1, \qquad
+    N_3(\xi_1, \xi_2) = \xi_2.
+    \label{eq:tri_shape}
+\end{equation}
+
+\textbf{Verification of the interpolation property.} The nodal positions in isoparametric coordinates are $\bm{\xi}_1 = (0,0)$, $\bm{\xi}_2 = (1,0)$, $\bm{\xi}_3 = (0,1)$. Evaluating, $N_1(0,0) = 1 - 0 - 0 = 1$, $N_1(1,0) = 1 - 1 - 0 = 0$, $N_1(0,1) = 1 - 0 - 1 = 0$. Similarly, $N_2(0,0) = 0$, $N_2(1,0) = 1$, $N_2(0,1) = 0$, and $N_3(0,0) = 0$, $N_3(1,0) = 0$, $N_3(0,1) = 1$. All nine combinations match $\delta_{ab}$.
+
+\textbf{Verification of the partition of unity.} $N_1 + N_2 + N_3 = (1 - \xi_1 - \xi_2) + \xi_1 + \xi_2 = 1$ everywhere in the element.
+
+\textbf{Derivatives of the triangular shape functions.} Since these are linear functions of $\xi_1$ and $\xi_2$, their partial derivatives are constants:
+\begin{equation}
+    \frac{\partial N_1}{\partial \xi_1} = -1, \quad
+    \frac{\partial N_1}{\partial \xi_2} = -1, \quad
+    \frac{\partial N_2}{\partial \xi_1} = 1, \quad
+    \frac{\partial N_2}{\partial \xi_2} = 0, \quad
+    \frac{\partial N_3}{\partial \xi_1} = 0, \quad
+    \frac{\partial N_3}{\partial \xi_2} = 1.
+    \label{eq:tri_shape_deriv}
+\end{equation}
+
+Because the derivatives are constant, the deformation gradient $\mathbf{F}$ (and therefore all strain measures) will be \textbf{constant} within a linear triangular element. This is a fundamental characteristic: a 3-node triangle can represent only a \textit{uniform} state of deformation within each element.
+
+\begin{tcolorbox}[colback=cyan!3, colframe=cyan!60!black, title=\textbf{Why are the derivatives constant?}, breakable]
+A linear function of $\xi_1$ and $\xi_2$ has the general form $N(\xi_1, \xi_2) = a + b\xi_1 + c\xi_2$, where $a$, $b$, $c$ are constants. Its partial derivative $\frac{\partial N}{\partial \xi_1} = b$ is manifestly a constant --- it does not depend on $\xi_1$ or $\xi_2$. This means that the ``slope'' of the shape function is the same everywhere in the element. For higher-order elements (6-node triangle, 4-node quadrilateral, etc.), the shape functions are quadratic or higher, and their derivatives are no longer constant, allowing for non-uniform strain fields within each element.
+\end{tcolorbox}
+
+%----------------------------------------------------------------------
+\subsection{The Isoparametric Concept}
+%----------------------------------------------------------------------
+
+The word ``isoparametric'' comes from ``iso'' (same) and ``parametric'' (parameterization). It means that the \textbf{same shape functions} used to interpolate the unknown fields (displacement, velocity) are also used to describe the \textbf{geometry} of the element. That is, the mapping from the parent element (with coordinates $\bm{\xi}$) to the physical element (with coordinates $\mathbf{X}$ or $\mathbf{x}$) uses the same $N_a$ that will later be used for displacement and velocity interpolation. This is a powerful simplification: it means we only need one set of shape functions per element type.
+
+Concretely, if an element has $n$ nodes with reference positions $\mathbf{X}_a$ and current positions $\mathbf{x}_a$ ($a = 1, \ldots, n$), then:
+\begin{equation}
+    \mathbf{X}(\bm{\xi}) = \sum_{a=1}^{n} N_a(\bm{\xi})\,\mathbf{X}_a, \qquad
+    \mathbf{x}(\bm{\xi}) = \sum_{a=1}^{n} N_a(\bm{\xi})\,\mathbf{x}_a.
+    \label{eq:isoparametric}
+\end{equation}
+The first equation maps parent coordinates to reference (initial) coordinates; the second maps to current (deformed) coordinates. Both use the same $N_a$.
+
+\newpage
+%======================================================================
+\section{Discretized Kinematics (Section 9.2)}
+%======================================================================
+
+%----------------------------------------------------------------------
+\subsection{Interpolation of Geometry, Velocity, and Displacement}
+%----------------------------------------------------------------------
+
+Consider a single element with $n$ nodes. We use the isoparametric interpolation to approximate all relevant fields. In component (index) notation, the reference position of any point within the element is:
+\begin{equation}
+    X_I = \sum_{a=1}^{n} N_a(\bm{\xi})\,X_{a,I}
+    \label{eq:9.1}
+\end{equation}
+where $X_{a,I}$ denotes the $I$-th component of the reference position vector of node $a$. The current (deformed) position is:
+\begin{equation}
+    x_i = \sum_{a=1}^{n} N_a(\bm{\xi})\,x_{a,i}
+    \label{eq:9.2}
+\end{equation}
+where $x_{a,i}$ is the $i$-th component of the current position of node $a$.
+
+The velocity and virtual velocity fields are interpolated in exactly the same way:
+\begin{equation}
+    v_i = \sum_{a=1}^{n} N_a\,v_{a,i}, \qquad
+    \delta v_i = \sum_{a=1}^{n} N_a\,\delta v_{a,i}
+    \label{eq:9.3}
+\end{equation}
+where $v_{a,i}$ and $\delta v_{a,i}$ are the velocity and virtual velocity at node $a$. Similarly, the displacement field is:
+\begin{equation}
+    u_i = \sum_{a=1}^{n} N_a\,u_{a,i}.
+    \label{eq:9.4}
+\end{equation}
+
+A crucial observation for everything that follows: the nodal quantities $x_{a,i}$, $v_{a,i}$, $\delta v_{a,i}$, and $u_{a,i}$ are \textbf{discrete numbers} associated with the nodes. They are \textbf{not} functions of the spatial coordinates. The only spatially varying quantity in each interpolation formula is the shape function $N_a$. This means that when we differentiate (take gradients of) the interpolated fields, the derivative acts \textit{only} on $N_a$; the nodal values pass through the derivative operator as constants.
+
+%----------------------------------------------------------------------
+\subsection{Discretization of the Deformation Gradient}
+%----------------------------------------------------------------------
+
+The deformation gradient tensor $\mathbf{F}$ is defined as the gradient of the current position with respect to the reference position. In index notation:
+\begin{equation}
+    F_{iJ} = \frac{\partial x_i}{\partial X_J}.
+\end{equation}
+
+To obtain the discretized form, we substitute the interpolation~\eqref{eq:9.2} and differentiate with respect to $X_J$. Since $x_{a,i}$ are constants (they do not depend on $X_J$), only $N_a$ is differentiated:
+\begin{equation}
+    F_{iJ} = \frac{\partial}{\partial X_J}\left(\sum_{a=1}^{n} N_a\,x_{a,i}\right) = \sum_{a=1}^{n} x_{a,i}\,\frac{\partial N_a}{\partial X_J}.
+    \label{eq:9.5}
+\end{equation}
+
+Let us spell out every step of this derivation. We start from the definition:
+\begin{align}
+    F_{iJ} &= \frac{\partial x_i}{\partial X_J} \nonumber\\[6pt]
+    &= \frac{\partial}{\partial X_J}\!\left(\sum_{a=1}^{n} N_a(\mathbf{X})\,x_{a,i}\right) & &\text{(substituting Eq.~\eqref{eq:9.2})} \nonumber\\[6pt]
+    &= \sum_{a=1}^{n} \frac{\partial}{\partial X_J}\!\left(N_a(\mathbf{X})\,x_{a,i}\right) & &\text{(linearity of differentiation)} \nonumber\\[6pt]
+    &= \sum_{a=1}^{n} \left[\frac{\partial N_a}{\partial X_J}\,x_{a,i} + N_a\,\underbrace{\frac{\partial x_{a,i}}{\partial X_J}}_{= 0}\right] & &\text{(product rule)} \nonumber\\[6pt]
+    &= \sum_{a=1}^{n} x_{a,i}\,\frac{\partial N_a}{\partial X_J}. & &\text{($x_{a,i}$ is a nodal constant)} \label{eq:9.5_detail}
+\end{align}
+
+In the product rule step, the second term vanishes because $x_{a,i}$ is the $i$-th coordinate of node $a$ in the current configuration --- it is a fixed number for a given deformation state, not a function of the reference coordinates $\mathbf{X}$. The shape function $N_a(\mathbf{X})$ is the only factor that varies with $\mathbf{X}$.
+
+\begin{tcolorbox}[colback=green!5, colframe=green!50!black, title=\textbf{Connection to tensor notation}, breakable]
+In direct (tensor) notation, Equation~\eqref{eq:9.5_detail} is written as $\mathbf{F} = \sum_{a=1}^{n} \mathbf{x}_a \otimes \nabla_0 N_a$, where $\nabla_0 N_a = \frac{\partial N_a}{\partial \mathbf{X}}$ is the material gradient of the shape function. The index form $F_{iJ} = \sum_a x_{a,i}\,\frac{\partial N_a}{\partial X_J}$ reveals the tensor product structure: the first index ($i$) comes from the current position vector $\mathbf{x}_a$, and the second index ($J$) comes from the gradient vector $\nabla_0 N_a$. Recall that the dyadic product $(\mathbf{u} \otimes \mathbf{v})_{iJ} = u_i\,v_J$.
+\end{tcolorbox}
+
+%----------------------------------------------------------------------
+\subsection{Shape Function Derivatives via the Chain Rule (Material)}
+%----------------------------------------------------------------------
+
+Equation~\eqref{eq:9.5} requires the derivatives $\frac{\partial N_a}{\partial X_J}$. However, the shape functions $N_a$ are defined as functions of the isoparametric (parent) coordinates $\bm{\xi} = (\xi_1, \xi_2, \xi_3)$, not of the physical reference coordinates $\mathbf{X} = (X_1, X_2, X_3)$. We therefore need a procedure to convert derivatives with respect to $\bm{\xi}$ into derivatives with respect to $\mathbf{X}$. This is accomplished by the chain rule.
+
+\textbf{Step~1: Write the chain rule.}
+
+Since $N_a = N_a(\bm{\xi})$ and $\bm{\xi} = \bm{\xi}(\mathbf{X})$ (the inverse of the isoparametric mapping), the chain rule gives:
+\begin{equation}
+    \frac{\partial N_a}{\partial \xi_\alpha} = \sum_{I=1}^{3} \frac{\partial X_I}{\partial \xi_\alpha}\,\frac{\partial N_a}{\partial X_I}.
+    \label{eq:chain_rule_material}
+\end{equation}
+
+Here, $\alpha$ ranges over the isoparametric coordinate indices (1, 2, 3 in 3D; 1, 2 in 2D), and $I$ ranges over the physical reference coordinate indices.
+
+\textbf{Step~2: Identify the Jacobian matrix of the isoparametric mapping.}
+
+The term $\frac{\partial X_I}{\partial \xi_\alpha}$ is the $I$-th row, $\alpha$-th column element of the \textbf{material Jacobian matrix} $\mathbf{j}_0$. To compute it, we differentiate the interpolation~\eqref{eq:9.1} with respect to $\xi_\alpha$:
+\begin{equation}
+    \frac{\partial X_I}{\partial \xi_\alpha} = \frac{\partial}{\partial \xi_\alpha}\left(\sum_{a=1}^{n} N_a(\bm{\xi})\,X_{a,I}\right) = \sum_{a=1}^{n} X_{a,I}\,\frac{\partial N_a}{\partial \xi_\alpha}.
+    \label{eq:9.6b}
+\end{equation}
+
+This derivation is exactly analogous to the one for $F_{iJ}$: since $X_{a,I}$ are constant nodal reference coordinates, only $N_a$ is differentiated. Note that the expression has the form of a tensor product's component: $X_{a,I}$ provides the $I$-index and $\frac{\partial N_a}{\partial \xi_\alpha}$ provides the $\alpha$-index, which in tensor notation is $\frac{\partial \mathbf{X}}{\partial \bm{\xi}} = \sum_a \mathbf{X}_a \otimes \nabla_\xi N_a$.
+
+\textbf{Step~3: Invert to find $\frac{\partial N_a}{\partial X_I}$.}
+
+We need to solve Equation~\eqref{eq:chain_rule_material} for the unknown $\frac{\partial N_a}{\partial X_I}$. The chain rule~\eqref{eq:chain_rule_material} can be viewed as a matrix equation:
+\begin{equation}
+    \frac{\partial N_a}{\partial \xi_\alpha} = \sum_{I=1}^{3} (j_0)_{I\alpha}\,\frac{\partial N_a}{\partial X_I}
+    \label{eq:chain_matrix}
+\end{equation}
+where $(j_0)_{I\alpha} = \frac{\partial X_I}{\partial \xi_\alpha}$. To isolate $\frac{\partial N_a}{\partial X_K}$, multiply both sides by the inverse Jacobian element $(j_0^{-1})_{\alpha K}$ and sum over $\alpha$:
+\begin{align}
+    \sum_{\alpha=1}^{3} (j_0^{-1})_{\alpha K}\,\frac{\partial N_a}{\partial \xi_\alpha} &= \sum_{\alpha=1}^{3} (j_0^{-1})_{\alpha K} \sum_{I=1}^{3} (j_0)_{I\alpha}\,\frac{\partial N_a}{\partial X_I} \nonumber\\[6pt]
+    &= \sum_{I=1}^{3} \underbrace{\left(\sum_{\alpha=1}^{3} (j_0)_{I\alpha}\,(j_0^{-1})_{\alpha K}\right)}_{= \delta_{IK}}\,\frac{\partial N_a}{\partial X_I} \nonumber\\[6pt]
+    &= \sum_{I=1}^{3} \delta_{IK}\,\frac{\partial N_a}{\partial X_I} \nonumber\\[6pt]
+    &= \frac{\partial N_a}{\partial X_K}.
+    \label{eq:inv_chain}
+\end{align}
+
+In the second line, we used the fundamental property that a matrix multiplied by its inverse gives the identity (Kronecker delta): $\sum_\alpha (j_0)_{I\alpha}(j_0^{-1})_{\alpha K} = \delta_{IK}$. In the third line, the Kronecker delta's sifting property replaced $I$ by $K$ in the surviving term.
+
+Hence:
+\begin{equation}
+    \boxed{\frac{\partial N_a}{\partial X_K} = \sum_{\alpha=1}^{3} (j_0^{-1})_{\alpha K}\,\frac{\partial N_a}{\partial \xi_\alpha}.}
+    \label{eq:9.6a}
+\end{equation}
+
+\textbf{Why the ``inverse transpose'' appears in direct notation.} In the index expression above, the free indices of the inverse Jacobian are $(\alpha, K)$, where $\alpha$ is being summed with the isoparametric derivative and $K$ is the output (physical) index. In standard matrix multiplication $(\mathbf{A}\mathbf{b})_K = \sum_\alpha A_{K\alpha}\,b_\alpha$, the row index of $\mathbf{A}$ must match the output index. However, in our expression the output index $K$ sits in the \textit{column} position of $(j_0^{-1})_{\alpha K}$, not the row. This means we are multiplying by the \textit{transpose} of $j_0^{-1}$, i.e., by $(j_0^{-T})_{K\alpha}$. Therefore, in direct notation:
+\begin{equation}
+    \frac{\partial N_a}{\partial \mathbf{X}} = \left(\frac{\partial \mathbf{X}}{\partial \bm{\xi}}\right)^{-T} \frac{\partial N_a}{\partial \bm{\xi}}.
+    \label{eq:9.6a_tensor}
+\end{equation}
+
+\begin{tcolorbox}[colback=cyan!3, colframe=cyan!60!black, title=\textbf{Computational procedure in practice}, breakable]
+In a finite element code, the computation of $\frac{\partial N_a}{\partial X_I}$ at each Gauss point proceeds as follows.
+
+\textbf{(a)} Evaluate the shape function derivatives $\frac{\partial N_a}{\partial \xi_\alpha}$ at the Gauss point. For simple elements (like the linear triangle), these are constants given by Equation~\eqref{eq:tri_shape_deriv}.
+
+\textbf{(b)} Compute the Jacobian matrix $(j_0)_{I\alpha} = \sum_{a=1}^{n} X_{a,I}\,\frac{\partial N_a}{\partial \xi_\alpha}$ using the known reference node coordinates~$X_{a,I}$.
+
+\textbf{(c)} Invert the Jacobian matrix to get $(j_0^{-1})_{\alpha I}$.
+
+\textbf{(d)} Compute $\frac{\partial N_a}{\partial X_I} = \sum_\alpha (j_0^{-1})_{\alpha I}\,\frac{\partial N_a}{\partial \xi_\alpha}$ by matrix--vector multiplication.
+
+\textbf{(e)} Finally, compute the deformation gradient $F_{iJ} = \sum_a x_{a,i}\,\frac{\partial N_a}{\partial X_J}$.
+\end{tcolorbox}
+
+%----------------------------------------------------------------------
+\subsection{Explicit Matrix Forms}
+%----------------------------------------------------------------------
+
+For programming purposes, it is helpful to see the deformation gradient and the Jacobian matrix written out as explicit $3 \times 3$ matrices with their entries spelled out.
+
+The deformation gradient $\mathbf{F}$ is a $3 \times 3$ matrix whose $iJ$-th entry is:
+\begin{equation}
+    \mathbf{F} = 
+    \begin{bmatrix}
+        F_{11} & F_{12} & F_{13} \\
+        F_{21} & F_{22} & F_{23} \\
+        F_{31} & F_{32} & F_{33}
+    \end{bmatrix}, \qquad
+    F_{iJ} = \sum_{a=1}^{n} x_{a,i}\,\frac{\partial N_a}{\partial X_J}.
+    \label{eq:9.7}
+\end{equation}
+
+For instance, $F_{11}$ represents the rate of change of the first current coordinate $x_1$ with respect to the first reference coordinate $X_1$: $F_{11} = \sum_a x_{a,1}\,\frac{\partial N_a}{\partial X_1}$. Similarly, $F_{12} = \sum_a x_{a,1}\,\frac{\partial N_a}{\partial X_2}$ measures how $x_1$ changes with $X_2$.
+
+The material Jacobian matrix $\frac{\partial \mathbf{X}}{\partial \bm{\xi}}$ is a $3 \times 3$ matrix (or $2 \times 2$ in 2D):
+\begin{equation}
+    \frac{\partial \mathbf{X}}{\partial \bm{\xi}} = 
+    \begin{bmatrix}
+        \partial X_1/\partial\xi_1 & \partial X_1/\partial\xi_2 & \partial X_1/\partial\xi_3 \\
+        \partial X_2/\partial\xi_1 & \partial X_2/\partial\xi_2 & \partial X_2/\partial\xi_3 \\
+        \partial X_3/\partial\xi_1 & \partial X_3/\partial\xi_2 & \partial X_3/\partial\xi_3
+    \end{bmatrix}, \qquad
+    \frac{\partial X_I}{\partial \xi_\alpha} = \sum_{a=1}^{n} X_{a,I}\,\frac{\partial N_a}{\partial \xi_\alpha}.
+    \label{eq:9.8}
+\end{equation}
+
+For the \textbf{2D linear triangle} with reference nodes $\mathbf{X}_1 = (0,0)$, $\mathbf{X}_2 = (1,0)$, $\mathbf{X}_3 = (0,1)$, this Jacobian is particularly simple. Using the derivatives from Equation~\eqref{eq:tri_shape_deriv}:
+\begin{align}
+    \frac{\partial X_1}{\partial \xi_1} &= X_{1,1}(-1) + X_{2,1}(1) + X_{3,1}(0) = 0 \cdot (-1) + 1 \cdot 1 + 0 \cdot 0 = 1, \nonumber\\
+    \frac{\partial X_1}{\partial \xi_2} &= X_{1,1}(-1) + X_{2,1}(0) + X_{3,1}(1) = 0 \cdot (-1) + 1 \cdot 0 + 0 \cdot 1 = 0, \nonumber\\
+    \frac{\partial X_2}{\partial \xi_1} &= X_{1,2}(-1) + X_{2,2}(1) + X_{3,2}(0) = 0 \cdot (-1) + 0 \cdot 1 + 1 \cdot 0 = 0, \nonumber\\
+    \frac{\partial X_2}{\partial \xi_2} &= X_{1,2}(-1) + X_{2,2}(0) + X_{3,2}(1) = 0 \cdot (-1) + 0 \cdot 0 + 1 \cdot 1 = 1.
+\end{align}
+
+Hence, $\frac{\partial \mathbf{X}}{\partial \bm{\xi}} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} = \mathbf{I}$, the identity matrix. Its inverse is also the identity, so $\frac{\partial N_a}{\partial X_I} = \frac{\partial N_a}{\partial \xi_I}$ directly. This is a special property of the unit right triangle: the parent element and the physical reference element coincide, so no coordinate transformation is needed for the reference derivatives.
+
+%----------------------------------------------------------------------
+\subsection{Right and Left Cauchy--Green Tensors}
+%----------------------------------------------------------------------
+
+The right Cauchy--Green tensor $\mathbf{C} = \mathbf{F}^T\mathbf{F}$ and the left Cauchy--Green tensor $\mathbf{b} = \mathbf{F}\mathbf{F}^T$ are fundamental strain measures. We now express them in the discretized framework, deriving every step in index notation.
+
+\textbf{Right Cauchy--Green tensor $C_{IJ}$.}
+
+By definition, $C_{IJ} = \sum_{k=1}^{3} F_{kI}\,F_{kJ}$. Recall that $F^T$ has components $(F^T)_{Ik} = F_{kI}$, so the matrix product $(F^T F)_{IJ} = \sum_k F_{kI}F_{kJ}$. Substituting the discretized $F_{kI} = \sum_a x_{a,k}\,\frac{\partial N_a}{\partial X_I}$ and $F_{kJ} = \sum_b x_{b,k}\,\frac{\partial N_b}{\partial X_J}$ (note the different summation indices $a$ and $b$ to avoid confusion):
+\begin{align}
+    C_{IJ} &= \sum_{k=1}^{3} F_{kI}\,F_{kJ} \nonumber\\[6pt]
+    &= \sum_{k=1}^{3}\left(\sum_{a=1}^{n} x_{a,k}\,\frac{\partial N_a}{\partial X_I}\right)\left(\sum_{b=1}^{n} x_{b,k}\,\frac{\partial N_b}{\partial X_J}\right) \nonumber\\[6pt]
+    &= \sum_{a=1}^{n}\sum_{b=1}^{n} \underbrace{\left(\sum_{k=1}^{3} x_{a,k}\,x_{b,k}\right)}_{= \mathbf{x}_a \cdot \mathbf{x}_b}\,\frac{\partial N_a}{\partial X_I}\,\frac{\partial N_b}{\partial X_J}.
+    \label{eq:9.9_C}
+\end{align}
+
+In the last line, we collected the sum over $k$ (the spatial index) into a dot product of the position vectors of nodes $a$ and $b$. The remaining factors are the material shape function derivatives.
+
+\textbf{Left Cauchy--Green tensor $b_{ij}$.}
+
+By definition, $b_{ij} = \sum_{K=1}^{3} F_{iK}\,F_{jK}$. Substituting the discretized forms:
+\begin{align}
+    b_{ij} &= \sum_{K=1}^{3} F_{iK}\,F_{jK} \nonumber\\[6pt]
+    &= \sum_{K=1}^{3}\left(\sum_{a=1}^{n} x_{a,i}\,\frac{\partial N_a}{\partial X_K}\right)\left(\sum_{b=1}^{n} x_{b,j}\,\frac{\partial N_b}{\partial X_K}\right) \nonumber\\[6pt]
+    &= \sum_{a=1}^{n}\sum_{b=1}^{n} x_{a,i}\,x_{b,j}\underbrace{\left(\sum_{K=1}^{3} \frac{\partial N_a}{\partial X_K}\,\frac{\partial N_b}{\partial X_K}\right)}_{= \nabla_0 N_a \cdot \nabla_0 N_b}.
+    \label{eq:9.9_b}
+\end{align}
+
+Here, the sum over $K$ (the material index) collapses into the dot product of the material gradients of the shape functions. The remaining factors are the nodal current coordinates.
+
+Comparing~\eqref{eq:9.9_C} and~\eqref{eq:9.9_b}: for $C_{IJ}$, the dot product is between the \textit{positions} and the remaining indices are material; for $b_{ij}$, the dot product is between the \textit{gradients} and the remaining indices are spatial. This reflects the fundamental distinction between $\mathbf{C}$ (a material tensor) and $\mathbf{b}$ (a spatial tensor).
+
+%----------------------------------------------------------------------
+\subsection{\texorpdfstring{Discretization of d, $\delta$d, and $\bm{\varepsilon}$}{Discretization of d, delta-d, and epsilon}}
+%----------------------------------------------------------------------
+
+The rate of deformation tensor $d_{ij}$, the virtual rate of deformation tensor $\delta d_{ij}$, and the linear strain tensor $\varepsilon_{ij}$ are all symmetric parts of spatial velocity or displacement gradients. We now discretize each one, showing every algebraic step.
+
+\textbf{Rate of deformation tensor $d_{ij}$.}
+
+The definition from Equation~(4.101) of the textbook is:
+\begin{equation}
+    d_{ij} = \frac{1}{2}\left(\frac{\partial v_i}{\partial x_j} + \frac{\partial v_j}{\partial x_i}\right).
+    \label{eq:d_def}
+\end{equation}
+
+Substituting the interpolated velocity $v_i = \sum_a N_a\,v_{a,i}$ from~\eqref{eq:9.3} and differentiating with respect to $x_j$:
+\begin{align}
+    \frac{\partial v_i}{\partial x_j} &= \frac{\partial}{\partial x_j}\left(\sum_{a=1}^{n} N_a\,v_{a,i}\right) = \sum_{a=1}^{n} v_{a,i}\,\frac{\partial N_a}{\partial x_j}.
+    \label{eq:grad_v}
+\end{align}
+
+The step-by-step justification is identical to that given for $F_{iJ}$ in~\eqref{eq:9.5_detail}: $v_{a,i}$ is a nodal constant independent of $x_j$, so only $N_a$ is differentiated. By swapping $i$ and $j$, we also have:
+\begin{equation}
+    \frac{\partial v_j}{\partial x_i} = \sum_{a=1}^{n} v_{a,j}\,\frac{\partial N_a}{\partial x_i}.
+\end{equation}
+
+Substituting both expressions into the definition~\eqref{eq:d_def}:
+\begin{align}
+    d_{ij} &= \frac{1}{2}\left(\sum_{a=1}^{n} v_{a,i}\,\frac{\partial N_a}{\partial x_j} + \sum_{a=1}^{n} v_{a,j}\,\frac{\partial N_a}{\partial x_i}\right) \nonumber\\[6pt]
+    &= \frac{1}{2}\sum_{a=1}^{n}\left(v_{a,i}\,\frac{\partial N_a}{\partial x_j} + v_{a,j}\,\frac{\partial N_a}{\partial x_i}\right).
+    \label{eq:9.10a}
+\end{align}
+
+In the second line, we simply recognized that both sums run over the same index $a$, so they can be combined under a single summation.
+
+\textbf{Virtual rate of deformation tensor $\delta d_{ij}$.}
+
+The derivation is identical, with $v_{a,i}$ replaced by $\delta v_{a,i}$:
+\begin{equation}
+    \delta d_{ij} = \frac{1}{2}\sum_{a=1}^{n}\left(\delta v_{a,i}\,\frac{\partial N_a}{\partial x_j} + \delta v_{a,j}\,\frac{\partial N_a}{\partial x_i}\right).
+    \label{eq:9.10b}
+\end{equation}
+
+\textbf{Linear strain tensor $\varepsilon_{ij}$.}
+
+From Equation~(8.11a) of the textbook, with $u_i = \sum_a N_a\,u_{a,i}$:
+\begin{equation}
+    \varepsilon_{ij} = \frac{1}{2}\left(\frac{\partial u_i}{\partial x_j} + \frac{\partial u_j}{\partial x_i}\right) = \frac{1}{2}\sum_{a=1}^{n}\left(u_{a,i}\,\frac{\partial N_a}{\partial x_j} + u_{a,j}\,\frac{\partial N_a}{\partial x_i}\right).
+    \label{eq:9.10c}
+\end{equation}
+
+Again, the same algebraic steps apply: the nodal displacements $u_{a,i}$ are constants, so differentiation produces $\frac{\partial N_a}{\partial x_j}$, and symmetrization (average of $ij$ and $ji$ components) yields the final result.
+
+%----------------------------------------------------------------------
+\subsection{Shape Function Derivatives via the Chain Rule (Spatial)}
+%----------------------------------------------------------------------
+
+Equations~\eqref{eq:9.10a}--\eqref{eq:9.10c} involve the \textbf{spatial} derivatives $\frac{\partial N_a}{\partial x_i}$ --- the gradient of the shape function with respect to the \textit{current} (deformed) coordinates, not the reference coordinates. These are related to the isoparametric derivatives in the same way as the material derivatives, but with the current Jacobian replacing the reference Jacobian.
+
+\textbf{Step~1: Chain rule in the spatial setting.}
+
+Since $N_a = N_a(\bm{\xi})$ and $\bm{\xi} = \bm{\xi}(\mathbf{x})$:
+\begin{equation}
+    \frac{\partial N_a}{\partial \xi_\alpha} = \sum_{i=1}^{3} \frac{\partial x_i}{\partial \xi_\alpha}\,\frac{\partial N_a}{\partial x_i}.
+    \label{eq:chain_spatial}
+\end{equation}
+
+\textbf{Step~2: The spatial Jacobian matrix.}
+
+The term $\frac{\partial x_i}{\partial \xi_\alpha}$ is computed by differentiating~\eqref{eq:9.2}:
+\begin{equation}
+    \frac{\partial x_i}{\partial \xi_\alpha} = \sum_{a=1}^{n} x_{a,i}\,\frac{\partial N_a}{\partial \xi_\alpha}.
+    \label{eq:9.11b}
+\end{equation}
+
+This is the $i\alpha$-th entry of the spatial Jacobian matrix $\mathbf{j}$, which maps increments in isoparametric coordinates to increments in current spatial coordinates.
+
+\textbf{Step~3: Inversion.}
+
+Multiplying Equation~\eqref{eq:chain_spatial} by $(j^{-1})_{\alpha k}$ and summing over $\alpha$:
+\begin{align}
+    \sum_{\alpha=1}^{3} (j^{-1})_{\alpha k}\,\frac{\partial N_a}{\partial \xi_\alpha} &= \sum_{\alpha=1}^{3} (j^{-1})_{\alpha k}\sum_{i=1}^{3} j_{i\alpha}\,\frac{\partial N_a}{\partial x_i} \nonumber\\[6pt]
+    &= \sum_{i=1}^{3}\underbrace{\left(\sum_{\alpha=1}^{3} j_{i\alpha}(j^{-1})_{\alpha k}\right)}_{= \delta_{ik}}\,\frac{\partial N_a}{\partial x_i} \nonumber\\[6pt]
+    &= \frac{\partial N_a}{\partial x_k}.
+    \label{eq:9.11a_derive}
+\end{align}
+
+Hence:
+\begin{equation}
+    \boxed{\frac{\partial N_a}{\partial x_k} = \sum_{\alpha=1}^{3} (j^{-1})_{\alpha k}\,\frac{\partial N_a}{\partial \xi_\alpha}.}
+    \label{eq:9.11a}
+\end{equation}
+
+The derivation is structurally identical to the material case (Equation~\eqref{eq:9.6a}), with the reference Jacobian replaced by the spatial Jacobian. In tensor notation, this reads $\frac{\partial N_a}{\partial \mathbf{x}} = \left(\frac{\partial \mathbf{x}}{\partial \bm{\xi}}\right)^{-T}\frac{\partial N_a}{\partial \bm{\xi}}$, again with the inverse transpose arising because the output index ($k$) sits in the column position of $(j^{-1})_{\alpha k}$.
+
+\newpage
+%======================================================================
+\section{Example 9.1: Deformation Gradient for a Triangular Element}
+%======================================================================
+
+\begin{example}{Deformation gradient, Cauchy--Green tensors, and Jacobian for a 3-node triangle}{ex9.1}
+
+Consider a 2D plane problem with a 3-node linear triangular element. The nodes have the following reference (initial) and current (deformed) position vectors:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{c|cc|cc}
+Node $a$ & $X_{a,1}$ & $X_{a,2}$ & $x_{a,1}$ & $x_{a,2}$ \\ \hline
+1 & 0 & 0 & 0 & 0 \\
+2 & 1 & 0 & 1.5 & 0.25 \\
+3 & 0 & 1 & 0.1 & 1.25
+\end{tabular}
+\end{center}
+
+Determine the deformation gradient $\mathbf{F}$, its determinant $J$, the right Cauchy--Green tensor $\mathbf{C}$, the left Cauchy--Green tensor $\mathbf{b}$, and the Green--Lagrange strain tensor $\mathbf{E}$.
+
+\tcblower
+
+\textbf{Solution.}
+
+\textbf{Step~1: Shape function derivatives in isoparametric coordinates.}
+
+For the 3-node linear triangle, the shape functions and their derivatives are given in Equations~\eqref{eq:tri_shape} and~\eqref{eq:tri_shape_deriv}:
+\begin{equation*}
+    \frac{\partial N_1}{\partial \xi_1} = -1, \quad
+    \frac{\partial N_1}{\partial \xi_2} = -1, \quad
+    \frac{\partial N_2}{\partial \xi_1} = 1, \quad
+    \frac{\partial N_2}{\partial \xi_2} = 0, \quad
+    \frac{\partial N_3}{\partial \xi_1} = 0, \quad
+    \frac{\partial N_3}{\partial \xi_2} = 1.
+\end{equation*}
+
+\textbf{Step~2: Compute the material Jacobian matrix.}
+
+Using Equation~\eqref{eq:9.6b}, $\frac{\partial X_I}{\partial \xi_\alpha} = \sum_{a=1}^{3} X_{a,I}\,\frac{\partial N_a}{\partial \xi_\alpha}$. Computing each entry:
+\begin{align*}
+    \frac{\partial X_1}{\partial \xi_1} &= X_{1,1}\frac{\partial N_1}{\partial \xi_1} + X_{2,1}\frac{\partial N_2}{\partial \xi_1} + X_{3,1}\frac{\partial N_3}{\partial \xi_1} = (0)(-1) + (1)(1) + (0)(0) = 1, \\[4pt]
+    \frac{\partial X_1}{\partial \xi_2} &= X_{1,1}\frac{\partial N_1}{\partial \xi_2} + X_{2,1}\frac{\partial N_2}{\partial \xi_2} + X_{3,1}\frac{\partial N_3}{\partial \xi_2} = (0)(-1) + (1)(0) + (0)(1) = 0, \\[4pt]
+    \frac{\partial X_2}{\partial \xi_1} &= X_{1,2}\frac{\partial N_1}{\partial \xi_1} + X_{2,2}\frac{\partial N_2}{\partial \xi_1} + X_{3,2}\frac{\partial N_3}{\partial \xi_1} = (0)(-1) + (0)(1) + (1)(0) = 0, \\[4pt]
+    \frac{\partial X_2}{\partial \xi_2} &= X_{1,2}\frac{\partial N_1}{\partial \xi_2} + X_{2,2}\frac{\partial N_2}{\partial \xi_2} + X_{3,2}\frac{\partial N_3}{\partial \xi_2} = (0)(-1) + (0)(0) + (1)(1) = 1.
+\end{align*}
+
+Therefore:
+\begin{equation*}
+    \frac{\partial \mathbf{X}}{\partial \bm{\xi}} = 
+    \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} = \mathbf{I}.
+\end{equation*}
+
+Since the Jacobian is the identity matrix, its inverse is also the identity. This is a consequence of the reference triangle being identical to the parent (isoparametric) element: node~1 at the origin, node~2 at $(1,0)$, and node~3 at $(0,1)$.
+
+\textbf{Step~3: Compute shape function derivatives in physical coordinates.}
+
+Using Equation~\eqref{eq:9.6a}, $\frac{\partial N_a}{\partial X_K} = \sum_\alpha (j_0^{-1})_{\alpha K}\,\frac{\partial N_a}{\partial \xi_\alpha}$. Since $(j_0^{-1})_{\alpha K} = \delta_{\alpha K}$ (identity), the physical derivatives equal the isoparametric derivatives:
+\begin{equation*}
+    \frac{\partial N_1}{\partial X_1} = -1, \quad
+    \frac{\partial N_1}{\partial X_2} = -1, \quad
+    \frac{\partial N_2}{\partial X_1} = 1, \quad
+    \frac{\partial N_2}{\partial X_2} = 0, \quad
+    \frac{\partial N_3}{\partial X_1} = 0, \quad
+    \frac{\partial N_3}{\partial X_2} = 1.
+\end{equation*}
+
+\textbf{Step~4: Compute the deformation gradient $F_{iJ}$.}
+
+Using Equation~\eqref{eq:9.5}, $F_{iJ} = \sum_{a=1}^{3} x_{a,i}\,\frac{\partial N_a}{\partial X_J}$. Computing each component:
+
+$F_{11}$: $i = 1$, $J = 1$:
+\begin{align*}
+    F_{11} &= x_{1,1}\frac{\partial N_1}{\partial X_1} + x_{2,1}\frac{\partial N_2}{\partial X_1} + x_{3,1}\frac{\partial N_3}{\partial X_1} \\
+    &= (0)(-1) + (1.5)(1) + (0.1)(0) = 0 + 1.5 + 0 = 1.5.
+\end{align*}
+
+$F_{12}$: $i = 1$, $J = 2$:
+\begin{align*}
+    F_{12} &= x_{1,1}\frac{\partial N_1}{\partial X_2} + x_{2,1}\frac{\partial N_2}{\partial X_2} + x_{3,1}\frac{\partial N_3}{\partial X_2} \\
+    &= (0)(-1) + (1.5)(0) + (0.1)(1) = 0 + 0 + 0.1 = 0.1.
+\end{align*}
+
+$F_{21}$: $i = 2$, $J = 1$:
+\begin{align*}
+    F_{21} &= x_{1,2}\frac{\partial N_1}{\partial X_1} + x_{2,2}\frac{\partial N_2}{\partial X_1} + x_{3,2}\frac{\partial N_3}{\partial X_1} \\
+    &= (0)(-1) + (0.25)(1) + (1.25)(0) = 0 + 0.25 + 0 = 0.25.
+\end{align*}
+
+$F_{22}$: $i = 2$, $J = 2$:
+\begin{align*}
+    F_{22} &= x_{1,2}\frac{\partial N_1}{\partial X_2} + x_{2,2}\frac{\partial N_2}{\partial X_2} + x_{3,2}\frac{\partial N_3}{\partial X_2} \\
+    &= (0)(-1) + (0.25)(0) + (1.25)(1) = 0 + 0 + 1.25 = 1.25.
+\end{align*}
+
+Therefore:
+\begin{equation*}
+    \mathbf{F} = 
+    \begin{bmatrix} 1.5 & 0.1 \\ 0.25 & 1.25 \end{bmatrix}.
+\end{equation*}
+
+Note that $\mathbf{F}$ is constant over the entire element because the shape function derivatives are constant for a linear triangle. This means the deformation is \textit{homogeneous} within the element.
+
+\textbf{Step~5: Compute the Jacobian determinant $J = \det\mathbf{F}$.}
+
+For a $2 \times 2$ matrix, $\det\mathbf{F} = F_{11}F_{22} - F_{12}F_{21}$:
+\begin{equation*}
+    J = (1.5)(1.25) - (0.1)(0.25) = 1.875 - 0.025 = 1.85.
+\end{equation*}
+
+Since $J > 0$, the orientation is preserved (no element inversion), and the element has expanded to $1.85$ times its original area.
+
+\textbf{Step~6: Compute the right Cauchy--Green tensor $C_{IJ} = \sum_k F_{kI}F_{kJ}$.}
+
+$C_{11}$:
+\begin{equation*}
+    C_{11} = F_{11}^2 + F_{21}^2 = (1.5)^2 + (0.25)^2 = 2.25 + 0.0625 = 2.3125.
+\end{equation*}
+
+$C_{12} = C_{21}$ (symmetric):
+\begin{equation*}
+    C_{12} = F_{11}F_{12} + F_{21}F_{22} = (1.5)(0.1) + (0.25)(1.25) = 0.15 + 0.3125 = 0.4625.
+\end{equation*}
+
+$C_{22}$:
+\begin{equation*}
+    C_{22} = F_{12}^2 + F_{22}^2 = (0.1)^2 + (1.25)^2 = 0.01 + 1.5625 = 1.5725.
+\end{equation*}
+
+Therefore:
+\begin{equation*}
+    \mathbf{C} = 
+    \begin{bmatrix} 2.3125 & 0.4625 \\ 0.4625 & 1.5725 \end{bmatrix}.
+\end{equation*}
+
+\textbf{Verification:} $\det\mathbf{C} = (2.3125)(1.5725) - (0.4625)^2 = 3.6365625 - 0.21390625 = 3.42265625$, and $J^2 = (1.85)^2 = 3.4225$. The minor discrepancy is due to rounding. This confirms the identity $\det\mathbf{C} = J^2$.
+
+\textbf{Step~7: Compute the left Cauchy--Green tensor $b_{ij} = \sum_K F_{iK}F_{jK}$.}
+
+$b_{11}$:
+\begin{equation*}
+    b_{11} = F_{11}^2 + F_{12}^2 = (1.5)^2 + (0.1)^2 = 2.25 + 0.01 = 2.26.
+\end{equation*}
+
+$b_{12} = b_{21}$:
+\begin{equation*}
+    b_{12} = F_{11}F_{21} + F_{12}F_{22} = (1.5)(0.25) + (0.1)(1.25) = 0.375 + 0.125 = 0.5.
+\end{equation*}
+
+$b_{22}$:
+\begin{equation*}
+    b_{22} = F_{21}^2 + F_{22}^2 = (0.25)^2 + (1.25)^2 = 0.0625 + 1.5625 = 1.625.
+\end{equation*}
+
+Therefore:
+\begin{equation*}
+    \mathbf{b} = 
+    \begin{bmatrix} 2.26 & 0.5 \\ 0.5 & 1.625 \end{bmatrix}.
+\end{equation*}
+
+Note that $\mathbf{C} \neq \mathbf{b}$ in general (they would be equal only if $\mathbf{F}$ were symmetric, i.e., if there were no rotation). The fact that $F_{12} = 0.1 \neq 0.25 = F_{21}$ indicates that the deformation includes a rotational component.
+
+\textbf{Step~8: Compute the Green--Lagrange strain tensor $E_{IJ} = \frac{1}{2}(C_{IJ} - \delta_{IJ})$.}
+\begin{align*}
+    E_{11} &= \frac{1}{2}(C_{11} - 1) = \frac{1}{2}(2.3125 - 1) = \frac{1.3125}{2} = 0.65625, \\[4pt]
+    E_{12} &= \frac{1}{2}(C_{12} - 0) = \frac{0.4625}{2} = 0.23125, \\[4pt]
+    E_{22} &= \frac{1}{2}(C_{22} - 1) = \frac{1}{2}(1.5725 - 1) = \frac{0.5725}{2} = 0.28625.
+\end{align*}
+
+Therefore:
+\begin{equation*}
+    \mathbf{E} = 
+    \begin{bmatrix} 0.65625 & 0.23125 \\ 0.23125 & 0.28625 \end{bmatrix}.
+\end{equation*}
+
+The positive diagonal entries indicate extension in both the $X_1$ and $X_2$ directions, with $E_{11} > E_{22}$ showing that the stretching is larger in the $X_1$ direction. The off-diagonal entry $E_{12} = 0.23125 > 0$ indicates a positive shear deformation.
+
+\end{example}
+
+\newpage
+%======================================================================
+\section{Discretized Equilibrium Equations (Section 9.3)}
+%======================================================================
+
+Having discretized the kinematics, we now substitute the interpolated fields into the virtual work equation from Chapter~5 to obtain the \textbf{discretized equilibrium equations}. The virtual work equation in spatial form is:
+\begin{equation}
+    \delta W = \int_v \sigma_{ij}\,\delta d_{ij}\,dv - \int_v f_i\,\delta v_i\,dv - \int_{\partial v} t_i\,\delta v_i\,da = 0.
+    \label{eq:virtual_work}
+\end{equation}
+
+This equation states that the internal virtual work (first integral) must equal the external virtual work (second and third integrals) for \textit{every} admissible virtual velocity field $\delta\mathbf{v}$.
+
+%----------------------------------------------------------------------
+\subsection{Discretization of the Internal Virtual Work}
+%----------------------------------------------------------------------
+
+The internal virtual work is $\int_v \sigma_{ij}\,\delta d_{ij}\,dv$. Substituting the discretized virtual rate of deformation from Equation~\eqref{eq:9.10b}:
+\begin{equation}
+    \int_v \sigma_{ij}\,\delta d_{ij}\,dv = \int_v \sigma_{ij}\,\frac{1}{2}\sum_{a=1}^{n}\left(\delta v_{a,i}\,\frac{\partial N_a}{\partial x_j} + \delta v_{a,j}\,\frac{\partial N_a}{\partial x_i}\right)dv.
+\end{equation}
+
+Let us expand this step by step. First, use the distributive property to split the sum inside the parentheses:
+\begin{equation}
+    = \frac{1}{2}\sum_{a=1}^{n}\int_v \sigma_{ij}\left(\delta v_{a,i}\,\frac{\partial N_a}{\partial x_j} + \delta v_{a,j}\,\frac{\partial N_a}{\partial x_i}\right)dv.
+\end{equation}
+
+Consider the first term: $\sigma_{ij}\,\delta v_{a,i}\,\frac{\partial N_a}{\partial x_j}$. Here, $i$ and $j$ are both dummy indices (summed from 1 to 3). The second term is $\sigma_{ij}\,\delta v_{a,j}\,\frac{\partial N_a}{\partial x_i}$. In this second term, let us rename the dummy indices: replace $i \to j$ and $j \to i$. This gives $\sigma_{ji}\,\delta v_{a,i}\,\frac{\partial N_a}{\partial x_j}$. Since the Cauchy stress is symmetric ($\sigma_{ij} = \sigma_{ji}$), the renamed second term becomes $\sigma_{ij}\,\delta v_{a,i}\,\frac{\partial N_a}{\partial x_j}$, which is identical to the first term. Therefore:
+\begin{equation}
+    \frac{1}{2}\left(\sigma_{ij}\,\delta v_{a,i}\,\frac{\partial N_a}{\partial x_j} + \sigma_{ij}\,\delta v_{a,j}\,\frac{\partial N_a}{\partial x_i}\right) = \sigma_{ij}\,\delta v_{a,i}\,\frac{\partial N_a}{\partial x_j}.
+\end{equation}
+
+Substituting back:
+\begin{equation}
+    \int_v \sigma_{ij}\,\delta d_{ij}\,dv = \sum_{a=1}^{n}\delta v_{a,i}\int_v \sigma_{ij}\,\frac{\partial N_a}{\partial x_j}\,dv.
+    \label{eq:int_vw_expanded}
+\end{equation}
+
+In this last step, the nodal virtual velocities $\delta v_{a,i}$ were pulled outside the integral because they are constants (they do not depend on spatial position --- they are fixed nodal values).
+
+%----------------------------------------------------------------------
+\subsection{Discretization of the External Virtual Work}
+%----------------------------------------------------------------------
+
+The external virtual work consists of body forces and surface tractions. Substituting the interpolated $\delta v_i = \sum_a N_a\,\delta v_{a,i}$:
+\begin{align}
+    \int_v f_i\,\delta v_i\,dv + \int_{\partial v} t_i\,\delta v_i\,da &= \int_v f_i\sum_{a=1}^{n} N_a\,\delta v_{a,i}\,dv + \int_{\partial v} t_i\sum_{a=1}^{n} N_a\,\delta v_{a,i}\,da \nonumber\\[6pt]
+    &= \sum_{a=1}^{n}\delta v_{a,i}\left(\int_v f_i\,N_a\,dv + \int_{\partial v} t_i\,N_a\,da\right).
+    \label{eq:ext_vw_expanded}
+\end{align}
+
+Again, the nodal virtual velocities $\delta v_{a,i}$ are pulled outside the integrals.
+
+%----------------------------------------------------------------------
+\subsection{The Residual Force Vector and Equilibrium}
+%----------------------------------------------------------------------
+
+Substituting~\eqref{eq:int_vw_expanded} and~\eqref{eq:ext_vw_expanded} into the virtual work equation~\eqref{eq:virtual_work}:
+\begin{equation}
+    \sum_{a=1}^{n}\delta v_{a,i}\left[\underbrace{\int_v \sigma_{ij}\,\frac{\partial N_a}{\partial x_j}\,dv}_{T_{a,i}} - \underbrace{\left(\int_v f_i\,N_a\,dv + \int_{\partial v} t_i\,N_a\,da\right)}_{f_{a,i}^{\text{ext}}}\right] = 0.
+    \label{eq:discr_eq}
+\end{equation}
+
+Since this equation must hold for \textit{all} admissible virtual velocities $\delta v_{a,i}$, and the $\delta v_{a,i}$ are arbitrary and independent, the expression in the square brackets must vanish for each node $a$ and each component $i$:
+\begin{equation}
+    \boxed{T_{a,i} = f_{a,i}^{\text{ext}}, \qquad a = 1, \ldots, n, \quad i = 1, 2, 3.}
+    \label{eq:nodal_equilibrium}
+\end{equation}
+
+Here we have defined:
+
+The \textbf{internal force} at node $a$ in direction $i$:
+\begin{equation}
+    T_{a,i} = \int_v \sigma_{ij}\,\frac{\partial N_a}{\partial x_j}\,dv.
+    \label{eq:T_a}
+\end{equation}
+
+The \textbf{external force} at node $a$ in direction $i$:
+\begin{equation}
+    f_{a,i}^{\text{ext}} = \int_v f_i\,N_a\,dv + \int_{\partial v} t_i\,N_a\,da.
+    \label{eq:f_ext}
+\end{equation}
+
+The equilibrium Equation~\eqref{eq:nodal_equilibrium} states that the internal force at each node must balance the external force --- this is the discrete analog of the continuous equation $\nabla \cdot \bm{\sigma} + \mathbf{f} = \mathbf{0}$, but now expressed at the nodal level.
+
+The \textbf{residual force vector} at node $a$ is defined as:
+\begin{equation}
+    R_{a,i} = T_{a,i} - f_{a,i}^{\text{ext}}.
+    \label{eq:residual}
+\end{equation}
+
+Equilibrium is achieved when $R_{a,i} = 0$ for all $a$ and $i$. For nonlinear problems, this system is solved iteratively using the Newton--Raphson method, which requires the tangent stiffness matrix derived in the next section.
+
+\begin{tcolorbox}[colback=cyan!3, colframe=cyan!60!black, title=\textbf{Physical meaning of $T_{a,i}$}, breakable]
+The internal force $T_{a,i} = \int_v \sigma_{ij}\,\frac{\partial N_a}{\partial x_j}\,dv$ has a clear physical interpretation. The Cauchy stress $\sigma_{ij}$ represents the internal force per unit area in the body. The shape function gradient $\frac{\partial N_a}{\partial x_j}$ acts as a ``weighting'' that distributes the stress to node $a$. The integral sums up all the contributions from the stress field over the element volume, weighted by the appropriate shape function gradient. Loosely speaking, $T_{a,i}$ is the share of the internal stress resultant that ``belongs'' to node $a$ in the $i$-th direction.
+\end{tcolorbox}
+
+%----------------------------------------------------------------------
+\subsection{Voigt Notation and the B-Matrix}
+%----------------------------------------------------------------------
+
+For computational implementation, the symmetric tensors $\bm{\sigma}$ and $\delta\mathbf{d}$ (or $\bm{\varepsilon}$) are stored as vectors using \textbf{Voigt notation}. In 3D, a symmetric $3 \times 3$ tensor with 6 independent components is stored as a 6-component vector. The conventions are:
+\begin{equation}
+    \hat{\bm{\sigma}} = 
+    \begin{bmatrix}
+        \sigma_{11} \\ \sigma_{22} \\ \sigma_{33} \\ \sigma_{12} \\ \sigma_{13} \\ \sigma_{23}
+    \end{bmatrix}, \qquad
+    \hat{\bm{\varepsilon}} = 
+    \begin{bmatrix}
+        \varepsilon_{11} \\ \varepsilon_{22} \\ \varepsilon_{33} \\ 2\varepsilon_{12} \\ 2\varepsilon_{13} \\ 2\varepsilon_{23}
+    \end{bmatrix}.
+    \label{eq:voigt}
+\end{equation}
+
+The factor of 2 on the off-diagonal strain components ensures that the double contraction $\sigma_{ij}\varepsilon_{ij}$ (which involves $\sigma_{12}\varepsilon_{12} + \sigma_{21}\varepsilon_{21} = 2\sigma_{12}\varepsilon_{12}$) is correctly reproduced by the ordinary dot product $\hat{\bm{\sigma}} \cdot \hat{\bm{\varepsilon}} = \hat{\bm{\sigma}}^T\hat{\bm{\varepsilon}}$.
+
+The relationship between the nodal displacement (or velocity) vector and the Voigt strain vector for node $a$ is expressed through the \textbf{strain--displacement matrix} $\mathbf{B}_a$. From Equation~\eqref{eq:9.10c}, the strain at any point is $\varepsilon_{ij} = \frac{1}{2}\sum_a(u_{a,i}\frac{\partial N_a}{\partial x_j} + u_{a,j}\frac{\partial N_a}{\partial x_i})$. In Voigt notation, this can be written as $\hat{\bm{\varepsilon}} = \sum_a \mathbf{B}_a\,\mathbf{u}_a$, where for a 3D problem:
+\begin{equation}
+    \mathbf{B}_a = 
+    \begin{bmatrix}
+        \frac{\partial N_a}{\partial x_1} & 0 & 0 \\[4pt]
+        0 & \frac{\partial N_a}{\partial x_2} & 0 \\[4pt]
+        0 & 0 & \frac{\partial N_a}{\partial x_3} \\[4pt]
+        \frac{\partial N_a}{\partial x_2} & \frac{\partial N_a}{\partial x_1} & 0 \\[4pt]
+        \frac{\partial N_a}{\partial x_3} & 0 & \frac{\partial N_a}{\partial x_1} \\[4pt]
+        0 & \frac{\partial N_a}{\partial x_3} & \frac{\partial N_a}{\partial x_2}
+    \end{bmatrix}, \qquad
+    \mathbf{u}_a = 
+    \begin{bmatrix} u_{a,1} \\ u_{a,2} \\ u_{a,3} \end{bmatrix}.
+    \label{eq:B_matrix}
+\end{equation}
+
+Let us verify this for the first row. The first entry of $\hat{\bm{\varepsilon}}$ is $\varepsilon_{11} = \sum_a u_{a,1}\frac{\partial N_a}{\partial x_1}$. The first row of $\mathbf{B}_a$ applied to $\mathbf{u}_a$ gives $\frac{\partial N_a}{\partial x_1}\,u_{a,1} + 0 \cdot u_{a,2} + 0 \cdot u_{a,3} = u_{a,1}\frac{\partial N_a}{\partial x_1}$, which matches. For the fourth row, the fourth entry of $\hat{\bm{\varepsilon}}$ is $2\varepsilon_{12} = \sum_a(u_{a,1}\frac{\partial N_a}{\partial x_2} + u_{a,2}\frac{\partial N_a}{\partial x_1})$. The fourth row of $\mathbf{B}_a$ gives $\frac{\partial N_a}{\partial x_2}\,u_{a,1} + \frac{\partial N_a}{\partial x_1}\,u_{a,2} + 0 \cdot u_{a,3}$, which also matches.
+
+Using the $\mathbf{B}$-matrix, the internal force vector at node $a$ (Equation~\eqref{eq:T_a}) can be written compactly in Voigt notation as:
+\begin{equation}
+    \mathbf{T}_a = \int_v \mathbf{B}_a^T\,\hat{\bm{\sigma}}\,dv.
+    \label{eq:T_voigt}
+\end{equation}
+
+To see why, consider the $i$-th component: $(\mathbf{B}_a^T\hat{\bm{\sigma}})_i = \sum_{\beta} (B_a)_{\beta i}\,\hat{\sigma}_\beta$. For $i = 1$: $(B_a)_{1,1}\sigma_{11} + (B_a)_{4,1}\sigma_{12} + (B_a)_{5,1}\sigma_{13} = \frac{\partial N_a}{\partial x_1}\sigma_{11} + \frac{\partial N_a}{\partial x_2}\sigma_{12} + \frac{\partial N_a}{\partial x_3}\sigma_{13} = \sigma_{1j}\frac{\partial N_a}{\partial x_j}$, which is indeed $T_{a,1}$ from Equation~\eqref{eq:T_a} (using symmetry $\sigma_{ij} = \sigma_{ji}$).
+
+\newpage
+%======================================================================
+\section{Discretization of the Linearized Equilibrium Equations (Section 9.4)}
+%======================================================================
+
+In this section, we discretize the linearized (Eulerian) internal virtual work equation derived in Chapter~8:
+\begin{equation}
+    D\delta W_{\text{int}}[\mathbf{u}] = \underbrace{\int_v \delta d_{ij}\,c_{ijkl}\,\varepsilon_{kl}\,dv}_{\text{constitutive term}} + \underbrace{\int_v \sigma_{ij}\,\frac{\partial u_k}{\partial x_i}\,\frac{\partial \delta v_k}{\partial x_j}\,dv}_{\text{initial stress (geometric) term}}.
+    \label{eq:8.15}
+\end{equation}
+
+The goal is to express this as a matrix equation of the form $D\delta W_{\text{int}}[\mathbf{u}] = \sum_{a,b}\delta\mathbf{v}_a^T\,\mathbf{K}_{ab}\,\mathbf{u}_b$, which upon assembly over all nodes defines the tangent stiffness matrix $\mathbf{K}$.
+
+%----------------------------------------------------------------------
+\subsection{Discretization of the Constitutive Stiffness Term}
+%----------------------------------------------------------------------
+
+The constitutive term is $\int_v \delta d_{ij}\,c_{ijkl}\,\varepsilon_{kl}\,dv$. We substitute the discretized forms of $\delta d_{ij}$ (Equation~\eqref{eq:9.10b}) and $\varepsilon_{kl}$ (Equation~\eqref{eq:9.10c}).
+
+However, by using the symmetry of $\bm{\sigma}$ and $\mathbf{c}$ as we did in Section~5 (the same trick that collapsed the $\frac{1}{2}$ factors), the double contraction $\delta d_{ij}\,c_{ijkl}\,\varepsilon_{kl}$ can be simplified. The key observation is that $c_{ijkl}$ has the minor symmetries $c_{ijkl} = c_{jikl} = c_{ijlk}$, so:
+\begin{equation}
+    \delta d_{ij}\,c_{ijkl}\,\varepsilon_{kl} = \left(\frac{\partial \delta v_i}{\partial x_j}\right)c_{ijkl}\left(\frac{\partial u_k}{\partial x_l}\right).
+\end{equation}
+
+Substituting the discretized velocity and displacement gradients from~\eqref{eq:grad_v} (and its displacement analog):
+\begin{align}
+    \frac{\partial \delta v_i}{\partial x_j} &= \sum_{a=1}^{n}\delta v_{a,i}\,\frac{\partial N_a}{\partial x_j}, \nonumber\\[4pt]
+    \frac{\partial u_k}{\partial x_l} &= \sum_{b=1}^{n}u_{b,k}\,\frac{\partial N_b}{\partial x_l}.
+\end{align}
+
+Substituting into the constitutive integral:
+\begin{align}
+    \int_v \delta d_{ij}\,c_{ijkl}\,\varepsilon_{kl}\,dv &= \int_v \left(\sum_{a}\delta v_{a,i}\,\frac{\partial N_a}{\partial x_j}\right)c_{ijkl}\left(\sum_{b}u_{b,k}\,\frac{\partial N_b}{\partial x_l}\right)dv \nonumber\\[6pt]
+    &= \sum_{a=1}^{n}\sum_{b=1}^{n}\delta v_{a,i}\underbrace{\left(\int_v \frac{\partial N_a}{\partial x_j}\,c_{ijkl}\,\frac{\partial N_b}{\partial x_l}\,dv\right)}_{(K^c_{ab})_{ik}}u_{b,k}.
+    \label{eq:constitutive_stiff}
+\end{align}
+
+The nodal virtual velocities $\delta v_{a,i}$ and nodal displacements $u_{b,k}$ are pulled outside the integral because they are constants. The quantity in parentheses is the $ik$-th component of the \textbf{constitutive tangent stiffness submatrix} linking nodes $a$ and $b$:
+\begin{equation}
+    \boxed{(K^c_{ab})_{ik} = \int_v \frac{\partial N_a}{\partial x_j}\,c_{ijkl}\,\frac{\partial N_b}{\partial x_l}\,dv.}
+    \label{eq:K_c}
+\end{equation}
+
+Let us spell out the index summation explicitly. The indices $j$ and $l$ are dummy (summed) indices, while $i$ and $k$ are the free indices:
+\begin{equation}
+    (K^c_{ab})_{ik} = \sum_{j=1}^{3}\sum_{l=1}^{3}\int_v \frac{\partial N_a}{\partial x_j}\,c_{ijkl}\,\frac{\partial N_b}{\partial x_l}\,dv.
+\end{equation}
+
+In Voigt notation, using the $\mathbf{B}$-matrices and the Voigt form of the elasticity tensor $\mathbf{D}$ (a $6 \times 6$ matrix), this becomes:
+\begin{equation}
+    \mathbf{K}^c_{ab} = \int_v \mathbf{B}_a^T\,\mathbf{D}\,\mathbf{B}_b\,dv.
+    \label{eq:K_c_voigt}
+\end{equation}
+
+This is the standard form encountered in every finite element textbook. The full constitutive tangent stiffness matrix is obtained by assembling the submatrices $\mathbf{K}^c_{ab}$ for all node pairs $(a, b)$.
+
+%----------------------------------------------------------------------
+\subsection{Discretization of the Geometric (Initial Stress) Stiffness Term}
+%----------------------------------------------------------------------
+
+The geometric stiffness term from Equation~\eqref{eq:8.15} is:
+\begin{equation}
+    \int_v \sigma_{ij}\,\frac{\partial u_k}{\partial x_i}\,\frac{\partial \delta v_k}{\partial x_j}\,dv.
+\end{equation}
+
+Substituting the discretized gradients:
+\begin{align}
+    \frac{\partial u_k}{\partial x_i} &= \sum_{b=1}^{n} u_{b,k}\,\frac{\partial N_b}{\partial x_i}, \nonumber\\[4pt]
+    \frac{\partial \delta v_k}{\partial x_j} &= \sum_{a=1}^{n} \delta v_{a,k}\,\frac{\partial N_a}{\partial x_j}.
+\end{align}
+
+Substituting:
+\begin{align}
+    &\int_v \sigma_{ij}\left(\sum_{b} u_{b,k}\,\frac{\partial N_b}{\partial x_i}\right)\left(\sum_{a}\delta v_{a,k}\,\frac{\partial N_a}{\partial x_j}\right)dv \nonumber\\[6pt]
+    &= \sum_{a=1}^{n}\sum_{b=1}^{n}\delta v_{a,k}\underbrace{\left(\int_v \frac{\partial N_a}{\partial x_j}\,\sigma_{ij}\,\frac{\partial N_b}{\partial x_i}\,dv\right)}_{\text{scalar}} u_{b,k}.
+    \label{eq:geom_stiff_step1}
+\end{align}
+
+Now we need to write this in the form $\sum_{a,b}\delta v_{a,m}\,(K^\sigma_{ab})_{mk}\,u_{b,k}$ to identify the stiffness submatrix. Looking at~\eqref{eq:geom_stiff_step1}, the free index on $\delta v_a$ and on $u_b$ is the \textit{same} index $k$. This means the stiffness submatrix is diagonal in the spatial indices: it has the form $(K^\sigma_{ab})_{mk} = \delta_{mk}\,\tilde{k}_{ab}$, where $\delta_{mk}$ is the Kronecker delta and:
+\begin{equation}
+    \tilde{k}_{ab} = \int_v \frac{\partial N_a}{\partial x_j}\,\sigma_{ij}\,\frac{\partial N_b}{\partial x_i}\,dv = \sum_{i=1}^{3}\sum_{j=1}^{3}\int_v \frac{\partial N_a}{\partial x_j}\,\sigma_{ij}\,\frac{\partial N_b}{\partial x_i}\,dv.
+    \label{eq:k_sigma_scalar}
+\end{equation}
+
+Hence, the geometric stiffness submatrix linking nodes $a$ and $b$ is:
+\begin{equation}
+    \boxed{(K^\sigma_{ab})_{mk} = \delta_{mk}\int_v \frac{\partial N_a}{\partial x_j}\,\sigma_{ij}\,\frac{\partial N_b}{\partial x_i}\,dv.}
+    \label{eq:K_sigma}
+\end{equation}
+
+The Kronecker delta $\delta_{mk}$ means that the geometric stiffness couples the \textit{same} spatial directions at nodes $a$ and $b$: it is a $3 \times 3$ matrix proportional to the identity (i.e., a scalar $\tilde{k}_{ab}$ times the $3 \times 3$ identity matrix). Let us verify this by tracing through the algebra more carefully.
+
+From~\eqref{eq:geom_stiff_step1}, the contribution to the linearized virtual work is $\sum_{a,b}\delta v_{a,k}\,\tilde{k}_{ab}\,u_{b,k}$. The index $k$ appears on both $\delta v_a$ and $u_b$, confirming that it is a summation index that contracts the same component of $\delta\mathbf{v}_a$ and $\mathbf{u}_b$. Writing this out as a matrix-vector product for a single pair $(a, b)$:
+\begin{equation}
+    \delta\mathbf{v}_a^T\,\mathbf{K}^\sigma_{ab}\,\mathbf{u}_b = \delta\mathbf{v}_a^T\,(\tilde{k}_{ab}\,\mathbf{I}_{3\times 3})\,\mathbf{u}_b = \tilde{k}_{ab}\,(\delta\mathbf{v}_a \cdot \mathbf{u}_b).
+\end{equation}
+
+This is the geometric stiffness: it depends on the existing stress state ($\sigma_{ij}$) and acts isotropically in the spatial directions (hence the identity matrix structure).
+
+%----------------------------------------------------------------------
+\subsection{The Complete Tangent Stiffness Matrix}
+%----------------------------------------------------------------------
+
+Combining the constitutive and geometric contributions, the total tangent stiffness submatrix linking nodes $a$ and $b$ is:
+\begin{equation}
+    \mathbf{K}_{ab} = \mathbf{K}^c_{ab} + \mathbf{K}^\sigma_{ab}.
+    \label{eq:K_total}
+\end{equation}
+
+In index notation:
+\begin{equation}
+    (K_{ab})_{ik} = \int_v \frac{\partial N_a}{\partial x_j}\,c_{ijkl}\,\frac{\partial N_b}{\partial x_l}\,dv + \delta_{ik}\int_v \frac{\partial N_a}{\partial x_j}\,\sigma_{ij}\,\frac{\partial N_b}{\partial x_i}\,dv.
+\end{equation}
+
+The linearized virtual work is then:
+\begin{equation}
+    D\delta W_{\text{int}}[\mathbf{u}] = \sum_{a=1}^{n}\sum_{b=1}^{n}\delta v_{a,i}\,(K_{ab})_{ik}\,u_{b,k}.
+    \label{eq:linearized_vw_discr}
+\end{equation}
+
+The Newton--Raphson iteration from Chapter~8, $\delta W + D\delta W[\mathbf{u}] = 0$, in discretized form becomes:
+\begin{equation}
+    \sum_{a=1}^{n}\delta v_{a,i}\left[R_{a,i} + \sum_{b=1}^{n}(K_{ab})_{ik}\,u_{b,k}\right] = 0.
+\end{equation}
+
+Since this must hold for all $\delta v_{a,i}$, the term in brackets must vanish:
+\begin{equation}
+    \boxed{\sum_{b=1}^{n}(K_{ab})_{ik}\,u_{b,k} = -R_{a,i}, \qquad a = 1, \ldots, n, \quad i = 1, 2, 3.}
+    \label{eq:NR_system}
+\end{equation}
+
+This is a linear system of equations $\mathbf{K}\mathbf{u} = -\mathbf{R}$ where $\mathbf{K}$ is the assembled global tangent stiffness matrix, $\mathbf{u}$ is the (unknown) incremental displacement vector, and $\mathbf{R}$ is the (known) residual force vector from the current iteration. Solving this system gives the displacement increment $\mathbf{u}$, which updates the nodal positions: $\mathbf{x}^{(k+1)} = \mathbf{x}^{(k)} + \mathbf{u}$. The process repeats until $\|\mathbf{R}\|$ is sufficiently small (i.e., equilibrium is achieved to within a prescribed tolerance).
+
+\begin{tcolorbox}[colback=yellow!3, colframe=yellow!60!black, title=\textbf{Summary: from continuum to computer}, breakable]
+The chain of operations that leads from the continuous equilibrium equations to a computable numerical scheme is now complete. The continuum body is divided into elements, and within each element, the geometry, displacement, and velocity are interpolated using shape functions and nodal values (Section~9.2). Substituting these interpolations into the virtual work equation produces the discrete residual force vector $\mathbf{R}$ (Section~9.3). Substituting into the linearized virtual work equation produces the tangent stiffness matrix $\mathbf{K}$ (Section~9.4). The Newton--Raphson iteration $\mathbf{K}\mathbf{u} = -\mathbf{R}$ is then solved repeatedly until convergence.
+
+The two contributions to the stiffness matrix have distinct physical origins. The constitutive stiffness $\mathbf{K}^c$ (Equation~\eqref{eq:K_c}) represents the resistance to deformation due to material elasticity: it depends on the spatial elasticity tensor $\mathbf{c}$. The geometric stiffness $\mathbf{K}^\sigma$ (Equation~\eqref{eq:K_sigma}) represents the effect of existing stress on the stability of the configuration: it depends on the current Cauchy stress $\bm{\sigma}$ and is essential for capturing buckling and other geometric nonlinearities.
+\end{tcolorbox}
+
+\newpage
+%======================================================================
+\section{Mean Dilatation Method for Incompressibility (Section 9.5)}
+%======================================================================
+
+The formulation developed in Sections~9.2--9.4 is completely general and applies to any hyperelastic material model. However, when the material is \textbf{nearly incompressible} (Poisson's ratio $\nu \to 0.5$, or equivalently the bulk modulus $\kappa \to \infty$), the standard displacement-based finite element formulation suffers from a severe numerical pathology known as \textbf{volumetric locking}. In this section, we explain why locking occurs and derive the \textbf{mean dilatation method} --- a simple but effective remedy.
+
+%----------------------------------------------------------------------
+\subsection{The Problem: Volumetric Locking}
+%----------------------------------------------------------------------
+
+Recall from Chapter~6 that for nearly incompressible materials, the strain energy function is typically split into a \textbf{volumetric} part $U(J)$ and a \textbf{deviatoric (isochoric)} part $\hat{\Psi}(\bar{\mathbf{b}})$, where $J = \det\mathbf{F}$ is the volume ratio and $\bar{\mathbf{b}} = J^{-2/3}\mathbf{b}$ is the volume-preserving left Cauchy--Green tensor. The Cauchy stress then decomposes as:
+\begin{equation}
+    \sigma_{ij} = \sigma'_{ij} + p\,\delta_{ij}
+    \label{eq:stress_split}
+\end{equation}
+where $\sigma'_{ij}$ is the deviatoric stress (traceless: $\sigma'_{kk} = 0$) and $p = \frac{1}{3}\sigma_{kk}$ is the hydrostatic pressure, related to the volumetric part of the energy by $p = \frac{1}{J}\frac{dU}{dJ}$.
+
+For a truly incompressible material, the constraint $J = 1$ must hold at every point in the body (not just on average, but \textit{pointwise}). In index notation, this constraint is:
+\begin{equation}
+    J = \det(F_{iJ}) = 1 \quad \text{at every point } \mathbf{X} \text{ in the element.}
+    \label{eq:incompressibility}
+\end{equation}
+
+Now consider a single linear triangular element in 2D. We showed in Section~4 (Example~9.1) that the deformation gradient $F_{iJ}$ is \textbf{constant} within such an element, because the shape function derivatives are constant. Consequently, $J = \det\mathbf{F}$ is also constant within the element, and the constraint $J = 1$ imposes \textbf{one equation per element}.
+
+However, in an assembly of linear triangles, the number of elements typically exceeds the number of free nodal degrees of freedom (especially as the mesh is refined). This means there are \textbf{more constraints than unknowns}, and the system becomes \textit{over-constrained}. The excess constraints restrict the space of admissible deformations so severely that the element ``locks'' --- it can barely deform at all, even when the applied loads are large. The computed displacements are far too small, and the solution is physically meaningless. This phenomenon is called \textbf{volumetric locking}.
+
+\begin{tcolorbox}[colback=cyan!3, colframe=cyan!60!black, title=\textbf{Intuitive analogy for locking}, breakable]
+Imagine trying to inflate a balloon made of an inextensible (incompressible) material, but the balloon's surface is modeled by rigid flat panels (the elements). Each panel tries to maintain its area exactly. With enough panels, the constraint ``every panel must keep its area constant'' is so restrictive that the balloon cannot inflate at all --- it locks. The cure is to relax the area constraint: instead of requiring each panel to individually preserve area, require only that the \textit{total} area is preserved. This is the essence of the mean dilatation method.
+\end{tcolorbox}
+
+%----------------------------------------------------------------------
+\subsection{The Cure: Mean Dilatation}
+%----------------------------------------------------------------------
+
+The mean dilatation method was introduced by Nagtegaal, Parks, and Rice (1974) and is based on a simple idea: instead of evaluating the volume ratio $J$ pointwise within each element, replace it by a \textbf{single averaged (mean) value} $\bar{J}$ over the element. This replaces the many pointwise constraints by a single constraint per element, dramatically reducing the number of volumetric constraints and eliminating locking.
+
+Let $V_e$ denote the reference volume of element $e$ and $v_e$ its current volume. The \textbf{mean dilatation} is defined as the ratio of the current element volume to the reference element volume:
+\begin{equation}
+    \bar{J} = \frac{v_e}{V_e} = \frac{1}{V_e}\int_{V_e} J\,dV.
+    \label{eq:Jbar_def}
+\end{equation}
+
+Let us write this in index notation. Since $J = \det(F_{iJ})$ and $dv = J\,dV$ (volume map), the current volume is:
+\begin{equation}
+    v_e = \int_{V_e} J\,dV = \int_{V_e} \det(F_{iJ})\,dV.
+    \label{eq:v_e}
+\end{equation}
+
+For a linear triangle in 2D with constant $F_{iJ}$ (and hence constant $J$), the integral is trivially $v_e = J \cdot V_e$, so $\bar{J} = J$. In this special case, the mean dilatation does not differ from the pointwise value. The method becomes meaningful for higher-order elements or when multiple elements share nodes (the global assembly introduces variation in $J$ across the mesh).
+
+The key modification is that wherever the volumetric part of the constitutive law uses $J$ (for the pressure $p$ and the volumetric part of the elasticity tensor), we \textbf{replace $J$ by $\bar{J}$}. The deviatoric part of the constitutive law still uses the pointwise kinematics. This selective treatment is called a \textbf{$\bar{F}$ (F-bar) method} or \textbf{mean dilatation method}.
+
+Concretely, the \textbf{modified deformation gradient} $\bar{\mathbf{F}}$ is defined as:
+\begin{equation}
+    \bar{F}_{iJ} = \left(\frac{\bar{J}}{J}\right)^{1/3}F_{iJ}.
+    \label{eq:Fbar}
+\end{equation}
+
+Let us verify that $\det\bar{\mathbf{F}} = \bar{J}$. In index notation, for a $3 \times 3$ matrix, $\det(\alpha\,A_{iJ}) = \alpha^3\det(A_{iJ})$ (a standard property: scaling every row by $\alpha$ multiplies the determinant by $\alpha^3$). Therefore:
+\begin{align}
+    \det(\bar{F}_{iJ}) &= \det\!\left[\left(\frac{\bar{J}}{J}\right)^{1/3}F_{iJ}\right] \nonumber\\[6pt]
+    &= \left(\frac{\bar{J}}{J}\right)^{3 \cdot 1/3}\det(F_{iJ}) \nonumber\\[6pt]
+    &= \frac{\bar{J}}{J}\cdot J \nonumber\\[6pt]
+    &= \bar{J}.
+    \label{eq:Fbar_det_proof}
+\end{align}
+
+In two dimensions, the exponent $1/3$ is replaced by $1/2$, because $\det(\alpha\,A_{iJ}) = \alpha^2\det(A_{iJ})$ for a $2 \times 2$ matrix:
+\begin{equation}
+    \bar{F}_{iJ} = \left(\frac{\bar{J}}{J}\right)^{1/2}F_{iJ} \quad (\text{2D}).
+    \label{eq:Fbar_2D}
+\end{equation}
+
+Verification: $\det(\bar{F}_{iJ}) = (\bar{J}/J)^{2 \cdot 1/2}\det(F_{iJ}) = (\bar{J}/J) \cdot J = \bar{J}$.
+
+The idea is now clear: $\bar{\mathbf{F}}$ has the \textit{same} shape (deviatoric content) as $\mathbf{F}$ but its volumetric part (the determinant) has been replaced by the mean dilatation $\bar{J}$. When we feed $\bar{\mathbf{F}}$ into the constitutive law, the volumetric response is based on the element-averaged volume change $\bar{J}$ rather than the pointwise $J$, thereby relaxing the volumetric constraint and eliminating locking.
+
+%----------------------------------------------------------------------
+\subsection{Modified Stress and Tangent Modulus}
+%----------------------------------------------------------------------
+
+Once the modified deformation gradient $\bar{F}_{iJ}$ is defined, all subsequent kinematic and constitutive quantities are computed from $\bar{\mathbf{F}}$ instead of $\mathbf{F}$. Specifically:
+
+The \textbf{modified left Cauchy--Green tensor}:
+\begin{equation}
+    \bar{b}_{ij} = \sum_{K=1}^{3} \bar{F}_{iK}\,\bar{F}_{jK} = \left(\frac{\bar{J}}{J}\right)^{2/3}b_{ij}.
+    \label{eq:bbar}
+\end{equation}
+
+The second equality follows by substituting $\bar{F}_{iK} = (\bar{J}/J)^{1/3}F_{iK}$ and using $b_{ij} = \sum_K F_{iK}F_{jK}$:
+\begin{align}
+    \bar{b}_{ij} &= \sum_{K}\left(\frac{\bar{J}}{J}\right)^{1/3}F_{iK}\left(\frac{\bar{J}}{J}\right)^{1/3}F_{jK} = \left(\frac{\bar{J}}{J}\right)^{2/3}\sum_K F_{iK}F_{jK} = \left(\frac{\bar{J}}{J}\right)^{2/3}b_{ij}.
+\end{align}
+
+The \textbf{modified Cauchy stress} $\bar{\sigma}_{ij}$ is obtained by evaluating the constitutive law with $\bar{\mathbf{F}}$ (equivalently, with $\bar{J}$ and $\bar{\mathbf{b}}$). For the volumetric--deviatoric split:
+\begin{equation}
+    \bar{\sigma}_{ij} = \bar{\sigma}'_{ij} + \bar{p}\,\delta_{ij}
+    \label{eq:sigma_bar}
+\end{equation}
+where the deviatoric stress $\bar{\sigma}'_{ij}$ is computed from $\bar{\mathbf{b}}$ using the deviatoric constitutive law, and the mean pressure $\bar{p}$ is computed from the mean dilatation:
+\begin{equation}
+    \bar{p} = \frac{1}{\bar{J}}\frac{dU}{dJ}\bigg|_{J = \bar{J}}.
+    \label{eq:pbar}
+\end{equation}
+
+The important point is that $\bar{p}$ is \textbf{constant} over the element (because $\bar{J}$ is constant over the element), while $\bar{\sigma}'_{ij}$ may still vary spatially if higher-order elements are used.
+
+Similarly, the \textbf{modified spatial elasticity tensor} $\bar{c}_{ijkl}$ is obtained by evaluating the tangent modulus with $\bar{\mathbf{F}}$. The volumetric component of the elasticity tensor uses $\bar{J}$ and hence is constant over the element. The deviatoric component uses $\bar{\mathbf{b}}$ (which may vary).
+
+%----------------------------------------------------------------------
+\subsection{Implementation of the Mean Dilatation Method (Section 9.5.1)}
+%----------------------------------------------------------------------
+
+The implementation of the mean dilatation method in a finite element code is straightforward and requires only minor modifications to the standard element routine. At the element level, the procedure is as follows.
+
+\textbf{Step~1: Compute $J$ and $\bar{J}$.}
+
+At each Gauss point $g$ within element $e$, compute the standard deformation gradient $F_{iJ}^{(g)}$ using Equation~\eqref{eq:9.5} and its determinant $J^{(g)} = \det(F_{iJ}^{(g)})$. Then compute the element mean dilatation as the volume-weighted average:
+\begin{equation}
+    \bar{J} = \frac{1}{V_e}\sum_{g=1}^{n_g} J^{(g)}\,w_g\,|\det(j_0^{(g)})|
+    \label{eq:Jbar_gauss}
+\end{equation}
+where $n_g$ is the number of Gauss points, $w_g$ is the Gauss weight, and $|\det(j_0^{(g)})|$ is the absolute value of the determinant of the reference Jacobian at Gauss point $g$. The denominator $V_e$ is:
+\begin{equation}
+    V_e = \sum_{g=1}^{n_g} w_g\,|\det(j_0^{(g)})|.
+    \label{eq:Ve_gauss}
+\end{equation}
+
+\textbf{Step~2: Compute the modified deformation gradient $\bar{F}_{iJ}$.}
+
+At each Gauss point, replace the deformation gradient by the modified one:
+\begin{equation}
+    \bar{F}_{iJ}^{(g)} = \left(\frac{\bar{J}}{J^{(g)}}\right)^{1/3}F_{iJ}^{(g)} \quad (\text{3D}), \qquad
+    \bar{F}_{iJ}^{(g)} = \left(\frac{\bar{J}}{J^{(g)}}\right)^{1/2}F_{iJ}^{(g)} \quad (\text{2D}).
+    \label{eq:Fbar_gauss}
+\end{equation}
+
+Note that $\bar{J}$ is the \textit{same} for all Gauss points in the element (it is an element-level quantity), while $J^{(g)}$ varies from point to point.
+
+\textbf{Step~3: Evaluate the constitutive law with $\bar{\mathbf{F}}$.}
+
+Pass $\bar{F}_{iJ}^{(g)}$ (instead of $F_{iJ}^{(g)}$) to the material subroutine. The subroutine computes $\bar{\sigma}_{ij}^{(g)}$ and $\bar{c}_{ijkl}^{(g)}$ as if $\bar{\mathbf{F}}$ were the actual deformation gradient. No special modification of the constitutive law itself is needed --- only its \textit{input} changes.
+
+\textbf{Step~4: Compute the internal force and tangent stiffness.}
+
+Using the modified stress $\bar{\sigma}_{ij}^{(g)}$ and modulus $\bar{c}_{ijkl}^{(g)}$, compute the element internal force vector $T_{a,i}$ and tangent stiffness matrix $(K_{ab})_{ik}$ using exactly the same formulas derived in Sections~5 and~6 (Equations~\eqref{eq:T_a}, \eqref{eq:K_c}, \eqref{eq:K_sigma}), but with $\bar{\sigma}$ and $\bar{c}$ replacing $\sigma$ and $c$.
+
+In index notation, the internal force becomes:
+\begin{equation}
+    T_{a,i} = \int_v \bar{\sigma}_{ij}\,\frac{\partial N_a}{\partial x_j}\,dv
+    \label{eq:T_bar}
+\end{equation}
+and the constitutive tangent stiffness becomes:
+\begin{equation}
+    (K^c_{ab})_{ik} = \int_v \frac{\partial N_a}{\partial x_j}\,\bar{c}_{ijkl}\,\frac{\partial N_b}{\partial x_l}\,dv.
+    \label{eq:Kc_bar}
+\end{equation}
+
+The geometric stiffness is:
+\begin{equation}
+    (K^\sigma_{ab})_{mk} = \delta_{mk}\int_v \frac{\partial N_a}{\partial x_j}\,\bar{\sigma}_{ij}\,\frac{\partial N_b}{\partial x_i}\,dv.
+    \label{eq:Ksig_bar}
+\end{equation}
+
+\begin{tcolorbox}[colback=cyan!3, colframe=cyan!60!black, title=\textbf{Why does the mean dilatation method work?}, breakable]
+The root cause of locking is too many volumetric constraints relative to the available degrees of freedom. The standard formulation imposes $J = 1$ (or more generally, evaluates the volumetric energy) at every Gauss point, where each Gauss point contributes one scalar constraint. For a mesh of linear triangles in 2D, the number of Gauss points (one per element, since $J$ is constant) is roughly twice the number of nodes, leading to over-constraint.
+
+The mean dilatation method reduces the volumetric constraints to \textbf{one per element} (the single scalar $\bar{J}$), which is a much smaller number. The deviatoric constraints remain unchanged (they are well-behaved). This rebalances the constraint count and allows the mesh to deform freely in the incompressible limit.
+
+From a variational perspective, the mean dilatation method can be derived rigorously as a \textbf{Hu--Washizu} three-field variational principle, in which the pressure $p$, the dilatation $\theta$, and the displacement $\mathbf{u}$ are treated as independent fields, and the pressure and dilatation are assumed constant within each element. The Hu--Washizu framework provides a rigorous mathematical justification and shows that the method is stable and convergent under appropriate conditions.
+\end{tcolorbox}
+
+%----------------------------------------------------------------------
+\subsection{Additional Tangent Stiffness Contribution from $\bar{J}$}
+%----------------------------------------------------------------------
+
+When the mean dilatation method is used, the tangent stiffness matrix acquires an \textbf{additional contribution} that arises because $\bar{J}$ depends on the nodal positions $x_{a,i}$ of \textit{all} nodes in the element. When we linearize the equilibrium equations with respect to the nodal positions, this dependence produces an extra term.
+
+To see why, recall that the modified pressure $\bar{p}$ depends on $\bar{J}$ (Equation~\eqref{eq:pbar}), and $\bar{J} = v_e / V_e$. The current volume $v_e = \int_{V_e}J\,dV$ depends on the deformation gradient at every point, which in turn depends on all the nodal positions. When we take the directional derivative $D T_{a,i}[\mathbf{u}]$, the chain of dependence $T_{a,i} \to \bar{p} \to \bar{J} \to J \to x_{b,k}$ produces an extra coupling between different Gauss points within the same element.
+
+In the standard formulation (without mean dilatation), the stress at each Gauss point depends only on the deformation gradient at that point, and the element stiffness is simply the sum of the individual Gauss point contributions. With the mean dilatation method, the element-level averaging introduces coupling between Gauss points, leading to the additional stiffness contribution.
+
+The directional derivative of $\bar{J}$ with respect to an incremental displacement $\mathbf{u}$ is:
+\begin{equation}
+    D\bar{J}[\mathbf{u}] = \frac{1}{V_e}\int_{V_e} DJ[\mathbf{u}]\,dV.
+    \label{eq:DJbar}
+\end{equation}
+
+From Section~4.11.3 of the textbook, the directional derivative of $J$ is:
+\begin{equation}
+    DJ[\mathbf{u}] = J\,\frac{\partial u_k}{\partial x_k}.
+    \label{eq:DJ}
+\end{equation}
+
+Let us prove this in index notation. Start from $J = \det(F_{iJ})$. Using the standard result for the derivative of a determinant (proved in Chapter~2), $\frac{\partial(\det A)}{\partial A_{iJ}} = (\det A)(A^{-1})_{Ji}$, we have:
+\begin{align}
+    DJ[\mathbf{u}] &= \frac{\partial(\det\mathbf{F})}{\partial F_{iJ}}\,DF_{iJ}[\mathbf{u}] \nonumber\\[6pt]
+    &= J\,(F^{-1})_{Ji}\,\frac{\partial u_i}{\partial X_J} \nonumber\\[6pt]
+    &= J\,(F^{-1})_{Ji}\,\frac{\partial u_i}{\partial x_k}\,F_{kJ} \nonumber\\[6pt]
+    &= J\,\frac{\partial u_i}{\partial x_k}\,\underbrace{F_{kJ}(F^{-1})_{Ji}}_{= \delta_{ki}} \nonumber\\[6pt]
+    &= J\,\frac{\partial u_k}{\partial x_k}.
+    \label{eq:DJ_proof}
+\end{align}
+
+In the third line, we used the chain rule $\frac{\partial u_i}{\partial X_J} = \frac{\partial u_i}{\partial x_k}F_{kJ}$. In the fourth line, we rearranged the products (all indices are dummy or free in a consistent way). In the fifth line, the Kronecker delta replaced $i$ by $k$.
+
+Substituting~\eqref{eq:DJ} into~\eqref{eq:DJbar}:
+\begin{equation}
+    D\bar{J}[\mathbf{u}] = \frac{1}{V_e}\int_{V_e} J\,\frac{\partial u_k}{\partial x_k}\,dV = \frac{1}{V_e}\int_{v_e}\frac{\partial u_k}{\partial x_k}\,dv
+    \label{eq:DJbar_final}
+\end{equation}
+where we used $J\,dV = dv$ in the last step.
+
+Now substitute the discretized displacement gradient $\frac{\partial u_k}{\partial x_k} = \sum_b u_{b,k}\frac{\partial N_b}{\partial x_k}$:
+\begin{equation}
+    D\bar{J}[\mathbf{u}] = \frac{1}{V_e}\sum_{b=1}^{n}u_{b,k}\int_{v_e}\frac{\partial N_b}{\partial x_k}\,dv.
+    \label{eq:DJbar_discr}
+\end{equation}
+
+This dependence of $\bar{J}$ on all nodal displacements (through the integral $\int_{v_e}\frac{\partial N_b}{\partial x_k}\,dv$) generates the additional volumetric stiffness term. The full derivation of this additional stiffness contribution involves the linearization of the modified constitutive law $\bar{\sigma}_{ij}(\bar{J})$ with respect to $\bar{J}$ and leads to a rank-one-type correction to the element stiffness matrix. The details are somewhat involved but follow the same differentiation-and-substitution strategy used throughout this chapter.
+
+The resulting additional stiffness contribution has a characteristic structure: it involves the dyadic product of two vectors, each containing the integrated shape function divergences $\int_{v_e}\frac{\partial N_a}{\partial x_i}\,dv$. This ``outer product'' structure is a direct consequence of the element-level averaging that defines $\bar{J}$.
+
+\newpage
+%======================================================================
+\section*{Summary of Key Results}
+\addcontentsline{toc}{section}{Summary of Key Results}
+%======================================================================
+
+\begin{tcolorbox}[colback=blue!5, colframe=blue!75!black, title=\textbf{Summary: Discretization and Solution (Chapter 9, Sections 9.1--9.5)}, breakable]
+
+\textbf{1. Isoparametric interpolation (Eqs.~9.1--9.4):}
+\begin{align}
+    X_I &= \sum_{a=1}^{n} N_a(\bm{\xi})\,X_{a,I}, &\qquad x_i &= \sum_{a=1}^{n} N_a(\bm{\xi})\,x_{a,i}, \\
+    v_i &= \sum_{a=1}^{n} N_a\,v_{a,i}, &\qquad u_i &= \sum_{a=1}^{n} N_a\,u_{a,i}.
+\end{align}
+
+\textbf{2. Deformation gradient (Eq.~9.5):}
+\begin{equation}
+    F_{iJ} = \sum_{a=1}^{n} x_{a,i}\,\frac{\partial N_a}{\partial X_J}.
+\end{equation}
+
+\textbf{3. Shape function derivative transformation (Eqs.~9.6, 9.11):}
+\begin{equation}
+    \frac{\partial N_a}{\partial X_K} = \sum_{\alpha}(j_0^{-1})_{\alpha K}\,\frac{\partial N_a}{\partial \xi_\alpha}, \qquad
+    \frac{\partial N_a}{\partial x_k} = \sum_{\alpha}(j^{-1})_{\alpha k}\,\frac{\partial N_a}{\partial \xi_\alpha}.
+\end{equation}
+
+\textbf{4. Jacobian matrices (Eqs.~9.6b, 9.11b):}
+\begin{equation}
+    \frac{\partial X_I}{\partial \xi_\alpha} = \sum_{a} X_{a,I}\,\frac{\partial N_a}{\partial \xi_\alpha}, \qquad
+    \frac{\partial x_i}{\partial \xi_\alpha} = \sum_{a} x_{a,i}\,\frac{\partial N_a}{\partial \xi_\alpha}.
+\end{equation}
+
+\textbf{5. Strain measures (Eqs.~9.9--9.10):}
+\begin{align}
+    C_{IJ} &= \sum_{a}\sum_{b}(\mathbf{x}_a \cdot \mathbf{x}_b)\,\frac{\partial N_a}{\partial X_I}\frac{\partial N_b}{\partial X_J}, &\qquad
+    b_{ij} &= \sum_{a}\sum_{b}(\nabla_0 N_a \cdot \nabla_0 N_b)\,x_{a,i}\,x_{b,j}, \\
+    d_{ij} &= \frac{1}{2}\sum_a\!\left(v_{a,i}\frac{\partial N_a}{\partial x_j} + v_{a,j}\frac{\partial N_a}{\partial x_i}\right), &\qquad
+    \varepsilon_{ij} &= \frac{1}{2}\sum_a\!\left(u_{a,i}\frac{\partial N_a}{\partial x_j} + u_{a,j}\frac{\partial N_a}{\partial x_i}\right).
+\end{align}
+
+\textbf{6. Nodal equilibrium (Eq.~9.3):}
+\begin{equation}
+    T_{a,i} = \int_v \sigma_{ij}\,\frac{\partial N_a}{\partial x_j}\,dv = f_{a,i}^{\text{ext}}.
+\end{equation}
+
+\textbf{7. Tangent stiffness (Eq.~9.4):}
+\begin{align}
+    (K^c_{ab})_{ik} &= \int_v \frac{\partial N_a}{\partial x_j}\,c_{ijkl}\,\frac{\partial N_b}{\partial x_l}\,dv, \\
+    (K^\sigma_{ab})_{mk} &= \delta_{mk}\int_v \frac{\partial N_a}{\partial x_j}\,\sigma_{ij}\,\frac{\partial N_b}{\partial x_i}\,dv.
+\end{align}
+
+\textbf{8. Newton--Raphson:} $\mathbf{K}\mathbf{u} = -\mathbf{R}$.
+
+\textbf{9. Mean dilatation method (Eq.~9.5):}
+\begin{align}
+    \bar{J} &= \frac{1}{V_e}\int_{V_e}J\,dV, &\qquad
+    \bar{F}_{iJ} &= \left(\frac{\bar{J}}{J}\right)^{1/3}F_{iJ} \;\text{(3D)}, \\
+    DJ[\mathbf{u}] &= J\,\frac{\partial u_k}{\partial x_k}, &\qquad
+    D\bar{J}[\mathbf{u}] &= \frac{1}{V_e}\int_{v_e}\frac{\partial u_k}{\partial x_k}\,dv.
+\end{align}
+
+\end{tcolorbox}
+
+\end{document}

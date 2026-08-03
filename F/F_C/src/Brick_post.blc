@@ -1,0 +1,17 @@
+       integer maxel
+       parameter(maxel=250000)
+
+c      Brick_stress:full Cauchy stress 
+c      Brick_sdev:deviatoric stress
+c      Brick_press:element pressure
+c      Brick_jbar:element mean dilatation ratio
+
+
+       real*8 Brick_stress(maxel,8,6)
+       real*8 Brick_sdev(maxel,8,6)
+       real*8 Brick_press(maxel)
+       real*8 Brick_jbar(maxel)
+       integer nbel
+
+       COMMON/Brick_post/Brick_stress, Brick_sdev,
+     1                   Brick_press, Brick_jbar, nbel

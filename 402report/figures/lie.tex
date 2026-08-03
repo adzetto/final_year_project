@@ -1,0 +1,38 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{figure-common.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round,>=Latex,
+  every node/.style={font=\small}]
+\path[use as bounding box] (1.75,0.18) rectangle (12.35,5.78);
+
+% Material side must remain on the left; spatial side on the right.
+\RefBlob{(3.35,3.00)}{1.02}
+\node[lab] at (3.35,4.22) {$\Omega_0$};
+\node[lab,align=center] (E) at (3.35,3.42) {$\bm E$};
+\node[lab,align=center] (Edot) at (3.35,2.32) {$\dot{\bm E}$};
+\draw[thinarr] (E) -- node[right=2pt,lab] {$\dfrac{d}{dt}$} (Edot);
+\node at (3.35,1.05) {material side};
+
+\CurBlob[rotate=9]{(10.65,3.00)}{1.02}
+\node[lab] at (10.65,4.22) {$\Omega_t$};
+\node[lab,align=center] (e) at (10.65,3.42) {$\bm e$};
+\node[lab,align=center] (d) at (10.65,2.32) {$\mathcal{L}_{\bphi}[\bm e]=\bm d$};
+\node at (10.65,1.05) {spatial side};
+
+% Pull-back and push-forward loop.
+\draw[maparrow]
+  (9.25,4.62) .. controls (7.60,5.45) and (6.35,5.45) .. (4.75,4.62)
+  node[pos=0.50,above=4pt,lab] {pull-back $\bphi^{*}$};
+\draw[maparrow]
+  (4.75,1.38) .. controls (6.35,0.55) and (7.60,0.55) .. (9.25,1.38)
+  node[pos=0.50,below=4pt,lab] {push-forward $\bphi_{*}$};
+\draw[dasharr]
+  (e) -- node[right=2pt,lab] {$\mathcal{L}_{\bphi}$} (d);
+
+% Operator labels are kept off the long arrows, avoiding the cramped centre.
+\node[lab] at (6.95,4.18) {$\bF^T(\cdot)\bF$};
+\node[lab] at (6.95,1.82) {$\bF^{-T}(\cdot)\bF^{-1}$};
+
+\end{tikzpicture}
+\end{document}

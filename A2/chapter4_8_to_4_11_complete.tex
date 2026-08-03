@@ -1,0 +1,353 @@
+\documentclass[12pt,a4paper]{article}
+
+% ========== PACKAGES ==========
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+
+% ========== PAGE SETUP ==========
+\geometry{margin=2.5cm}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textit{Nonlinear Continuum Mechanics}}
+\fancyhead[R]{\textit{Chapter 4.8 - 4.11}}
+\fancyfoot[C]{\thepage}
+
+% ========== CUSTOM COMMANDS ==========
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\tens}[1]{\bm{#1}}
+\newcommand{\Fhat}{\hat{\tens{F}}}
+\newcommand{\Chat}{\hat{\tens{C}}}
+\newcommand{\bhat}{\hat{\tens{b}}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\divergence}{\text{div}}
+\newcommand{\grad}{\nabla}
+
+% ========== TCOLORBOX STYLES ==========
+\tcbuselibrary{skins,breakable}
+\newtcolorbox{teorembox}[1][]{colback=blue!5!white,colframe=blue!75!black,fonttitle=\bfseries,title=#1,breakable}
+\newtcolorbox{ispatbox}[1][]{colback=green!5!white,colframe=green!50!black,fonttitle=\bfseries,title=#1,breakable}
+\newtcolorbox{ornekbox}[1][]{colback=orange!5!white,colframe=orange!75!black,fonttitle=\bfseries,title=#1,breakable}
+
+% ========== DOCUMENT ==========
+\begin{document}
+
+\begin{center}
+    \LARGE\textbf{Kinematik: Bolum 4.8 - 4.11}\\[0.5em]
+    \large\textit{Distorsiyonel Ayrisim, Hacim/Alan Degisimi ve Linearizasyon}\\[1em]
+    \normalsize Bonet \& Wood, Nonlinear Continuum Mechanics (2nd Ed.)\\[0.5em]
+    \today
+\end{center}
+
+\vspace{0.5cm}
+\tableofcontents
+\newpage
+
+%=======================================================================
+\section{Bolum 4.8: Distorsiyonel Bilesen}
+%=======================================================================
+
+\begin{teorembox}[Carpimsal Ayrisim]
+\begin{equation}
+    \tens{F} = J^{1/3} \Fhat \quad \Longleftrightarrow \quad \Fhat = J^{-1/3} \tens{F}
+\end{equation}
+\begin{equation}
+    \hat{F}_{iJ} = J^{-1/3} F_{iJ} \quad \text{(Indis notasyonu)}
+\end{equation}
+\end{teorembox}
+
+\subsection{Ispat: det(Fhat) = 1}
+
+Determinant tanimi (Levi-Civita sembolu ile):
+\begin{equation}
+    \det(\tens{A}) = \varepsilon_{ijk} A_{1i} A_{2j} A_{3k}
+\end{equation}
+
+$\Fhat$ icin:
+\begin{align}
+    \det(\Fhat) &= \varepsilon_{pqr} \hat{F}_{1p} \hat{F}_{2q} \hat{F}_{3r} \\
+    &= \varepsilon_{pqr} (J^{-1/3} F_{1p})(J^{-1/3} F_{2q})(J^{-1/3} F_{3r}) \\
+    &= (J^{-1/3})^3 \underbrace{\varepsilon_{pqr} F_{1p} F_{2q} F_{3r}}_{\det(\tens{F}) = J} \\
+    &= J^{-1} \cdot J = \boxed{1}
+\end{align}
+
+\subsection{Iliskili Tensorler}
+
+\begin{align}
+    \Chat &= \Fhat^T \Fhat = J^{-2/3} \tens{C} \quad \Rightarrow \quad \hat{C}_{IJ} = J^{-2/3} C_{IJ} \\
+    \bhat &= \Fhat \Fhat^T = J^{-2/3} \tens{b} \quad \Rightarrow \quad \hat{b}_{ij} = J^{-2/3} b_{ij}
+\end{align}
+
+%=======================================================================
+\section{Bolum 4.9: Hacim Degisimi}
+%=======================================================================
+
+\begin{teorembox}[Hacim Degisimi Formulu]
+\begin{equation}
+    dv = J \, dV
+\end{equation}
+Burada $J = \det(\tens{F})$ Jacobian'dir.
+\end{teorembox}
+
+\subsection{Ispat (Einstein Notasyonu)}
+
+Baslangic konfigurasyonunda uc malzeme vektoru: $d\tens{X}^{(1)}, d\tens{X}^{(2)}, d\tens{X}^{(3)}$
+
+Paralelepiped hacmi:
+\begin{equation}
+    dV = \varepsilon_{IJK} \, dX^{(1)}_I \, dX^{(2)}_J \, dX^{(3)}_K
+\end{equation}
+
+Her vektor deforme olur: $dx^{(n)}_i = F_{iM} dX^{(n)}_M$
+
+Guncel hacim:
+\begin{align}
+    dv &= \varepsilon_{ijk} \, dx^{(1)}_i \, dx^{(2)}_j \, dx^{(3)}_k \\
+    &= \varepsilon_{ijk} F_{iP} F_{jQ} F_{kR} \, dX^{(1)}_P \, dX^{(2)}_Q \, dX^{(3)}_R
+\end{align}
+
+Anahtar kimlik:
+\begin{equation}
+    \varepsilon_{ijk} F_{iP} F_{jQ} F_{kR} = J \, \varepsilon_{PQR}
+\end{equation}
+
+Dolayisiyla:
+\begin{equation}
+    dv = J \, \varepsilon_{PQR} \, dX^{(1)}_P \, dX^{(2)}_Q \, dX^{(3)}_R = \boxed{J \, dV}
+\end{equation}
+
+%=======================================================================
+\section{Bolum 4.10: Alan Degisimi - Nanson Formulu}
+%=======================================================================
+
+\begin{teorembox}[Nanson Formulu]
+\begin{equation}
+    d\tens{a} = J \tens{F}^{-T} d\tens{A}
+\end{equation}
+Indis notasyonunda:
+\begin{equation}
+    da_i = J \, F^{-1}_{Ji} \, dA_J
+\end{equation}
+veya normal vektorler cinsinden:
+\begin{equation}
+    n_i \, da = J \, F^{-1}_{Ji} \, N_J \, dA
+\end{equation}
+\end{teorembox}
+
+\subsection{Ispat (Einstein Notasyonu)}
+
+Yuzey elemani iki cizgi elemaninin vektorel carpimi:
+\begin{equation}
+    dA_K = \varepsilon_{IJK} \, dX^{(1)}_I \, dX^{(2)}_J
+\end{equation}
+
+Guncel konfigurasyonda:
+\begin{align}
+    da_k &= \varepsilon_{ijk} \, dx^{(1)}_i \, dx^{(2)}_j \\
+    &= \varepsilon_{ijk} F_{iP} F_{jQ} \, dX^{(1)}_P \, dX^{(2)}_Q
+\end{align}
+
+Cofaktor kimligi:
+\begin{equation}
+    \varepsilon_{ijk} F_{iP} F_{jQ} = J \, F^{-1}_{Rk} \, \varepsilon_{PQR}
+\end{equation}
+
+Yerine koyarak:
+\begin{align}
+    da_k &= J \, F^{-1}_{Rk} \, \varepsilon_{PQR} \, dX^{(1)}_P \, dX^{(2)}_Q \\
+    &= J \, F^{-1}_{Rk} \, dA_R
+\end{align}
+
+Tensor notasyonunda:
+\begin{equation}
+    \boxed{d\tens{a} = J \tens{F}^{-T} d\tens{A}}
+\end{equation}
+
+\subsection{Fiziksel Yorum}
+\begin{itemize}
+    \item Basinc yukleri icin kritik: $\tens{t} = -p\tens{n}$
+    \item Sinir kosullarinin referans konfigurasyonuna tasınmasi
+    \item Kontak mekanigi uygulamalari
+\end{itemize}
+
+%=======================================================================
+\section{Bolum 4.11: Linearize Kinematik}
+%=======================================================================
+
+Linearizasyon, Newton-Raphson cozum yonteminin temelidir. Bir $f(\tens{x})$ fonksiyonunun $\tens{u}$ yonundeki yonlu turevi:
+\begin{equation}
+    Df[\tens{u}] = \left. \frac{d}{d\epsilon} f(\tens{x} + \epsilon \tens{u}) \right|_{\epsilon=0}
+\end{equation}
+
+%-----------------------------------------------------------------------
+\subsection{Deformasyon Gradyaninin Linearizasyonu}
+%-----------------------------------------------------------------------
+
+\begin{teorembox}[DF]
+\begin{equation}
+    D\tens{F}[\tens{u}] = \grad_0 \tens{u} = \frac{\partial \tens{u}}{\partial \tens{X}}
+\end{equation}
+Indis notasyonunda:
+\begin{equation}
+    DF_{iJ}[\tens{u}] = \frac{\partial u_i}{\partial X_J}
+\end{equation}
+\end{teorembox}
+
+\begin{ispatbox}[Ispat]
+$F_{iJ} = \frac{\partial \phi_i}{\partial X_J}$ tanimından:
+\begin{align}
+    DF_{iJ}[\tens{u}] &= \left. \frac{d}{d\epsilon} \frac{\partial (\phi_i + \epsilon u_i)}{\partial X_J} \right|_{\epsilon=0} \\
+    &= \frac{\partial u_i}{\partial X_J}
+\end{align}
+\end{ispatbox}
+
+%-----------------------------------------------------------------------
+\subsection{Jacobian'in Linearizasyonu}
+%-----------------------------------------------------------------------
+
+\begin{teorembox}[DJ]
+\begin{equation}
+    DJ[\tens{u}] = J \, \divergence \tens{u} = J \, \frac{\partial u_i}{\partial x_i}
+\end{equation}
+\end{teorembox}
+
+\begin{ispatbox}[Ispat]
+Zincirleme kurali: $DJ = \frac{\partial J}{\partial F_{iJ}} DF_{iJ}$
+
+Determinantin turevi:
+\begin{equation}
+    \frac{\partial J}{\partial F_{iJ}} = J \, F^{-1}_{Ji}
+\end{equation}
+
+Dolayisiyla:
+\begin{align}
+    DJ[\tens{u}] &= J \, F^{-1}_{Ji} \, \frac{\partial u_i}{\partial X_J}
+\end{align}
+
+Uzaysal gradyana donusum: $\frac{\partial u_i}{\partial X_J} = \frac{\partial u_i}{\partial x_k} F_{kJ}$
+\begin{align}
+    DJ[\tens{u}] &= J \, F^{-1}_{Ji} \, \frac{\partial u_i}{\partial x_k} F_{kJ} \\
+    &= J \, \frac{\partial u_i}{\partial x_k} \underbrace{F^{-1}_{Ji} F_{kJ}}_{\delta_{ik}} \\
+    &= J \, \frac{\partial u_i}{\partial x_i} = \boxed{J \, \divergence \tens{u}}
+\end{align}
+\end{ispatbox}
+
+%-----------------------------------------------------------------------
+\subsection{Gerinim Tensorlerinin Linearizasyonu}
+%-----------------------------------------------------------------------
+
+\textbf{Sag Cauchy-Green Tensoru C:}
+\begin{equation}
+    D\tens{C}[\tens{u}] = \tens{F}^T \grad_0 \tens{u} + (\grad_0 \tens{u})^T \tens{F}
+\end{equation}
+Indis notasyonunda:
+\begin{equation}
+    DC_{IJ}[\tens{u}] = F_{kI} \frac{\partial u_k}{\partial X_J} + F_{kJ} \frac{\partial u_k}{\partial X_I}
+\end{equation}
+
+\textbf{Sol Cauchy-Green Tensoru b:}
+\begin{equation}
+    D\tens{b}[\tens{u}] = \tens{l}\tens{b} + \tens{b}\tens{l}^T
+\end{equation}
+Burada $\tens{l} = \grad \tens{u}$ uzaysal hiz gradyanidir.
+
+\textbf{Green-Lagrange Gerinim Tensoru E:}
+\begin{equation}
+    D\tens{E}[\tens{u}] = \frac{1}{2} D\tens{C}[\tens{u}] = \frac{1}{2}\left(\tens{F}^T \grad_0 \tens{u} + (\grad_0 \tens{u})^T \tens{F}\right)
+\end{equation}
+
+%-----------------------------------------------------------------------
+\subsection{Ters Deformasyon Gradyaninin Linearizasyonu}
+%-----------------------------------------------------------------------
+
+\begin{teorembox}[$D\tens{F}^{-1}$]
+\begin{equation}
+    D\tens{F}^{-1}[\tens{u}] = -\tens{F}^{-1} (\grad_0 \tens{u}) \tens{F}^{-1}
+\end{equation}
+Indis notasyonunda:
+\begin{equation}
+    DF^{-1}_{Ij}[\tens{u}] = -F^{-1}_{Ik} \frac{\partial u_k}{\partial X_J} F^{-1}_{Jj}
+\end{equation}
+\end{teorembox}
+
+\begin{ispatbox}[Ispat]
+$\tens{F}\tens{F}^{-1} = \tens{I}$ kimligini linearize edelim:
+\begin{align}
+    D(\tens{F}\tens{F}^{-1})[\tens{u}] &= D\tens{I}[\tens{u}] = \tens{0} \\
+    D\tens{F}[\tens{u}] \tens{F}^{-1} + \tens{F} D\tens{F}^{-1}[\tens{u}] &= \tens{0}
+\end{align}
+Cozersek:
+\begin{equation}
+    D\tens{F}^{-1}[\tens{u}] = -\tens{F}^{-1} D\tens{F}[\tens{u}] \tens{F}^{-1} = \boxed{-\tens{F}^{-1} (\grad_0 \tens{u}) \tens{F}^{-1}}
+\end{equation}
+\end{ispatbox}
+
+%-----------------------------------------------------------------------
+\subsection{Nanson Formulunun Linearizasyonu}
+%-----------------------------------------------------------------------
+
+\begin{teorembox}[$D(d\tens{a})$]
+\begin{equation}
+    D(d\tens{a})[\tens{u}] = (\divergence \tens{u}) d\tens{a} - (\grad \tens{u})^T d\tens{a}
+\end{equation}
+Indis notasyonunda:
+\begin{equation}
+    D(da_i)[\tens{u}] = \frac{\partial u_k}{\partial x_k} da_i - \frac{\partial u_j}{\partial x_i} da_j
+\end{equation}
+\end{teorembox}
+
+\begin{ispatbox}[Ispat]
+$d\tens{a} = J \tens{F}^{-T} d\tens{A}$ formulunu linearize edelim:
+\begin{equation}
+    D(d\tens{a})[\tens{u}] = DJ[\tens{u}] \tens{F}^{-T} d\tens{A} + J \, D(\tens{F}^{-T})[\tens{u}] d\tens{A}
+\end{equation}
+
+$\tens{F}^{-T}$'nin linearizasyonu:
+\begin{equation}
+    D(\tens{F}^{-T})[\tens{u}] = -\tens{F}^{-T} (\grad_0 \tens{u})^T \tens{F}^{-T}
+\end{equation}
+
+$d\tens{a} = J\tens{F}^{-T}d\tens{A}$ ve $DJ = J \, \divergence \tens{u}$ kullanarak:
+\begin{align}
+    D(d\tens{a})[\tens{u}] &= (\divergence \tens{u}) \underbrace{J\tens{F}^{-T}d\tens{A}}_{d\tens{a}} - J\tens{F}^{-T}(\grad_0\tens{u})^T \underbrace{\tens{F}^{-T}d\tens{A}}_{J^{-1}d\tens{a}}
+\end{align}
+
+$(\grad_0\tens{u})^T = \tens{F}^T (\grad\tens{u})^T$ kullanarak:
+\begin{equation}
+    D(d\tens{a})[\tens{u}] = \boxed{(\divergence \tens{u}) d\tens{a} - (\grad \tens{u})^T d\tens{a}}
+\end{equation}
+\end{ispatbox}
+
+%=======================================================================
+\section{Ozet Tablosu}
+%=======================================================================
+
+\begin{center}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Buyukluk} & \textbf{Linearizasyon} \\
+\hline
+$\tens{F}$ & $D\tens{F}[\tens{u}] = \grad_0 \tens{u}$ \\
+$J$ & $DJ[\tens{u}] = J \, \divergence \tens{u}$ \\
+$\tens{F}^{-1}$ & $D\tens{F}^{-1}[\tens{u}] = -\tens{F}^{-1}(\grad_0\tens{u})\tens{F}^{-1}$ \\
+$\tens{C}$ & $D\tens{C}[\tens{u}] = \tens{F}^T\grad_0\tens{u} + (\grad_0\tens{u})^T\tens{F}$ \\
+$\tens{b}$ & $D\tens{b}[\tens{u}] = \tens{l}\tens{b} + \tens{b}\tens{l}^T$ \\
+$d\tens{a}$ & $D(d\tens{a})[\tens{u}] = (\divergence\tens{u})d\tens{a} - (\grad\tens{u})^T d\tens{a}$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\vfill
+\hrule
+\vspace{0.5em}
+\small
+\textit{Kaynak: Bonet, J., \& Wood, R. D. (2008). Nonlinear Continuum Mechanics for Finite Element Analysis (2nd ed.). Cambridge University Press.}
+
+\end{document}

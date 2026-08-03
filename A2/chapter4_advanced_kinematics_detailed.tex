@@ -1,0 +1,386 @@
+\documentclass[12pt,a4paper]{article}
+
+% ========== PACKAGES ==========
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+% \usepackage{hyperref}
+
+% ========== PAGE SETUP ==========
+\geometry{margin=2.5cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textit{Advanced Kinematics}}
+\fancyhead[R]{\textit{Bonet \& Wood Ch 4.8-4.11}}
+\fancyfoot[C]{\thepage}
+
+% ========== CUSTOM COMMANDS ==========
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\tens}[1]{\bm{#1}}
+\newcommand{\Fhat}{\hat{\tens{F}}}
+\newcommand{\Chat}{\hat{\tens{C}}}
+\newcommand{\bhat}{\hat{\tens{b}}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\parder}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\lin}[1]{D #1 [\vect{u}]}
+
+% ========== BOX STYLES ==========
+\tcbuselibrary{skins,breakable}
+\newtcolorbox{proofbox}[1][]{
+    colback=white,
+    colframe=black,
+    coltitle=black,
+    colbacktitle=gray!15,
+    fonttitle=\bfseries,
+    title=Matematiksel Ispat: #1,
+    breakable,
+    enhanced
+}
+
+\begin{document}
+
+\begin{center}
+    \LARGE\textbf{Lineer Olmayan Kinematigin \\ Matematiksel Temelleri}\\[0.5em]
+    \large\textit{Distorsiyonel Ayrisim, Hacim-Alan Degisimi ve Linearizasyon}\\[0.5em]
+    \small Detayli Indis (Einstein) Notasyonu ile Ispatlar
+\end{center}
+
+\tableofcontents
+\vspace{1cm}
+\hrule
+\vspace{1cm}
+
+% ==============================================================================
+\section{Giris ve Temel Tanimlar}
+% ==============================================================================
+
+Bu dokuman, surekli ortamlar mekanigindeki kinematik buyukluklerin analizini, ozellikle **indis notasyonu (Einstein summation convention)** kullanarak en temel seviyeden insa etmektedir.
+
+\textbf{Kullanilan Notasyon:}
+\begin{itemize}
+    \item Buyuk harf indisler ($I, J, K$): Malzeme (Material/Reference) konfigurasyonu ($X_I$).
+    \item Kucuk harf indisler ($i, j, k$): Uzaysal (Spatial/Current) konfigurasyon ($x_i$).
+    \item Tekrarlanan indisler uzerinde toplama yapilir: $A_{iI} B_{Ij} = \sum_{I=1}^3 A_{iI} B_{Ij}$.
+    \item Kronecker Delta: $\delta_{ij} = 1$ (eger $i=j$), $0$ (eger $i \neq j$).
+    \item Levi-Civita Permutasyon Tensoru: $\varepsilon_{ijk}$.
+\end{itemize}
+
+% ==============================================================================
+\section{Bolum 4.8: Distorsiyonel-Hacimsel Ayrisim}
+% ==============================================================================
+
+Deformasyon gradyani $\tens{F}$, hacim degisimi ($J$) ve sekil degisimi ($\Fhat$) olarak ikiye ayrilir.
+
+\begin{equation}
+    \tens{F} = \tens{F}_{\text{vol}} \, \tens{F}_{\text{dist}} = (J^{1/3}\tens{I}) \, \Fhat = J^{1/3} \Fhat
+\end{equation}
+
+Burada $\Fhat$, "distorsiyonel" (izokorik) deformasyon gradyanidir.
+
+\begin{proofbox}[Determinantin 1 Oldugunun Ispati]
+\textbf{Teorem:} Eger $\hat{F}_{iJ} = J^{-1/3} F_{iJ}$ ise, $\det(\Fhat) = 1$'dir.
+
+\textbf{Ispat Adimlari:}
+
+1. Determinantin Levi-Civita sembolu ile tanimi:
+\begin{equation}
+    \det(\tens{A}) = \frac{1}{6} \varepsilon_{ijk} \varepsilon_{PQR} A_{iP} A_{jQ} A_{kR}
+\end{equation}
+veya daha pratik olarak:
+\begin{equation}
+    \det(\tens{A}) = \varepsilon_{ijk} A_{1i} A_{2j} A_{3k}
+\end{equation}
+
+2. $\Fhat$ bilesenlerini yerine yazalim ($\hat{F}_{iJ} = J^{-1/3} F_{iJ}$):
+\begin{align}
+    \det(\Fhat) &= \varepsilon_{PQR} \hat{F}_{1P} \hat{F}_{2Q} \hat{F}_{3R} \\
+    &= \varepsilon_{PQR} \left(J^{-1/3} F_{1P}\right) \left(J^{-1/3} F_{2Q}\right) \left(J^{-1/3} F_{3R}\right)
+\end{align}
+
+3. Skaler terim $J^{-1/3}$'u disari alalim. Carpim durumunda oldugu icin 3 kez carpilir:
+\begin{align}
+    \det(\Fhat) &= (J^{-1/3}) \cdot (J^{-1/3}) \cdot (J^{-1/3}) \left[ \varepsilon_{PQR} F_{1P} F_{2Q} F_{3R} \right] \\
+    &= J^{-(1/3 + 1/3 + 1/3)} \det(\tens{F})
+\end{align}
+
+4. $J = \det(\tens{F})$ tanimini kullanalim:
+\begin{equation}
+    \det(\Fhat) = J^{-1} \cdot J = 1
+\end{equation}
+\end{proofbox}
+
+% ==============================================================================
+\section{Bolum 4.9: Hacim Degisimi (Volume Change)}
+% ==============================================================================
+
+Diferansiyel hacim elemanlarinin donusumu: $dv = J dV$.
+
+\begin{proofbox}[Hacim Degisimi Ispati]
+Baslangic konfigurasyonunda bir nokta $P$'de uc adet diferansiyel malzeme vektoru tanimlayalim: $d\vect{X}^{(1)}$, $d\vect{X}^{(2)}$, $d\vect{X}^{(3)}$.
+
+1. Malzeme hacmi (skaler uclu carpim):
+\begin{equation}
+    dV = d\vect{X}^{(1)} \cdot (d\vect{X}^{(2)} \times d\vect{X}^{(3)}) = \varepsilon_{IJK} dX^{(1)}_I dX^{(2)}_J dX^{(3)}_K
+\end{equation}
+
+2. Bu vektorlerin uzaysal karsiliklari (push-forward):
+\begin{equation}
+    dx^{(n)}_i = F_{iM} dX^{(n)}_M \quad (n=1,2,3)
+\end{equation}
+
+3. Uzaysal hacim $dv$:
+\begin{equation}
+    dv = \varepsilon_{ijk} dx^{(1)}_i dx^{(2)}_j dx^{(3)}_k
+\end{equation}
+
+4. Deformasyon gradyanini yerine koyalim:
+\begin{equation}
+    dv = \varepsilon_{ijk} (F_{iI} dX^{(1)}_I) (F_{jJ} dX^{(2)}_J) (F_{kK} dX^{(3)}_K)
+\end{equation}
+
+5. Indisleri duzenleyelim:
+\begin{equation}
+    dv = \underbrace{(\varepsilon_{ijk} F_{iI} F_{jJ} F_{kK})}_{\text{Determinant ozelligi}} dX^{(1)}_I dX^{(2)}_J dX^{(3)}_K
+\end{equation}
+
+6. Determinant ozelligi (Cofactor tanimi ile iliskili):
+\begin{equation}
+    \varepsilon_{ijk} F_{iI} F_{jJ} F_{kK} = \det(\tens{F}) \varepsilon_{IJK} = J \varepsilon_{IJK}
+\end{equation}
+
+7. Sonuc:
+\begin{align}
+    dv &= J \underbrace{\varepsilon_{IJK} dX^{(1)}_I dX^{(2)}_J dX^{(3)}_K}_{dV} \\
+    dv &= J dV
+\end{align}
+\end{proofbox}
+
+% ==============================================================================
+\section{Bolum 4.10: Alan Degisimi (Nanson Formulu)}
+% ==============================================================================
+
+Yuzey normallerinin ve alanlarin donusumu: $d\vect{a} = J \tens{F}^{-T} d\vect{A}$.
+
+\begin{proofbox}[Nanson Formulu Ispati]
+1. Bir yuzey elemani $d\vect{A}$, o yuzey uzerindeki iki teget vektorun ($d\vect{X}^{(1)}, d\vect{X}^{(2)}$) vektorel carpimidir:
+\begin{equation}
+    dA_I = (\text{Normal})_I dA = \varepsilon_{IJK} dX^{(1)}_J dX^{(2)}_K
+\end{equation}
+
+2. Guncel konfigurasondaki alan vektoru $d\vect{a}$:
+\begin{equation}
+    da_i = \varepsilon_{ijk} dx^{(1)}_j dx^{(2)}_k
+\end{equation}
+
+3. Deformasyon gradyanini ($dx_i = F_{iI} dX_I$) yerine koyalim:
+\begin{equation}
+    da_i = \varepsilon_{ijk} (F_{jJ} dX^{(1)}_J) (F_{kK} dX^{(2)}_K)
+\end{equation}
+
+4. Simdi, determinant ozelligini kullanarak bir numara yapalim:
+\begin{equation}
+    \varepsilon_{ijk} F_{jJ} F_{kK} F_{iM} = J \varepsilon_{MJK}
+\end{equation}
+Bu denklemi $F^{-1}_{Mi}$ ile carpalim (yani her iki tarafi da ters matris ile carpiyoruz):
+\begin{equation}
+    \varepsilon_{ijk} F_{jJ} F_{kK} \underbrace{F_{iM} F^{-1}_{Mi}}_{\delta_{im} = \text{I}} = J \varepsilon_{MJK} F^{-1}_{Mi}
+\end{equation}
+Sol taraf basitlesti (bu sirada $m$ indeksi $i$'ye donustu):
+\begin{equation}
+    \varepsilon_{mjk} F_{jJ} F_{kK} = \varepsilon_{ijk} F_{jJ} F_{kK} = J \varepsilon_{MJK} F^{-1}_{Mi}
+\end{equation}
+Bunu $da_i$ denklemine yerlestirelim:
+\begin{equation}
+    da_i = \underbrace{\varepsilon_{ijk} F_{jJ} F_{kK}}_{J \varepsilon_{MJK} F^{-1}_{Mi}} dX^{(1)}_J dX^{(2)}_K
+\end{equation}
+Not: $M$ indisi ile $I$ indisi karismasin, burada $M$ dummny indisti ama esitlikte $I$ ile eslesir.
+
+5. Duzenleme:
+\begin{equation}
+    da_i = J F^{-1}_{Mi} (\varepsilon_{MJK} dX^{(1)}_J dX^{(2)}_K)
+\end{equation}
+
+6. Parantez ici $dA_M$'dir:
+\begin{equation}
+    da_i = J F^{-1}_{Mi} dA_M
+\end{equation}
+
+7. Tensor notasyonu:
+$(F^{-1})_{Mi}$ ifadesi $(F^{-T})_{iM}$ demektir (transpozun $i,M$ elemani).
+\begin{equation}
+    d\vect{a} = J \tens{F}^{-T} d\vect{A}
+\end{equation}
+\end{proofbox}
+
+% ==============================================================================
+\section{Bolum 4.11: Linearizasyon (Directional Derivatives)}
+% ==============================================================================
+
+Newton-Raphson yontemi icin hayati oneme sahiptir. Linearizasyon, bir $\tens{u}(\tens{x})$ artimsal deplasman alanina gore yonlu turev $D(\cdot)[\tens{u}]$ alinarak yapilir. Tanim:
+\begin{equation}
+    D \mathcal{F} [\tens{u}] = \left. \frac{d}{d\epsilon} \mathcal{F}(\boldsymbol{\phi} + \epsilon \tens{u}) \right|_{\epsilon=0}
+\end{equation}
+
+% ------------------------------------------------------------------------
+\subsection{Deformasyon Gradyaninin Linearizasyonu}
+% ------------------------------------------------------------------------
+
+\begin{equation}
+    D\tens{F}[\tens{u}] = \nabla_0 \tens{u}
+\end{equation}
+
+\begin{proofbox}[Deformasyon Gradyaninin Linearizasyonu Ispati]
+$\tens{F}$'in bilesenleri: $F_{iJ} = \parder{x_i}{X_J}$.
+Perturbe edilmis hareket: $x_i^\epsilon = x_i + \epsilon u_i$.
+
+\begin{align}
+    DF_{iJ}[\tens{u}] &= \left. \frac{d}{d\epsilon} \parder{(x_i + \epsilon u_i)}{X_J} \right|_{\epsilon=0} \\
+    &= \parder{}{X_J} \left( \left. \frac{d}{d\epsilon} (x_i + \epsilon u_i) \right|_{\epsilon=0} \right) \\
+    &= \parder{u_i}{X_J} \quad (\text{Baslangic konfigurasyonuna gore gradyan})
+\end{align}
+\end{proofbox}
+
+Not: Uzaysal gradyan $\nabla \tens{u}$ ($l_{ij} = \partial u_i / \partial x_j$) ile iliski:
+\begin{equation}
+    \parder{u_i}{X_J} = \parder{u_i}{x_k} \parder{x_k}{X_J} = l_{ik} F_{kJ} \implies D\tens{F}[\tens{u}] = (\nabla \tens{u}) \tens{F}
+\end{equation}
+
+% ------------------------------------------------------------------------
+\subsection{Ters Deformasyon Gradyaninin ($\tens{F}^{-1}$) Linearizasyonu}
+% ------------------------------------------------------------------------
+
+Bu ispat genellikle kitaplarda atlanir ama cok onemlidir.
+\begin{equation}
+    D(\tens{F}^{-1})[\tens{u}] = - \tens{F}^{-1} (\nabla \tens{u})
+\end{equation}
+
+\begin{proofbox}
+Kozdeşlik: $\tens{F} \tens{F}^{-1} = \tens{I}$. Indis notasyonu: $F_{iK} (F^{-1})_{Kj} = \delta_{ij}$.
+Her iki tarafin linearizasyonunu alalim (Carpim kurali):
+
+\begin{equation}
+    D(F_{iK})[\tens{u}] (F^{-1})_{Kj} + F_{iK} D((F^{-1})_{Kj})[\tens{u}] = D(\delta_{ij})[\tens{u}]
+\end{equation}
+Sabit bir tensorun ($\delta_{ij}$) degisimi sifirdir.
+\begin{equation}
+    (\parder{u_i}{X_K}) (F^{-1})_{Kj} + F_{iK} D((F^{-1})_{Kj})[\tens{u}] = 0
+\end{equation}
+Ilk terimi duzenleyelim ($\parder{u_i}{X_K} = l_{im} F_{mK}$):
+\begin{equation}
+    (l_{im} F_{mK}) (F^{-1})_{Kj} + F_{iK} D((F^{-1})_{Kj})[\tens{u}] = 0
+\end{equation}
+$F_{mK} (F^{-1})_{Kj} = \delta_{mj}$ oldugundan:
+\begin{equation}
+    l_{ij} + F_{iK} D((F^{-1})_{Kj})[\tens{u}] = 0
+\end{equation}
+Simdi $F_{iK}$'dan kurtulmak icin her iki tarafi soldan $(F^{-1})_{Li}$ ile carpalim:
+\begin{equation}
+    (F^{-1})_{Li} l_{ij} + \underbrace{(F^{-1})_{Li} F_{iK}}_{\delta_{LK}} D((F^{-1})_{Kj})[\tens{u}] = 0
+\end{equation}
+\begin{equation}
+    (F^{-1})_{Li} l_{ij} + D((F^{-1})_{Lj})[\tens{u}] = 0
+\end{equation}
+\begin{equation}
+    D((F^{-1})_{Lj})[\tens{u}] = - (F^{-1})_{Li} l_{ij}
+\end{equation}
+
+Tensor notasyonunda sonuc:
+\begin{equation}
+    D(\tens{F}^{-1})[\tens{u}] = - \tens{F}^{-1} (\nabla \tens{u})
+\end{equation}
+\end{proofbox}
+
+% ------------------------------------------------------------------------
+\subsection{Jacobian'in Linearizasyonu ($DJ$)}
+% ------------------------------------------------------------------------
+
+\begin{equation}
+    DJ[\tens{u}] = J \, \text{div}(\tens{u})
+\end{equation}
+
+\begin{proofbox}
+Zincirleme kurali (Chain Rule):
+\begin{equation}
+    D(\det \tens{F})[\tens{u}] = \parder{(\det \tens{F})}{F_{iJ}} D F_{iJ}[\tens{u}]
+\end{equation}
+
+Determinantin matris bilesenine gore turevi (Jacobi Formulu):
+\begin{equation}
+    \parder{(\det \tens{F})}{F_{iJ}} = J (F^{-T})_{iJ} = J (F^{-1})_{Ji}
+\end{equation}
+
+Yerine koyalim:
+\begin{align}
+    DJ[\tens{u}] &= J (F^{-1})_{Ji} \left( \parder{u_i}{X_J} \right) \\
+    &= J (F^{-1})_{Ji} \left( \parder{u_i}{x_k} \parder{x_k}{X_J} \right) \\
+    &= J (F^{-1})_{Ji} \left( \parder{u_i}{x_k} F_{kJ} \right) \\
+    &= J \parder{u_i}{x_k} \underbrace{ (F^{-1})_{Ji} F_{kJ} }_{\delta_{jk}} \\
+    &= J \parder{u_i}{x_j} \delta_{jk} \\
+    &= J \parder{u_k}{x_k}
+\end{align}
+
+$\parder{u_k}{x_k} = \text{div}(\tens{u})$ (Izin diverjansi = Hacimsel gerinim hizi).
+\begin{equation}
+    \boxed{DJ[\tens{u}] = J \, \text{div}(\tens{u})}
+\end{equation}
+\end{proofbox}
+
+% ------------------------------------------------------------------------
+\subsection{Nanson Formulunun Linearizasyonu (Alan Elemaninin Degisimi)}
+% ------------------------------------------------------------------------
+
+Basinc rijitligi hesaplamalarinda kritik oneme sahiptir (`bpress` ve `kpress` rutinlerinde kullanilir).
+
+\begin{equation}
+    D(d\vect{a})[\tens{u}] = (\text{div} \tens{u}) d\vect{a} - (\nabla \tens{u})^T d\vect{a}
+\end{equation}
+
+\begin{proofbox}
+Nanson formulu: $da_i = J (F^{-1})_{Ji} dA_J$.
+Carpim kuralini uygulayalim ($dA_J$ sabittir):
+
+\begin{equation}
+    D(da_i)[\tens{u}] = \underbrace{D(J)[\tens{u}]}_{1} (F^{-1})_{Ji} dA_J + J \underbrace{D((F^{-1})_{Ji})[\tens{u}]}_{2} dA_J
+\end{equation}
+
+\textbf{Terim 1:} $DJ = J \parder{u_k}{x_k}$ oldugunu bulmustuk.
+\begin{equation}
+    \text{Terim 1} = (J \parder{u_k}{x_k}) (F^{-1})_{Ji} dA_J = (\text{div}\tens{u}) \underbrace{J (F^{-1})_{Ji} dA_J}_{da_i} = (\text{div}\tens{u}) da_i
+\end{equation}
+
+\textbf{Terim 2:} Ters gradyanin linearizasyonunu kullanacagiz: $D((F^{-1})_{Ji}) = - (F^{-1})_{Jk} \parder{u_k}{x_i}$.
+Dikkat: $D(F^{-1}) = - F^{-1} l$. Bilesenlere bakalim: $(F^{-1} l)_{Ji} = (F^{-1})_{Jk} l_{ki}$.
+Ancak burada transpoz var $(F^{-T})$.
+Matris notasyonu ile gidelim: $d\vect{a} = J \tens{F}^{-T} d\vect{A}$.
+\begin{equation}
+    D(\tens{F}^{-T}) = (D\tens{F}^{-1})^T = (-\tens{F}^{-1} \tens{l})^T = -\tens{l}^T \tens{F}^{-T}
+\end{equation}
+Bilesen olarak:
+\begin{equation}
+    -(l^T)_{ik} (F^{-1})_{Jk} = - l_{ki} (F^{-1})_{Jk} = - \parder{u_k}{x_i} (F^{-1})_{Jk}
+\end{equation}
+
+Yerine koyalim:
+\begin{align}
+    \text{Terim 2} &= J \left( - \parder{u_k}{x_i} (F^{-1})_{Jk} \right) dA_J \\
+    &= - \parder{u_k}{x_i} \underbrace{\left( J (F^{-1})_{Jk} dA_J \right)}_{da_k} \\
+    &= - \parder{u_k}{x_i} da_k
+\end{align}
+Bu ifade matris-vektor carpimi olarak $-(\nabla \tens{u})^T d\vect{a}$ seklindedir.
+
+\textbf{Toplam:}
+\begin{equation}
+    D(da_i)[\tens{u}] = (\text{div}\tens{u}) da_i - \parder{u_k}{x_i} da_k
+\end{equation}
+\end{proofbox}
+
+\end{document}
