@@ -1,5 +1,11 @@
 # Final Year Project — Nonlinear Finite Element Analysis of Solids
 
+<!-- badges -->
+![LaTeX](https://img.shields.io/badge/LaTeX-008080?style=for-the-badge&logo=latex&logoColor=white) ![Fortran](https://img.shields.io/badge/Fortran-734F96?style=for-the-badge&logo=fortran&logoColor=white) ![MATLAB](https://img.shields.io/badge/MATLAB-0076A8?style=for-the-badge&logo=mathworks&logoColor=white) ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white) ![Julia](https://img.shields.io/badge/Julia-9558B2?style=for-the-badge&logo=julia&logoColor=white) ![Jupyter](https://img.shields.io/badge/Jupyter-F37626?style=for-the-badge&logo=jupyter&logoColor=white)
+
+![last commit](https://img.shields.io/github/last-commit/adzetto/final_year_project?style=flat-square&color=informational) ![repo size](https://img.shields.io/github/repo-size/adzetto/final_year_project?style=flat-square&color=informational) ![top language](https://img.shields.io/github/languages/top/adzetto/final_year_project?style=flat-square)
+
+
 > Implementation, verification, and documentation of a large-strain finite element
 > solver for hyperelastic solids, with an Abaqus user element (UEL) in Fortran and
 > reference implementations in MATLAB, Python, and Julia.
